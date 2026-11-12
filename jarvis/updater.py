@@ -57,6 +57,7 @@ MAX_JSON = 2 * 1024 * 1024
 MAX_SUMS = 64 * 1024
 CHUNK = 256 * 1024
 PROGRESS_STEP = 2 * 1024 * 1024
+FREE_SPACE_RESERVE = 64 * 1024 * 1024  # запас сверх размера установщика
 NOTES_LIMIT = 1500
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 INSTALLER_RE = re.compile(r"^Feniks_(Fast_)?Setup_[0-9]+(\.[0-9]+){1,3}\.exe$")
@@ -349,6 +350,36 @@ def sha256_file(path, cancel=None) -> str:
     return digest.hexdigest()
 
 
+def _megabytes(size: int) -> int:
+    return max(1, -(-int(size) // (1024 * 1024)))
+
+
+def ensure_free_space(folder, size, usage=None) -> None:
+    """Не начинать скачивание, если на диске нет места под файл и запас.
+
+    usage — подменяемый источник (по умолчанию shutil.disk_usage). Неизвестный
+    размер (0) и недоступный источник не блокируют: тогда о нехватке места
+    скажет сама запись файла.
+    """
+    try:
+        size = int(size or 0)
+    except (TypeError, ValueError):
+        size = 0
+    if size <= 0:
+        return
+    try:
+        free = int((usage or shutil.disk_usage)(folder).free)
+    except (OSError, ValueError, TypeError, AttributeError):
+        log.warning("Обновление: не удалось узнать свободное место на диске")
+        return
+    need = size + FREE_SPACE_RESERVE
+    if free < need:
+        raise UpdateError(
+            "unavailable",
+            f"Недостаточно места на диске для установщика: нужно около {_megabytes(need)} МБ, "
+            f"свободно {max(0, free) // (1024 * 1024)} МБ. Освободите место и повторите.")
+
+
 def download(asset: Asset, dest_dir=None, *, sums=None, progress=None, cancel=None) -> Path:
     """Скачать установщик во временный .part и переименовать только после SHA-256."""
     _check_url(asset.url)
@@ -365,13 +396,7 @@ def download(asset: Asset, dest_dir=None, *, sums=None, progress=None, cancel=No
         raise UpdateError("unavailable", "Не удалось создать папку обновления.") from None
     final = folder / asset.name
     part = folder / (asset.name + ".part")
-    if expected:
-        try:
-            free = shutil.disk_usage(folder).free
-        except OSError:
-            free = 0
-        if free and free < expected + 64 * 1024 * 1024:
-            raise UpdateError("unavailable", "Мало места на диске для установщика.")
+    ensure_free_space(folder, expected)
     request = Request(asset.url, headers={"Accept": "application/octet-stream",
                                           "User-Agent": user_agent(),
                                           "Accept-Encoding": "identity"})

@@ -126,7 +126,22 @@ def validate_version(version):
     return version
 
 
+USAGE = """\
+usage: python scripts\\build_setup.py [--check] [--run] [--version X]
+
+Сборка Феникс.exe и установщика dist\\Феникс_Setup.exe.
+
+  --check          проверить ресурсы без сборки
+  --run            сразу запустить установщик
+  --version X      версия установщика (или --version=X)
+  --help, -h       эта справка
+"""
+
+
 def main() -> int:
+    if any(arg in ("--help", "-h") for arg in sys.argv[1:]):
+        print(USAGE)
+        return 0
     try:
         version = validate_version(parse_version(sys.argv))
         if any(arg in ('--version','--version=') for arg in sys.argv) and not version:

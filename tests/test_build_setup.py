@@ -1,5 +1,7 @@
 """Версии установщика, поиск Inno и совпадение с версией пакета."""
 
+import sys
+
 from scripts import build_setup
 
 
@@ -41,6 +43,20 @@ def test_versions_reject_injection():
         with pytest.raises(ValueError):
             build_setup.validate_version(value)
     assert build_setup.validate_version('1.0.2-ci.1') == '1.0.2-ci.1'
+
+
+def test_help_exits_zero_without_building(monkeypatch, capsys):
+    """--help печатает справку и не трогает сборку."""
+    called = []
+    monkeypatch.setattr(build_setup, "include_script", lambda name: called.append(name))
+    monkeypatch.setattr(build_setup, "run", lambda cmd: called.append(cmd))
+    monkeypatch.setattr(sys, "argv", ["build_setup.py", "--help"])
+
+    assert build_setup.main() == 0
+    out = capsys.readouterr().out
+    assert "usage" in out
+    assert "установщик" in out
+    assert called == []
 
 
 def test_installer_version_is_overridable_and_matches_package():

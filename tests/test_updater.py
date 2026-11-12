@@ -224,6 +224,67 @@ def test_download_stops_on_size_mismatch(tmp_path, monkeypatch):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_download_refuses_when_disk_is_short_and_creates_nothing(tmp_path, monkeypatch):
+    data = b"MZ" + b"x" * 5000
+    digest = __import__("hashlib").sha256(data).hexdigest()
+    asset = updater.Asset(name="Feniks_Setup_2.2.0.exe", url=LIGHT,
+                          size=len(data), digest=digest)
+    opened = []
+    monkeypatch.setattr(updater, "_opener",
+                        lambda: opened.append(1) or FakeOpener(data, LIGHT))
+    asked = []
+    # Места хватает на сам файл, но не на запас: одного размера мало.
+    short = len(data) + updater.FREE_SPACE_RESERVE - 1
+    monkeypatch.setattr(updater.shutil, "disk_usage",
+                        lambda folder: asked.append(Path(folder)) or NS(free=short))
+    with pytest.raises(updater.UpdateError) as error:
+        updater.download(asset, tmp_path)
+    assert error.value.kind == "unavailable"
+    assert "Недостаточно места на диске" in str(error.value)
+    assert asked == [tmp_path]
+    assert opened == []
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_download_passes_when_disk_has_exactly_enough(tmp_path, monkeypatch):
+    data = b"MZ" + b"x" * 5000
+    digest = __import__("hashlib").sha256(data).hexdigest()
+    asset = updater.Asset(name="Feniks_Setup_2.2.0.exe", url=LIGHT,
+                          size=len(data), digest=digest)
+    monkeypatch.setattr(updater, "_opener", lambda: FakeOpener(data, LIGHT))
+    enough = len(data) + updater.FREE_SPACE_RESERVE
+    monkeypatch.setattr(updater.shutil, "disk_usage", lambda folder: NS(free=enough))
+    path = updater.download(asset, tmp_path)
+    assert path.read_bytes() == data
+    assert [item.name for item in tmp_path.iterdir()] == ["Feniks_Setup_2.2.0.exe"]
+
+
+def test_download_with_unknown_size_does_not_ask_about_disk(tmp_path, monkeypatch):
+    data = b"MZ" + b"x" * 5000
+    digest = __import__("hashlib").sha256(data).hexdigest()
+    asset = updater.Asset(name="Feniks_Setup_2.2.0.exe", url=LIGHT, size=0, digest=digest)
+    monkeypatch.setattr(updater, "_opener", lambda: FakeOpener(data, LIGHT))
+    asked = []
+    monkeypatch.setattr(updater.shutil, "disk_usage",
+                        lambda folder: asked.append(folder) or NS(free=0))
+    path = updater.download(asset, tmp_path)
+    assert path.read_bytes() == data
+    assert asked == []
+
+
+def test_ensure_free_space_uses_given_source_and_survives_its_failure(tmp_path):
+    def broken(folder):
+        raise OSError("нет диска")
+
+    updater.ensure_free_space(tmp_path, 1000, usage=broken)
+    updater.ensure_free_space(tmp_path, 0, usage=broken)
+    updater.ensure_free_space(tmp_path, 1000,
+                              usage=lambda folder: NS(free=1000 + updater.FREE_SPACE_RESERVE))
+    with pytest.raises(updater.UpdateError) as error:
+        updater.ensure_free_space(tmp_path, 1000, usage=lambda folder: NS(free=0))
+    assert "свободно 0 МБ" in str(error.value)
+
+
 def test_fetch_sums_uses_published_asset(monkeypatch):
     text = ("a" * 64 + "  Feniks_Setup_2.2.0.exe\n").encode("utf-8")
     monkeypatch.setattr(updater, "_opener", lambda: FakeOpener(text, SUMS))
@@ -515,3 +576,21 @@ def test_update_toggle_persists_flag(gui):
     screen._on_update_toggle(control)
     assert gui.config.get("update_check_enabled") is False
     assert control.control.value is False
+
+
+def test_rate_limit_error_shows_clear_explanation_in_card(gui, monkeypatch):
+    """При ответе GitHub «ограничил запросы» карточка объясняет лимит 60 запросов/час и что это не поломка."""
+    screen = gui._preferences()
+    screen.build_settings()
+    monkeypatch.setattr(updater, "check", lambda current=None, loader=None: updater.CheckResult(
+        "error", "2.2.0", None, "GitHub временно ограничил запросы. Повторите позже."))
+    assert screen.start_update_check() is True
+    screen.apply_update_result(take(gui, "update_result"))
+    text = screen.update_label.value
+    assert text == screen.update_status
+    assert "60" in text and "час" in text.lower()
+    assert "повторите" in text.lower()
+    assert "не поломка" in text.lower()
+    assert screen.update_button.visible is False
+    assert screen.update_busy is False
+

@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=3c399912809816ed` · режим `lean` · файлов `407` · строк `75814` · источник `3508 КБ`
+`sha256=37207c916a21cfaa` · режим `lean` · файлов `408` · строк `76231` · источник `3535 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -85,11 +85,17 @@ Bearer-токен в `secrets_store`), `jarvis/peer_client.py` и карточк
 умолчанию **включён** — это один фоновый запрос за запуск и ничего больше; сам
 апгрейд без нажатия кнопки не начинается. Оба установщика не подписаны, поэтому
 SHA-256 из того же релиза — защита от битого файла, а не подпись автора (сказано
-в карточке). Опубликованный релиз 2.1.2 старше этой сборки, поэтому публичный путь
-«новый релиз → обновление» ещё не проходил. Локальная цепочка проверена 12.11.2026
-сквозным e2e с настоящим Inno-установщиком (в том числе на каталоге с пробелом в
-пути); непроверенными остаются публичный релиз новее сборки и автономная
-Nuitka-сборка через UAC.
+в карточке). Релиз [v2.2.0](https://github.com/BobLoTiK/jarvis-fenix/releases/tag/v2.2.0)
+опубликован (CI-прогон #30, `latest=v2.2.0`): выложены `Feniks_Setup_2.2.0.exe`,
+`Feniks_Fast_Setup_2.2.0.exe` и `SHA256SUMS.txt`; скачанный `Feniks_Setup_2.2.0.exe`
+совпал по SHA-256 и несёт `ProductVersion=2.2.0`, живая проверка
+`updater.check(current="2.2.0")` по настоящему API ответила «Установлена последняя
+версия: 2.2.0.» (при исчерпании анонимного лимита 60 запросов/час на 403 честно
+отвечает «GitHub временно ограничил запросы. Повторите позже.»). Локальная цепочка
+проверена 12.11.2026 сквозным e2e с настоящим Inno-установщиком (в том числе на
+каталоге с пробелом в пути); живьём не проверены установка опубликованной 2.2.0
+поверх 2.1.2, установка автономной Nuitka-сборки через UAC и её self-test на
+реальном артефакте, откат на предыдущую сборку и подписи.
 
 Этапы 3–4 и 6 тоже есть в исходниках, всё за выключенными по умолчанию
 флагами: `jarvis/asr_router.py` (`asr_escalate_enabled`) — второй движок при
@@ -584,7 +590,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── README.md  (74 стр)
 │   │   ├── release.yml  (334 стр)
 │   │   ├── test.yml  (71 стр)
-├── AGENTS.md  (88 стр)
+├── AGENTS.md  (95 стр)
 ├── ARCHITECTURE.md  (1386 стр)
 ├── assets/
 │   ├── nonverbal/
@@ -631,11 +637,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (98 стр)
+│   ├── HANDOFF_VALIDATION.md  (185 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (526 стр)
+│   ├── NEXT_STEPS.md  (531 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── PHOENIX_JASTIN_RECONCILIATION.md  (270 стр)
 │   ├── PYTHON_BOOTSTRAP_TLS_FIX.md  (98 стр)
@@ -647,10 +653,10 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.1.1.md  (80 стр)
 │   │   ├── v2.1.2.md  (112 стр)
 │   │   ├── v2.1.3.md  (90 стр)
-│   │   ├── v2.2.0.md  (88 стр)
+│   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1315 стр)
+│   ├── USER_GUIDE.md  (1323 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -722,7 +728,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── gui_home_fx.py  (242 стр)
 │   ├── gui_palette.py  (228 стр)
 │   ├── gui_pipette.py  (126 стр)
-│   ├── gui_preferences.py  (1124 стр)
+│   ├── gui_preferences.py  (1128 стр)
 │   ├── gui_sidebar.py  (442 стр)
 │   ├── gui_toast.py  (140 стр)
 │   ├── gui_tokens.py  (97 стр)
@@ -823,7 +829,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── silero.py  (244 стр)
 │   │   ├── winrt.py  (6 стр)
 │   ├── uia.py  (1027 стр)
-│   ├── updater.py  (765 стр)
+│   ├── updater.py  (790 стр)
 │   ├── vad.py  (584 стр)
 │   ├── vectormem.py  (788 стр)
 │   ├── voices.py  (215 стр)
@@ -843,7 +849,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── work.json  (11 стр)
 ├── phoenix_app.py  (11 стр)
 ├── PLAN.md  (101 стр)
-├── PROJECT.md  (555 стр)
+├── PROJECT.md  (561 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
 ├── README.md  (332 стр)
@@ -860,7 +866,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── build_exe.py  (147 стр)
 │   ├── build_nuitka.py  (142 стр)
 │   ├── build_nuitka_app.py  (460 стр)
-│   ├── build_setup.py  (212 стр)
+│   ├── build_setup.py  (227 стр)
 │   ├── check_caps.py  (205 стр)
 │   ├── check_staged_snapshot.py  (149 стр)
 │   ├── init_user_data.py  (34 стр)
@@ -904,7 +910,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── uia_manual.py  (61 стр)
 │   │   ├── vad_debug.py  (61 стр)
 │   │   ├── vad_live.py  (41 стр)
-│   ├── README.md  (596 стр)
+│   ├── README.md  (664 стр)
 │   ├── stress_intents.py  (552 стр)
 │   ├── test_actions_brightness.py  (61 стр)
 │   ├── test_aec_backend.py  (57 стр)
@@ -917,7 +923,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_bootstrap_ollama_config.py  (126 стр)
 │   ├── test_brain_rag.py  (125 стр)
 │   ├── test_browser_target.py  (338 стр)
-│   ├── test_build_setup.py  (52 стр)
+│   ├── test_build_setup.py  (68 стр)
 │   ├── test_caps.py  (23 стр)
 │   ├── test_clarification.py  (411 стр)
 │   ├── test_clarification_imports.py  (110 стр)
@@ -982,6 +988,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_profile.py  (100 стр)
 │   ├── test_prosody.py  (83 стр)
 │   ├── test_recognition_quality.py  (362 стр)
+│   ├── test_release_assets.py  (82 стр)
 │   ├── test_release_install_guards.py  (124 стр)
 │   ├── test_release_payload.py  (287 стр)
 │   ├── test_review_regressions.py  (334 стр)
@@ -1000,7 +1007,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_tts_readiness.py  (94 стр)
 │   ├── test_uia.py  (790 стр)
 │   ├── test_uia_fast.py  (240 стр)
-│   ├── test_updater.py  (517 стр)
+│   ├── test_updater.py  (596 стр)
 │   ├── test_vad.py  (333 стр)
 │   ├── test_vad_model.py  (314 стр)
 │   ├── test_vectormem.py  (405 стр)
@@ -3093,6 +3100,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   MAX_SUMS = ...
   CHUNK = ...
   PROGRESS_STEP = ...
+  FREE_SPACE_RESERVE = ...
   NOTES_LIMIT = ...
   SHA256_RE = ...
   INSTALLER_RE = ...
@@ -3117,6 +3125,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def parse_sums(text: str)
   def fetch_sums(asset)
   def sha256_file(path, cancel=None)
+  def ensure_free_space(folder, size, usage=None)
   def download(asset: Asset, dest_dir=None, *, sums=None, progress=None, cancel=None)
   def cleanup_installers(dest_dir=None, keep=None)
   def install_root()
@@ -3337,6 +3346,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def find_iscc()
   def parse_version(argv: list[str])
   def validate_version(version)
+  USAGE = ...
   def main()
 ```
 
@@ -3950,6 +3960,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_parse_version_without_value()
   def test_inno_override(tmp_path, monkeypatch)
   def test_versions_reject_injection()
+  def test_help_exits_zero_without_building(monkeypatch, capsys)
   def test_installer_version_is_overridable_and_matches_package()
 ```
 
@@ -5580,6 +5591,18 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_pending_question_opens_window_before_extracting_answer()
 ```
 
+**`tests/test_release_assets.py`**
+
+```
+  # Страж: имена вложений релиза не разъезжаются с тем, что ждёт обновлятор.
+  ROOT = ...
+  WORKFLOW = ...
+  _ASSET_RE = ...
+  def test_updater_asset_names_match_release_workflow()
+  def test_release_job_publishes_on_tag_and_checks_version()
+  def test_sha256sums_shared_by_workflow_and_updater()
+```
+
 **`tests/test_release_install_guards.py`**
 
 ```
@@ -6056,6 +6079,10 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_download_without_any_hash_is_refused(tmp_path)
   def test_download_rejects_unexpected_asset_name(tmp_path)
   def test_download_stops_on_size_mismatch(tmp_path, monkeypatch)
+  def test_download_refuses_when_disk_is_short_and_creates_nothing(tmp_path, monkeypatch)
+  def test_download_passes_when_disk_has_exactly_enough(tmp_path, monkeypatch)
+  def test_download_with_unknown_size_does_not_ask_about_disk(tmp_path, monkeypatch)
+  def test_ensure_free_space_uses_given_source_and_survives_its_failure(tmp_path)
   def test_fetch_sums_uses_published_asset(monkeypatch)
   def test_cleanup_keeps_requested_installer(updates_dir)
   def test_install_kind_from_files(tmp_path)
@@ -6077,6 +6104,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_check_click_while_busy_explains_what_is_running(gui)
   def test_stale_result_from_previous_generation_is_ignored(gui)
   def test_update_toggle_persists_flag(gui)
+  def test_rate_limit_error_shows_clear_explanation_in_card(gui, monkeypatch)
 ```
 
 **`tests/test_vad.py`**
@@ -6525,7 +6553,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/gui_home_fx.py` | 242 | code | Bounded native solar aura. Decorative state motion, never a fake wavef |
 | `jarvis/gui_palette.py` | 228 | code | Палитра команд (Ctrl+K): поиск по вкладкам и частым действиям. |
 | `jarvis/gui_pipette.py` | 126 | code | Мини-режим «пипетка»: окно 56×56 с птицей, клик разворачивает обратно. |
-| `jarvis/gui_preferences.py` | 1124 | code | Native persona/settings editors. Drafts are not configuration or a sec |
+| `jarvis/gui_preferences.py` | 1128 | code | Native persona/settings editors. Drafts are not configuration or a sec |
 | `jarvis/gui_sidebar.py` | 442 | code | Native, persistent hover rail. Bounded UI-loop animation; no WebView o |
 | `jarvis/gui_toast.py` | 140 | code | Короткие тосты вместо модальных SnackBar: стек снизу, сами уходят. |
 | `jarvis/gui_tokens.py` | 97 | code | Дизайн-токены GUI: отступы, радиусы, типографика, поверхности, контрас |
@@ -6621,7 +6649,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/tts_engines/silero.py` | 244 | code | Silero TTS v5_5 — русский голос, ~150 МБ, требует PyTorch. |
 | `jarvis/tts_engines/winrt.py` | 6 | code | Retired WinRT speech backend. |
 | `jarvis/uia.py` | 1027 | code | UI Automation — видим окна и элементы интерфейса. |
-| `jarvis/updater.py` | 765 | code | Обновление Феникса с GitHub Releases: проверка, скачивание, помощник у |
+| `jarvis/updater.py` | 790 | code | Обновление Феникса с GitHub Releases: проверка, скачивание, помощник у |
 | `jarvis/vad.py` | 584 | code | Silero VAD — детекция речи в аудио-потоке с адаптивным порогом. |
 | `jarvis/vectormem.py` | 788 | code | Векторная память фактов (RAG) — на профиль. |
 | `jarvis/voices.py` | 215 | code | Управление голосами TTS — работает через tts_engines. |
@@ -6632,7 +6660,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `scripts/build_exe.py` | 147 | code | Сборка Феникс.exe (лёгкий лаунчер). |
 | `scripts/build_nuitka.py` | 142 | code | Build the Windows bootstrap launcher with Nuitka, not the complete run |
 | `scripts/build_nuitka_app.py` | 460 | code | Build the complete Windows application and its installer, not launcher |
-| `scripts/build_setup.py` | 212 | code | Полная сборка Феникса: Феникс.exe + Феникс_Setup.exe — одной командой. |
+| `scripts/build_setup.py` | 227 | code | Полная сборка Феникса: Феникс.exe + Феникс_Setup.exe — одной командой. |
 | `scripts/check_caps.py` | 205 | code | Проверка возможностей системы — запускается из install.bat. |
 | `scripts/check_staged_snapshot.py` | 149 | code | Check the Git index, not an unstaged working-tree snapshot; never stag |
 | `scripts/init_user_data.py` | 34 | code | Initialize public defaults through Config/paths; never copy config int |
@@ -6675,7 +6703,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_bootstrap_ollama_config.py` | 126 | code | Real config JSON and project atomic writer; never uses personal settin |
 | `tests/test_brain_rag.py` | 125 | code | Query-scoped memory: unavailable retrieval never means send all facts. |
 | `tests/test_browser_target.py` | 338 | code | №1: Феникс работает в том браузере, в котором сидит пользователь. |
-| `tests/test_build_setup.py` | 52 | code | Версии установщика, поиск Inno и совпадение с версией пакета. |
+| `tests/test_build_setup.py` | 68 | code | Версии установщика, поиск Inno и совпадение с версией пакета. |
 | `tests/test_caps.py` | 23 | code | Тесты check_caps: структура system_caps.json. |
 | `tests/test_clarification.py` | 411 | code | Slot filling uses real handler/pipeline, no devices, models or private |
 | `tests/test_clarification_imports.py` | 110 | code | The slot engine and pipeline stage share a basename, not their content |
@@ -6740,6 +6768,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_profile.py` | 100 | code | Профили: защита активного профиля и границы удаления. |
 | `tests/test_prosody.py` | 83 | code | Тесты jarvis.prosody — эмоции из голоса (эвристика). |
 | `tests/test_recognition_quality.py` | 362 | code | Recognition policy and integration tested without a microphone or mode |
+| `tests/test_release_assets.py` | 82 | code | Страж: имена вложений релиза не разъезжаются с тем, что ждёт обновлято |
 | `tests/test_release_install_guards.py` | 124 | code | Стражи установщика: пины, файлы данных и понятные падения Silero. |
 | `tests/test_release_payload.py` | 287 | code | Public payload, reproducible manifest and bootstrap regression checks. |
 | `tests/test_review_regressions.py` | 334 | code | Archive-review regressions: no network, native audio or system automat |
@@ -6758,7 +6787,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_tts_readiness.py` | 94 | code | Bounded voice readiness and command release; no synthesis/audio device |
 | `tests/test_uia.py` | 790 | code | Тесты jarvis.uia — логика обёртки. С моками. |
 | `tests/test_uia_fast.py` | 240 | code | Тесты быстрых UIA-команд — `jarvis/intents/fast/uia.py`. |
-| `tests/test_updater.py` | 517 | code | Обновления: версии, строгий разбор релиза, SHA-256, помощник, карточка |
+| `tests/test_updater.py` | 596 | code | Обновления: версии, строгий разбор релиза, SHA-256, помощник, карточка |
 | `tests/test_vad.py` | 333 | code | Тесты jarvis.vad — Silero VAD ONNX. |
 | `tests/test_vad_model.py` | 314 | code | Авто-скачивание модели Silero VAD (jarvis.vad). |
 | `tests/test_vectormem.py` | 405 | code | Векторная память фактов (jarvis.vectormem, №51–53). |
@@ -20516,8 +20545,12 @@ class PreferenceScreens:
             if value is not None and getattr(value, "status", "") == "update":
                 self.update_release = value.release
                 self.update_notes = value.release.notes if value.release else ""
-            self.update_status = (updater.describe(value) if value is not None
-                                  else "Проверка обновлений не удалась.")
+            status = (updater.describe(value) if value is not None
+                      else "Проверка обновлений не удалась.")
+            if "ограничил запросы" in status:
+                status = ("GitHub временно ограничил запросы (анонимный лимит — 60 запросов в час). "
+                          "Это не поломка Феникса: повторите проверку позже или откройте страницу релизов.")
+            self.update_status = status
             self._sync_update()
             self._update()
             if self.update_release is not None:
@@ -37016,6 +37049,7 @@ MAX_JSON = 2 * 1024 * 1024
 MAX_SUMS = 64 * 1024
 CHUNK = 256 * 1024
 PROGRESS_STEP = 2 * 1024 * 1024
+FREE_SPACE_RESERVE = 64 * 1024 * 1024  # запас сверх размера установщика
 NOTES_LIMIT = 1500
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 INSTALLER_RE = re.compile(r"^Feniks_(Fast_)?Setup_[0-9]+(\.[0-9]+){1,3}\.exe$")
@@ -37308,6 +37342,31 @@ def sha256_file(path, cancel=None) -> str:
     return digest.hexdigest()
 
 
+def _megabytes(size: int) -> int:
+    return max(1, -(-int(size) // (1024 * 1024)))
+
+
+def ensure_free_space(folder, size, usage=None) -> None:
+    """Не начинать скачивание, если на диске нет места под файл и запас. ... [5 строк]"""
+    try:
+        size = int(size or 0)
+    except (TypeError, ValueError):
+        size = 0
+    if size <= 0:
+        return
+    try:
+        free = int((usage or shutil.disk_usage)(folder).free)
+    except (OSError, ValueError, TypeError, AttributeError):
+        log.warning("Обновление: не удалось узнать свободное место на диске")
+        return
+    need = size + FREE_SPACE_RESERVE
+    if free < need:
+        raise UpdateError(
+            "unavailable",
+            f"Недостаточно места на диске для установщика: нужно около {_megabytes(need)} МБ, "
+            f"свободно {max(0, free) // (1024 * 1024)} МБ. Освободите место и повторите.")
+
+
 def download(asset: Asset, dest_dir=None, *, sums=None, progress=None, cancel=None) -> Path:
     """Скачать установщик во временный .part и переименовать только после SHA-256."""
     _check_url(asset.url)
@@ -37324,13 +37383,7 @@ def download(asset: Asset, dest_dir=None, *, sums=None, progress=None, cancel=No
         raise UpdateError("unavailable", "Не удалось создать папку обновления.") from None
     final = folder / asset.name
     part = folder / (asset.name + ".part")
-    if expected:
-        try:
-            free = shutil.disk_usage(folder).free
-        except OSError:
-            free = 0
-        if free and free < expected + 64 * 1024 * 1024:
-            raise UpdateError("unavailable", "Мало места на диске для установщика.")
+    ensure_free_space(folder, expected)
     request = Request(asset.url, headers={"Accept": "application/octet-stream",
                                           "User-Agent": user_agent(),
                                           "Accept-Encoding": "identity"})
@@ -40391,7 +40444,22 @@ def validate_version(version):
     return version
 
 
+USAGE = """\
+usage: python scripts\\build_setup.py [--check] [--run] [--version X]
+
+Сборка Феникс.exe и установщика dist\\Феникс_Setup.exe.
+
+  --check          проверить ресурсы без сборки
+  --run            сразу запустить установщик
+  --version X      версия установщика (или --version=X)
+  --help, -h       эта справка
+"""
+
+
 def main() -> int:
+    if any(arg in ("--help", "-h") for arg in sys.argv[1:]):
+        print(USAGE)
+        return 0
     try:
         version = validate_version(parse_version(sys.argv))
         if any(arg in ('--version','--version=') for arg in sys.argv) and not version:
@@ -46595,6 +46663,8 @@ def test_do_open_site_in_browser_word(monkeypatch):
 ```python
 """Версии установщика, поиск Inno и совпадение с версией пакета."""
 
+import sys
+
 from scripts import build_setup
 
 
@@ -46636,6 +46706,20 @@ def test_versions_reject_injection():
         with pytest.raises(ValueError):
             build_setup.validate_version(value)
     assert build_setup.validate_version('1.0.2-ci.1') == '1.0.2-ci.1'
+
+
+def test_help_exits_zero_without_building(monkeypatch, capsys):
+    """--help печатает справку и не трогает сборку."""
+    called = []
+    monkeypatch.setattr(build_setup, "include_script", lambda name: called.append(name))
+    monkeypatch.setattr(build_setup, "run", lambda cmd: called.append(cmd))
+    monkeypatch.setattr(sys, "argv", ["build_setup.py", "--help"])
+
+    assert build_setup.main() == 0
+    out = capsys.readouterr().out
+    assert "usage" in out
+    assert "установщик" in out
+    assert called == []
 
 
 def test_installer_version_is_overridable_and_matches_package():
@@ -61121,6 +61205,89 @@ def test_pending_question_opens_window_before_extracting_answer():
     a.handler.handle.assert_called_once_with("второй вариант")
 ```
 
+### `tests/test_release_assets.py`
+
+```python
+# -*- coding: utf-8 -*-
+"""Страж: имена вложений релиза не разъезжаются с тем, что ждёт обновлятор. ... [4 строк]"""
+import re
+from pathlib import Path
+
+import pytest
+
+from jarvis import __version__
+from jarvis.updater import ASSET_NAMES, SUMS_NAME
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
+
+# Имя вложения, которое workflow собирает из версии: Feniks_Setup_$v.exe.
+_ASSET_RE = re.compile(r'Feniks_(?:Fast_)?Setup_\$\{?[A-Za-z_][A-Za-z0-9_]*\}?\.exe')
+
+
+def _workflow_text():
+    assert WORKFLOW.is_file(), f"нет workflow релиза: {WORKFLOW}"
+    return WORKFLOW.read_text(encoding="utf-8")
+
+
+def _step_block(text, title):
+    """Текст шага от «- name: <title>» до следующего шага того же уровня."""
+    match = re.search(r'(?m)^(?P<indent> +)- name: ' + re.escape(title) + r'\s*$', text)
+    assert match, f"в release.yml нет шага «{title}»"
+    start = match.end()
+    indent = len(match.group("indent"))
+    nxt = re.search(r'(?m)^ {0,%d}- ' % indent, text[start:])
+    return text[start:start + nxt.start()] if nxt else text[start:]
+
+
+def _published_names(text):
+    """Имена, под которыми workflow кладёт вложения в релиз (версия подставлена)."""
+    block = _step_block(text, "Вложения под ASCII-именами и контрольные суммы")
+    found = {_ASSET_RE.search(line).group(0) for line in block.splitlines()
+             if _ASSET_RE.search(line)}
+    assert found, "шаг ASCII-имён не формирует ни одного Feniks_*_Setup_$v.exe"
+    return {name.replace("$v", __version__) for name in found}
+
+
+def test_updater_asset_names_match_release_workflow():
+    """То, что updater ищет по версии, workflow реально публикует под ASCII-именем."""
+    published = _published_names(_workflow_text())
+    expected = {template.format(version=__version__) for template in ASSET_NAMES.values()}
+    missing = expected - published
+    assert not missing, (
+        f"updater ждёт {sorted(missing)}, а release.yml такие имена не формирует "
+        f"(публикует: {sorted(published)})")
+
+
+def test_release_job_publishes_on_tag_and_checks_version():
+    """Есть джоба, создающая релиз по тегу, и шаг сверки тега с jarvis/__init__.py."""
+    text = _workflow_text()
+    job = re.search(r'(?m)^ {2}publish:\s*$', text)
+    assert job, "в release.yml нет джобы publish — некому публиковать релиз"
+    body = text[job.end():]
+    nxt = re.search(r'(?m)^ {2}[A-Za-z0-9_-]+:\s*$', body)
+    body = body[:nxt.start()] if nxt else body
+    assert re.search(r"if:\s*.*github\.ref_type\s*==\s*'tag'", body), (
+        "джоба publish больше не ограничена тегом: релиз может создаться без тега")
+    assert "gh release create" in body, (
+        "джоба publish не создаёт релиз (нет «gh release create»)")
+    assert _step_block(text, "Сверить тег с jarvis/__init__.py"), (
+        "нет шага сверки тега с jarvis/__init__.py")
+
+
+def test_sha256sums_shared_by_workflow_and_updater():
+    """Контрольные суммы называются одинаково у обеих сторон."""
+    text = _workflow_text()
+    assert SUMS_NAME == "SHA256SUMS.txt", f"updater.SUMS_NAME изменился: {SUMS_NAME}"
+    assert SUMS_NAME in text, f"release.yml больше не упоминает {SUMS_NAME}"
+    assert re.search(r'\$hash\s{2}\$', text), (
+        "release.yml больше не пишет строку сумм в формате «хеш  имя» (два пробела)")
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-q"]))
+```
+
 ### `tests/test_release_install_guards.py`
 
 ```python
@@ -65070,6 +65237,67 @@ def test_download_stops_on_size_mismatch(tmp_path, monkeypatch):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_download_refuses_when_disk_is_short_and_creates_nothing(tmp_path, monkeypatch):
+    data = b"MZ" + b"x" * 5000
+    digest = __import__("hashlib").sha256(data).hexdigest()
+    asset = updater.Asset(name="Feniks_Setup_2.2.0.exe", url=LIGHT,
+                          size=len(data), digest=digest)
+    opened = []
+    monkeypatch.setattr(updater, "_opener",
+                        lambda: opened.append(1) or FakeOpener(data, LIGHT))
+    asked = []
+    # Места хватает на сам файл, но не на запас: одного размера мало.
+    short = len(data) + updater.FREE_SPACE_RESERVE - 1
+    monkeypatch.setattr(updater.shutil, "disk_usage",
+                        lambda folder: asked.append(Path(folder)) or NS(free=short))
+    with pytest.raises(updater.UpdateError) as error:
+        updater.download(asset, tmp_path)
+    assert error.value.kind == "unavailable"
+    assert "Недостаточно места на диске" in str(error.value)
+    assert asked == [tmp_path]
+    assert opened == []
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_download_passes_when_disk_has_exactly_enough(tmp_path, monkeypatch):
+    data = b"MZ" + b"x" * 5000
+    digest = __import__("hashlib").sha256(data).hexdigest()
+    asset = updater.Asset(name="Feniks_Setup_2.2.0.exe", url=LIGHT,
+                          size=len(data), digest=digest)
+    monkeypatch.setattr(updater, "_opener", lambda: FakeOpener(data, LIGHT))
+    enough = len(data) + updater.FREE_SPACE_RESERVE
+    monkeypatch.setattr(updater.shutil, "disk_usage", lambda folder: NS(free=enough))
+    path = updater.download(asset, tmp_path)
+    assert path.read_bytes() == data
+    assert [item.name for item in tmp_path.iterdir()] == ["Feniks_Setup_2.2.0.exe"]
+
+
+def test_download_with_unknown_size_does_not_ask_about_disk(tmp_path, monkeypatch):
+    data = b"MZ" + b"x" * 5000
+    digest = __import__("hashlib").sha256(data).hexdigest()
+    asset = updater.Asset(name="Feniks_Setup_2.2.0.exe", url=LIGHT, size=0, digest=digest)
+    monkeypatch.setattr(updater, "_opener", lambda: FakeOpener(data, LIGHT))
+    asked = []
+    monkeypatch.setattr(updater.shutil, "disk_usage",
+                        lambda folder: asked.append(folder) or NS(free=0))
+    path = updater.download(asset, tmp_path)
+    assert path.read_bytes() == data
+    assert asked == []
+
+
+def test_ensure_free_space_uses_given_source_and_survives_its_failure(tmp_path):
+    def broken(folder):
+        raise OSError("нет диска")
+
+    updater.ensure_free_space(tmp_path, 1000, usage=broken)
+    updater.ensure_free_space(tmp_path, 0, usage=broken)
+    updater.ensure_free_space(tmp_path, 1000,
+                              usage=lambda folder: NS(free=1000 + updater.FREE_SPACE_RESERVE))
+    with pytest.raises(updater.UpdateError) as error:
+        updater.ensure_free_space(tmp_path, 1000, usage=lambda folder: NS(free=0))
+    assert "свободно 0 МБ" in str(error.value)
+
+
 def test_fetch_sums_uses_published_asset(monkeypatch):
     text = ("a" * 64 + "  Feniks_Setup_2.2.0.exe\n").encode("utf-8")
     monkeypatch.setattr(updater, "_opener", lambda: FakeOpener(text, SUMS))
@@ -65357,6 +65585,23 @@ def test_update_toggle_persists_flag(gui):
     screen._on_update_toggle(control)
     assert gui.config.get("update_check_enabled") is False
     assert control.control.value is False
+
+
+def test_rate_limit_error_shows_clear_explanation_in_card(gui, monkeypatch):
+    """При ответе GitHub «ограничил запросы» карточка объясняет лимит 60 запросов/час и что это не поломка."""
+    screen = gui._preferences()
+    screen.build_settings()
+    monkeypatch.setattr(updater, "check", lambda current=None, loader=None: updater.CheckResult(
+        "error", "2.2.0", None, "GitHub временно ограничил запросы. Повторите позже."))
+    assert screen.start_update_check() is True
+    screen.apply_update_result(take(gui, "update_result"))
+    text = screen.update_label.value
+    assert text == screen.update_status
+    assert "60" in text and "час" in text.lower()
+    assert "повторите" in text.lower()
+    assert "не поломка" in text.lower()
+    assert screen.update_button.visible is False
+    assert screen.update_busy is False
 ```
 
 ### `tests/test_vad.py`
@@ -71961,9 +72206,11 @@ certifi>=2024.8.30
 
 - Фирменные ресурсы Феникса
 
-#### `tests/README.md` — 32 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `tests/README.md` — 34 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Тесты Феникса
+  - Текущее состояние — Windows, выпуск 2.2.0 (13.11.2026)
+    - Известное ограничение среды: `uia_tabs` и `uia_tabs2`
   - Экспериментальный AEC Piper — текущая проверка
   - Пакет надёжности запуска Windows — предыдущая проверка
   - Общий bootstrap Python + Ollama
@@ -72014,7 +72261,7 @@ certifi>=2024.8.30
   - Обновление 15.10.2026: язык, память, Non-verbal
   - Как добавить новый workflow
 
-#### `AGENTS.md` — 6 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `AGENTS.md` — 7 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - AGENTS — правила работы с Фениксом
   - Цель и навигация
@@ -72022,6 +72269,7 @@ certifi>=2024.8.30
   - Основные контракты
   - Изменения
   - Проверки и передача
+  - Поиск по прошлым диалогам и память
 
 #### `ARCHITECTURE.md` — 64 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -72335,11 +72583,16 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 9 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 14 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
-  - Что это за комплект
-  - Свежая переносимая проверка
+  - Текущее состояние: выпуск 2.2.0 (13.11.2026)
+    - Выпуск
+    - Локальные проверки на целевой машине
+    - Известное ограничение среды: стресс-тест, `uia_tabs` и `uia_tabs2`
+    - Что не проверено вживую
+  - Что это за комплект (прежний, до выпуска 2.2.0)
+  - Прежняя переносимая проверка (Linux)
     - Что не выполнялось в этом наборе
   - Проверка локальной кодировки Windows
   - Другие проверки
@@ -72586,4 +72839,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 288, data: 60, doc: 54, pack: 5. Режим `lean`._
+_Итого по категориям — code: 289, data: 60, doc: 54, pack: 5. Режим `lean`._

@@ -987,8 +987,12 @@ class PreferenceScreens:
             if value is not None and getattr(value, "status", "") == "update":
                 self.update_release = value.release
                 self.update_notes = value.release.notes if value.release else ""
-            self.update_status = (updater.describe(value) if value is not None
-                                  else "Проверка обновлений не удалась.")
+            status = (updater.describe(value) if value is not None
+                      else "Проверка обновлений не удалась.")
+            if "ограничил запросы" in status:
+                status = ("GitHub временно ограничил запросы (анонимный лимит — 60 запросов в час). "
+                          "Это не поломка Феникса: повторите проверку позже или откройте страницу релизов.")
+            self.update_status = status
             self._sync_update()
             self._update()
             if self.update_release is not None:
