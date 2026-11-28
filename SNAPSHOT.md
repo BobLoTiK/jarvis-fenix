@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=37207c916a21cfaa` · режим `lean` · файлов `408` · строк `76231` · источник `3535 КБ`
+`sha256=bee03f4b6d08e98c` · режим `lean` · файлов `408` · строк `76255` · источник `3537 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -637,11 +637,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (185 стр)
+│   ├── HANDOFF_VALIDATION.md  (208 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (531 стр)
+│   ├── NEXT_STEPS.md  (532 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── PHOENIX_JASTIN_RECONCILIATION.md  (270 стр)
 │   ├── PYTHON_BOOTSTRAP_TLS_FIX.md  (98 стр)
@@ -72583,11 +72583,12 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 14 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 15 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
     - Выпуск
+    - Состояние Git на 29.11.2026
     - Локальные проверки на целевой машине
     - Известное ограничение среды: стресс-тест, `uia_tabs` и `uia_tabs2`
     - Что не проверено вживую
