@@ -111,6 +111,11 @@ jarvis/
 ├── cloud_llm.py      — облачные провайдеры (OpenAI-совместимые, Anthropic), SSE-стрим
 ├── secrets_store.py  — ключи API: шифрование Windows DPAPI + отпечаток SHA-256
 ├── cache_maintenance.py — чистка __pycache__ при смене версии (правки файлов на диске)
+├── eventbus.py       — шина событий: очередь + один поток-диспетчер
+├── registry.py       — типизированные реестры: быстрые обработчики, проверки doctor
+├── loopguard.py      — страж повторов и пинг-понга в составных командах
+├── history_search.py — поиск по сохранённым разговорам (только локальные файлы)
+├── doctor.py         — `python -m jarvis.doctor`: сводка готовности, код возврата
 ├── intents/          — пакет (после рефакторинга)
 │   ├── handler.py    — IntentHandler, pipeline, подписки
 │   ├── context.py    — Ctx для стадий
@@ -133,11 +138,11 @@ jarvis/
 │   │   ├── clarification.py — вопрос о недостающем слоте
 │   │   ├── fast.py       — вызов реестра
 │   │   └── llm.py        — brain.parse + chat_stream
-│   └── fast/         — 19 быстрых обработчиков (реестр)
+│   └── fast/         — 20 быстрых обработчиков (реестр)
 │       ├── custom.py, small_talk.py, music.py, screenshot.py
 │       ├── uia.py, open.py, voices.py, packs.py
 │       ├── timers.py, tasks.py, persona.py, profile.py
-│       ├── memory.py, system.py, debug.py
+│       ├── history.py, memory.py, system.py, debug.py
 │       └── undo.py, correction.py, weather.py
 ├── reply.py          — Reply (text | stream)
 ├── gui.py            — Flet GUI + PALETTES + fireworks
@@ -618,6 +623,12 @@ GUI использует это для обновления подписи на�
 
 `IntentHandler._fast_handlers_cache` — **список `(имя, lambda)`**. Порядок = приоритет.
 
+Источник порядка — `jarvis.registry.FastHandlerRegistry`: таблица
+`_HANDLERS` в `fast/__init__.py` регистрирует записи с числовым
+приоритетом (10, 20, 30…), `build_registry()` отдаёт их по возрастанию.
+Дубликат ключа — ошибка, а не тихая замена; порядок зафиксирован тестом
+`tests/test_fast_registry.py`.
+
 Каждый: `(cmd: str) -> str | None`. Вернул строку — команда обработана. `None` — идём дальше.
 
 > **Правило:** специфичные — **выше** общих.
@@ -639,15 +650,46 @@ GUI использует это для обновления подписи на�
 | 11 | tasks | `tasks_fast` |
 | 12 | persona | `persona_fast` |
 | 13 | profile | `profile_fast` |
-| 14 | memory | `memory_fast` |
-| 15 | system | `system_fast` |
-| 16 | debug | `debug_fast` |
-| 17 | correction | `correction_fast` |
-| 18 | undo | `undo_fast` |
-| 19 | weather_currency | `weather_currency_fast` |
+| 14 | history | `history_fast` |
+| 15 | memory | `memory_fast` |
+| 16 | system | `system_fast` |
+| 17 | debug | `debug_fast` |
+| 18 | correction | `correction_fast` |
+| 19 | undo | `undo_fast` |
+| 20 | weather_currency | `weather_currency_fast` |
 
 - **Кэш:** список строится **один раз** в `__init__` (`_fast_handlers_cache`).
 - **Исключения** в обработчике **логируются**, но **не роняют** команду.
+
+---
+
+## 📡 Шина событий
+
+`jarvis/eventbus.py` — события о фактах, а не о тексте команд.
+
+~~~~
+COMMAND_START/END/ERROR, MEMORY_STORED, LOOP_GUARD_TRIGGERED, DOCTOR_RUN,
+ASR_*, TTS_*, LISTEN_*  (последние — задел, публикаторов пока нет)
+~~~~
+
+- `publish()` только кладёт событие в **ограниченную очередь** (512) и не
+  блокируется: публикация идёт из потока с `cmd_lock` и из потока звука.
+- Разбирает события **один поток-диспетчер**. Исключение подписчика
+  логируется, остальные подписчики продолжают работать.
+- Переполнение очереди считается в `stats()["dropped"]` — молчаливой
+  потери нет. `flush()` ждёт разбора, `close()` останавливает поток.
+- В событии **нет пользовательского текста**: только длительности, режим,
+  роль сообщения. Публикатор не падает, даже если шина сломана.
+
+## 🩺 Сводка готовности
+
+`python -m jarvis.doctor [--network] [--json]` — проверки из
+`CheckRegistry`: python, venv, каталог пользователя, конфиг, профиль,
+модели, пакеты, состояние шины, Ollama (только с `--network`).
+
+- отсутствие необязательного — `WARN`; `FAIL` даёт код возврата 1;
+- секреты не печатаются (у конфига только число ключей);
+- проверки ничего не меняют: чтение, `find_spec`, короткий HTTP.
 
 ---
 

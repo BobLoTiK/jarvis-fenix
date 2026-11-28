@@ -11,6 +11,7 @@ import threading
 import time
 from collections import deque
 
+from jarvis import eventbus as events
 from jarvis import memory, profile
 from jarvis.intents.fast import build_registry, load_custom
 from jarvis.intents.password import migrate_password_if_needed
@@ -22,6 +23,46 @@ from jarvis.text_utils import normalize
 log = logging.getLogger("jarvis.intents")
 actions_log = logging.getLogger("jarvis.actions")
 
+# Порог «медленной команды» для журнала: ниже него шум, выше — повод смотреть.
+SLOW_COMMAND_MS = 2000.0
+
+_events_wired = False
+
+
+def _log_slow_command(event) -> None:
+    """Подписчик шины: медленный ход в журнал. Текст команды не пишем."""
+    duration = float(event.data.get("handler_ms") or 0.0)
+    if duration >= SLOW_COMMAND_MS:
+        log.warning(
+            "Медленная команда: %.0f мс (режим %s)",
+            duration,
+            event.data.get("mode") or "?",
+        )
+
+
+def _log_command_error(event) -> None:
+    """Подписчик шины: исключение на ходе — в журнал с типом, без текста."""
+    log.error(
+        "Команда упала: %s (%.0f мс)",
+        event.data.get("exc") or "?",
+        float(event.data.get("handler_ms") or 0.0),
+    )
+
+
+def wire_events() -> None:
+    """Ставит подписчиков шины один раз на процесс.
+
+    Вызывается из `IntentHandler.__init__`: подписчики живут столько же,
+    сколько работает обработчик. Повторный вызов ничего не дублирует.
+    """
+    global _events_wired
+    if _events_wired:
+        return
+    _events_wired = True
+    bus = events.bus()
+    bus.subscribe(events.EventType.COMMAND_END, _log_slow_command)
+    bus.subscribe(events.EventType.COMMAND_ERROR, _log_command_error)
+
 
 class IntentHandler:
 
@@ -32,6 +73,10 @@ class IntentHandler:
         self.listener = listener
         self.gui = gui
         self.jarvis = jarvis
+
+        # Подписчики шины событий — один раз на процесс (журнал медленных
+        # и упавших команд). Сама публикация живёт в handle().
+        wire_events()
 
         # Индексы приложений («Пуск», Steam) собираются 1-3 с, поэтому уходят
         # в фоновый поток: старт не ждёт, а первый запрос дождётся его сам.
@@ -147,16 +192,35 @@ class IntentHandler:
     # =================================================================
 
     def handle(self, cmd: str) -> Reply:
-        """Один ход; метрики содержат только длительности, не текст команды."""
+        """Один ход; метрики содержат только длительности, не текст команды.
+
+        События COMMAND_START/COMMAND_END/COMMAND_ERROR публикуются на шину:
+        подписчики (диагностика, будущая телеметрия) не должны тормозить ход
+        и не могут его сломать — публикация кладёт событие в очередь.
+        """
         started = time.perf_counter()
         self._previous_timings = getattr(self, "_last_timings", {})
         self._last_timings = {"stages_ms": {}}
+        events.publish(events.EventType.COMMAND_START, {"mode": self.mode})
+        error_name = None
         try:
             return self._handle_command(cmd)
+        except Exception as exc:  # noqa: BLE001 — фиксируем тип и пробрасываем
+            error_name = type(exc).__name__
+            raise
         finally:
-            self._last_timings["handler_ms"] = round(
-                (time.perf_counter() - started) * 1000, 3
-            )
+            elapsed_ms = round((time.perf_counter() - started) * 1000, 3)
+            self._last_timings["handler_ms"] = elapsed_ms
+            if error_name is None:
+                events.publish(
+                    events.EventType.COMMAND_END,
+                    {"handler_ms": elapsed_ms, "mode": self.mode},
+                )
+            else:
+                events.publish(
+                    events.EventType.COMMAND_ERROR,
+                    {"handler_ms": elapsed_ms, "exc": error_name},
+                )
 
     def _handle_command(self, cmd: str) -> Reply:
         """Возвращает Reply: либо text, либо stream."""
@@ -207,7 +271,7 @@ class IntentHandler:
 
         user_msg = {"role": "user", "content": self._raw_cmd}
         self.dialog.append(user_msg)
-        memory.append(user_msg)
+        self._remember(user_msg)
 
         if result is None:
             result = "Не понял команду."
@@ -215,7 +279,7 @@ class IntentHandler:
         if isinstance(result, str):
             assistant_msg = {"role": "assistant", "content": result}
             self.dialog.append(assistant_msg)
-            memory.append(assistant_msg)
+            self._remember(assistant_msg)
             actions_log.info("Ответ: %r", result[:120])
             self._last_reply = result
             return Reply(text=result, allow_nonverbal=self.last_was_chat)
@@ -228,8 +292,20 @@ class IntentHandler:
             return
         assistant_msg = {"role": "assistant", "content": full_text}
         self.dialog.append(assistant_msg)
-        memory.append(assistant_msg)
+        self._remember(assistant_msg)
         self._last_reply = full_text
+
+    def _remember(self, message: dict) -> None:
+        """Пишет сообщение в историю профиля и сообщает об этом на шину.
+
+        Запись и событие вместе: подписчик увидит MEMORY_STORED только для
+        того, что действительно легло на диск.
+        """
+        memory.append(message)
+        events.publish(
+            events.EventType.MEMORY_STORED,
+            {"role": str(message.get("role") or "")},
+        )
 
     # =================================================================
     # Внутренняя оркестрация

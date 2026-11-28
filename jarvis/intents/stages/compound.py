@@ -12,6 +12,7 @@ import re
 
 from jarvis.intents.stages.base import Stage
 from jarvis.intents.verbs import COMMAND_VERBS
+from jarvis.loopguard import LoopGuard, LoopGuardConfig
 from jarvis.text_utils import normalize
 
 log = logging.getLogger("jarvis.intents")
@@ -25,8 +26,21 @@ class CompoundStage(Stage):
         if not parts:
             return None
 
+        # Страж повторов: защита от «открой хром и открой хром и …» и от
+        # пинг-понга. В составной команде предупреждать не о чем: решение
+        # видно сразу по ответу («Повторы пропущены»), поэтому блок без
+        # предварительного warning-а. Два одинаковых шага — ещё речь,
+        # третий — уже цикл.
+        guard = LoopGuard(LoopGuardConfig(max_identical=2, warn_before_block=False))
         replies = []
+        skipped = 0
         for part in parts:
+            verdict = guard.check(normalize(part))
+            if verdict.blocked:
+                skipped += 1
+                log.info("Повтор шага пропущен (%s): %r", verdict.reason, part)
+                continue
+
             from jarvis.language import analyze_command
             analysis = analyze_command(part)
             if analysis.issue:
@@ -40,6 +54,8 @@ class CompoundStage(Stage):
                 break
             # Если sub — генератор (chat_stream) — пропускаем.
 
+        if skipped:
+            replies.append(f"Повторы пропущены: {skipped}")
         if replies:
             return ". ".join(replies) + "."
         return None

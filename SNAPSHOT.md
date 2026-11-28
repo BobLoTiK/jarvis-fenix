@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=f9e91a56f304a9d2` · режим `lean` · файлов `409` · строк `76574` · источник `3563 КБ`
+`sha256=5a12735d85443988` · режим `lean` · файлов `423` · строк `79324` · источник `3676 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -68,6 +68,27 @@ WinRT удалён только из TTS. `tts_backend=winrt` читается �
 словарь синонимов без модели и сети; шага с эмбеддингами нет. Корпус
 `tests/fixtures/decision_cases.json` ручной (25 фраз), точность 25/25 на нём
 не доказывает качество на живых записях.
+
+Шина событий и реестры есть в исходниках: `jarvis/eventbus.py` (ограниченная
+очередь, один поток-диспетчер, `stats`/`flush`/`close`, в событиях нет
+пользовательского текста), `jarvis/registry.py` (приоритеты, запрет тихой
+замены; на нём порядок быстрых обработчиков и проверки `doctor`),
+`jarvis/loopguard.py` (повторы и пинг-понг в составных командах). Реальные
+публикаторы: старт/конец/ошибка команды, запись в историю профиля,
+срабатывание стража, запуск `doctor`. `ASR_*`/`TTS_*`/`LISTEN_*` объявлены
+как задел — публикаторов у них нет.
+
+Поиск по своим разговорам есть в исходниках: `jarvis/history_search.py` и
+голосовые фразы `jarvis/intents/fast/history.py`, действие `search_history`
+в LLM-пути. Ищет по локальным `profiles/*/dialog.json`, а не по векторному
+индексу; учитывает ё/е, словоформы и служебные слова; при отсутствии
+совпадений так и говорит. Проверено на синтетических профилях в тестах, не
+на живой истории.
+
+Сводка готовности: `python -m jarvis.doctor [--network] [--json]` — python,
+venv, каталог пользователя, конфиг (без значений), профиль, модели, пакеты,
+шина, Ollama по флагу. Отсутствие необязательного — `WARN`, `FAIL` даёт код
+возврата 1; проверки ничего не меняют.
 
 Локальный стык API есть в исходниках: `jarvis/api_server.py` (только
 `127.0.0.1`, флаг `api_enabled` по умолчанию **выключен**, порт `api_port`,
@@ -591,7 +612,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── release.yml  (334 стр)
 │   │   ├── test.yml  (71 стр)
 ├── AGENTS.md  (95 стр)
-├── ARCHITECTURE.md  (1386 стр)
+├── ARCHITECTURE.md  (1428 стр)
 ├── assets/
 │   ├── nonverbal/
 │   │   ├── README.md  (40 стр)
@@ -637,11 +658,12 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (208 стр)
+│   ├── HANDOFF_VALIDATION.md  (231 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (571 стр)
+│   ├── NEXT_STEPS.md  (588 стр)
+│   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
 │   ├── PHOENIX_JASTIN_RECONCILIATION.md  (270 стр)
@@ -702,7 +724,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── audio_metrics.py  (191 стр)
 │   ├── audio_output.py  (160 стр)
 │   ├── barge.py  (56 стр)
-│   ├── brain.py  (1032 стр)
+│   ├── brain.py  (1040 стр)
 │   ├── cache_maintenance.py  (76 стр)
 │   ├── celebrations.py  (165 стр)
 │   ├── cloud_llm.py  (367 стр)
@@ -712,10 +734,12 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── config.py  (351 стр)
 │   ├── config_manager.py  (156 стр)
 │   ├── decision.py  (307 стр)
+│   ├── doctor.py  (287 стр)
 │   ├── echo.py  (512 стр)
 │   ├── echo_loopback.py  (178 стр)
 │   ├── echo_trace.py  (229 стр)
 │   ├── engines.py  (533 стр)
+│   ├── eventbus.py  (342 стр)
 │   ├── files.py  (109 стр)
 │   ├── first_run.py  (26 стр)
 │   ├── gui.py  (2739 стр)
@@ -736,18 +760,20 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── gui_vertical.py  (828 стр)
 │   ├── gui_widgets.py  (373 стр)
 │   ├── history.py  (75 стр)
+│   ├── history_search.py  (309 стр)
 │   ├── https_trust.py  (22 стр)
 │   ├── installed.py  (51 стр)
 │   ├── intents/
 │   │   ├── __init__.py  (10 стр)
 │   │   ├── clarification.py  (262 стр)
 │   │   ├── context.py  (19 стр)
-│   │   ├── execute.py  (1049 стр)
+│   │   ├── execute.py  (1065 стр)
 │   │   ├── fast/
-│   │   │   ├── __init__.py  (54 стр)
+│   │   │   ├── __init__.py  (91 стр)
 │   │   │   ├── correction.py  (28 стр)
 │   │   │   ├── custom.py  (148 стр)
 │   │   │   ├── debug.py  (48 стр)
+│   │   │   ├── history.py  (73 стр)
 │   │   │   ├── memory.py  (57 стр)
 │   │   │   ├── music.py  (38 стр)
 │   │   │   ├── open.py  (61 стр)
@@ -763,7 +789,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   │   ├── undo.py  (67 стр)
 │   │   │   ├── voices.py  (10 стр)
 │   │   │   ├── weather.py  (113 стр)
-│   │   ├── handler.py  (310 стр)
+│   │   ├── handler.py  (386 стр)
 │   │   ├── password.py  (224 стр)
 │   │   ├── sites.py  (62 стр)
 │   │   ├── stages/
@@ -772,7 +798,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   │   ├── cancel.py  (17 стр)
 │   │   │   ├── clarification.py  (11 стр)
 │   │   │   ├── clipboard.py  (68 стр)
-│   │   │   ├── compound.py  (75 стр)
+│   │   │   ├── compound.py  (91 стр)
 │   │   │   ├── correction.py  (27 стр)
 │   │   │   ├── fast.py  (29 стр)
 │   │   │   ├── llm.py  (105 стр)
@@ -793,6 +819,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── time.py  (84 стр)
 │   │   ├── units.py  (85 стр)
 │   ├── learning.py  (178 стр)
+│   ├── loopguard.py  (125 стр)
 │   ├── main.py  (1185 стр)
 │   ├── matching.py  (118 стр)
 │   ├── memory.py  (147 стр)
@@ -811,6 +838,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── prosody.py  (152 стр)
 │   ├── recognition.py  (154 стр)
 │   ├── recorder.py  (171 стр)
+│   ├── registry.py  (182 стр)
 │   ├── reply.py  (26 стр)
 │   ├── safety.py  (213 стр)
 │   ├── secrets_store.py  (168 стр)
@@ -842,6 +870,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 ├── launcher_runtime.py  (116 стр)
 ├── launcher_ui.py  (416 стр)
 ├── LICENSE  (25 стр)
+├── NOTICE.md  (37 стр)
 ├── packs/
 │   ├── apps.json  (21 стр)
 │   ├── games.json  (22 стр)
@@ -849,8 +878,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── system.json  (17 стр)
 │   ├── work.json  (11 стр)
 ├── phoenix_app.py  (11 стр)
-├── PLAN.md  (117 стр)
-├── PROJECT.md  (561 стр)
+├── PLAN.md  (126 стр)
+├── PROJECT.md  (582 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
 ├── README.md  (332 стр)
@@ -936,13 +965,16 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_custom_reversed_order.py  (45 стр)
 │   ├── test_danger_policy.py  (124 стр)
 │   ├── test_decision.py  (150 стр)
+│   ├── test_doctor.py  (136 стр)
 │   ├── test_echo.py  (579 стр)
 │   ├── test_echo_loopback.py  (140 стр)
 │   ├── test_echo_multibackend.py  (162 стр)
 │   ├── test_echo_trace.py  (264 стр)
 │   ├── test_engine_probe.py  (100 стр)
 │   ├── test_engines.py  (253 стр)
+│   ├── test_eventbus.py  (317 стр)
 │   ├── test_exit_watchdog.py  (35 стр)
+│   ├── test_fast_registry.py  (70 стр)
 │   ├── test_git_hygiene.py  (348 стр)
 │   ├── test_gui_audio.py  (335 стр)
 │   ├── test_gui_chat.py  (289 стр)
@@ -964,12 +996,14 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_gui_vertical.py  (624 стр)
 │   ├── test_gui_widgets.py  (259 стр)
 │   ├── test_gui_wiring.py  (591 стр)
+│   ├── test_history_search.py  (268 стр)
 │   ├── test_intents.py  (487 стр)
 │   ├── test_launcher_download.py  (233 стр)
 │   ├── test_launcher_ollama.py  (400 стр)
 │   ├── test_launcher_runtime.py  (122 стр)
 │   ├── test_launcher_ui.py  (210 стр)
 │   ├── test_llm_failures.py  (106 стр)
+│   ├── test_loopguard.py  (145 стр)
 │   ├── test_main_wiring.py  (202 стр)
 │   ├── test_memory_scope.py  (132 стр)
 │   ├── test_metrics_report.py  (84 стр)
@@ -989,6 +1023,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_profile.py  (100 стр)
 │   ├── test_prosody.py  (83 стр)
 │   ├── test_recognition_quality.py  (362 стр)
+│   ├── test_registry.py  (131 стр)
 │   ├── test_release_assets.py  (82 стр)
 │   ├── test_release_install_guards.py  (124 стр)
 │   ├── test_release_payload.py  (287 стр)
@@ -1371,6 +1406,31 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def decide(text, *, quality=None, match=None, secondary=None, candidates=None, thresholds: Thresholds | None=None, sem...)
 ```
 
+**`jarvis/doctor.py`**
+
+```
+  # Сводка готовности Феникса одной командой: `python -m jarvis.doctor`.
+  OK = ...
+  WARN = ...
+  FAIL = ...
+  _STATUS_ORDER = ...
+  _OPTIONAL_PACKAGES = ...
+  class Result
+  def check_python()
+  def check_venv()
+  def check_user_dir()
+  def check_config()
+  def check_profile()
+  def check_models()
+  def check_packages()
+  def check_events()
+  def check_ollama()
+  def run_checks(*, network: bool=False)
+  def summarize(results: List[Result])
+  def render(results: List[Result])
+  def main(argv: Optional[List[str]]=None)
+```
+
 **`jarvis/echo.py`**
 
 ```
@@ -1463,6 +1523,32 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def local_ollama_url(url: str)
   def ollama_inventory(url: str, *, timeout: float=2.0)
   def install(key: str, progress: Progress, config=None)
+```
+
+**`jarvis/eventbus.py`**
+
+```
+  # Шина событий Феникса — асинхронная, с ограниченной очередью.
+  DEFAULT_QUEUE_SIZE = ...
+  DEFAULT_HISTORY_SIZE = ...
+  class EventType(str, Enum)
+  class Event
+  _STOP = ...
+  class EventBus
+    def __init__(self, *, queue_size: int=DEFAULT_QUEUE_SIZE, history_size: int=DEFAULT_HISTORY_SIZE, name: str='phoenix-eve...)
+    def subscribe(self, event_type: EventType, callback: Subscriber)
+    def unsubscribe(self, event_type: EventType, callback: Subscriber)
+    def subscribers_count(self, event_type: Optional[EventType]=None)
+    def publish(self, event_type: EventType, data: Optional[Dict[str, Any]]=None)
+    def emit(self, event_type: EventType, **data: Any)
+    def flush(self, timeout: float=1.0)
+    def close(self, timeout: float=1.0)
+    def history(self, limit: Optional[int]=None)
+    def stats(self)
+    def clear_history(self)
+  def bus()
+  def reset_bus()
+  def publish(event_type: EventType, data: Optional[Dict[str, Any]]=None)
 ```
 
 **`jarvis/files.py`**
@@ -1975,6 +2061,24 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def size()
 ```
 
+**`jarvis/history_search.py`**
+
+```
+  # Поиск по своей истории разговоров — точный, а не семантический.
+  SNIPPET_CHARS = ...
+  MIN_PREFIX = ...
+  _STOPWORDS = ...
+  _WORD_RE = ...
+  class Hit
+    def is_user(self)
+  def tokens(text: str)
+  def query_terms(text: str)
+  def search(query: str, *, limit: int=5, profiles: Optional[Sequence[str]]=None, min_score: float=1.0)
+  def snippet(text: str, *, limit: int=SNIPPET_CHARS)
+  def format_answer(query: str, hits: Iterable[Hit], *, shown: int=2)
+  def count_lines(query: str)
+```
+
 **`jarvis/https_trust.py`**
 
 ```
@@ -2041,7 +2145,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 
 ```
   # Реестр быстрых обработчиков.
-  def build_registry(handler) -> [('custom', lambda cmd: match_custom(handler, cmd)), ('small_talk', lambda cmd: small_talk(handler, cmd)), ('music', lambda cmd: music_fast(handler, cmd)), ('screenshot', lambda cmd: screenshot_fast(handler, cmd)), ('u...]
+  _HANDLERS = ...
+  def build_registry(handler)
 ```
 
 **`jarvis/intents/fast/correction.py`**
@@ -2068,6 +2173,15 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 ```
   # Диагностика: «что ты слышал», «почему не понял».
   def debug_fast(handler, cmd: str)
+```
+
+**`jarvis/intents/fast/history.py`**
+
+```
+  # Голосовые команды поиска по своей истории разговоров.
+  _PATTERNS = ...
+  _EMPTY_TOPICS = ...
+  def history_fast(handler, cmd: str)
 ```
 
 **`jarvis/intents/fast/memory.py`**
@@ -2186,6 +2300,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 
 ```
   # IntentHandler — оркестрация.
+  SLOW_COMMAND_MS = ...
+  def wire_events()
   class IntentHandler
     def __init__(self, config, apps, brain=None, listener=None, gui=None, jarvis=None)
     def installed(self)
@@ -2470,6 +2586,19 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def forget_correction(wrong: str)
   def select_context(query=None)
   def build_context(include_facts: bool=True, *, query=None)
+```
+
+**`jarvis/loopguard.py`**
+
+```
+  # Страж повторяющихся шагов.
+  class LoopGuardConfig
+  class Verdict
+  class LoopGuard
+    def __init__(self, config: Optional[LoopGuardConfig]=None)
+    def check(self, key: str)
+    def warned_reasons(self)
+    def reset(self)
 ```
 
 **`jarvis/main.py`**
@@ -2790,6 +2919,27 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def stop()
   def play(macro: dict, speed: float=1.0)
   def describe(macro: dict)
+```
+
+**`jarvis/registry.py`**
+
+```
+  # Типизированные реестры компонентов.
+  T = ...
+  DEFAULT_PRIORITY = ...
+  class Entry(Generic[T])
+  class RegistryBase(Generic[T])
+    def register(cls, key: str, *, priority: int=DEFAULT_PRIORITY)
+    def register_value(cls, key: str, value: T, *, priority: int=DEFAULT_PRIORITY)
+    def get(cls, key: str)
+    def contains(cls, key: str)
+    def entries(cls)
+    def items(cls)
+    def keys(cls)
+    def clear(cls)
+    def size(cls)
+  class FastHandlerRegistry(RegistryBase[Callable[..., Optional[str]]])
+  class CheckRegistry(RegistryBase[Callable[..., Any]])
 ```
 
 **`jarvis/reply.py`**
@@ -4210,6 +4360,23 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_custom_commands_use_semantics_only_behind_the_flag()
 ```
 
+**`tests/test_doctor.py`**
+
+```
+  # Тесты сводки готовности (`jarvis.doctor`).
+  def test_all_checks_run_and_have_valid_statuses()
+  def test_network_check_is_off_by_default()
+  def test_config_check_reports_count_without_values(tmp_path, monkeypatch)
+  def test_broken_config_is_failure(tmp_path, monkeypatch)
+  def test_missing_config_is_only_warning(tmp_path, monkeypatch)
+  def test_profile_check_counts_messages(tmp_path, monkeypatch)
+  def test_profile_check_survives_broken_history(tmp_path, monkeypatch)
+  def test_render_has_summary_and_every_check()
+  def test_failing_check_does_not_break_summary(monkeypatch)
+  def test_main_returns_zero_when_no_failure(capsys)
+  def test_main_returns_one_on_failure(tmp_path, monkeypatch, capsys)
+```
+
 **`tests/test_echo.py`**
 
 ```
@@ -4379,12 +4546,50 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_install_refuses_unknown_or_system_engine(tree)
 ```
 
+**`tests/test_eventbus.py`**
+
+```
+  # Тесты шины событий: асинхронность, изоляция подписчиков, переполнение.
+  def bus_obj()
+  def test_publish_without_subscribers_is_safe(bus_obj)
+  def test_subscriber_receives_event_and_data(bus_obj)
+  def test_subscriber_exception_does_not_stop_others(bus_obj)
+  def test_publish_does_not_block_publisher(bus_obj)
+  def test_queue_overflow_is_counted_not_raised()
+  def test_history_is_bounded(bus_obj)
+  def test_unsubscribe_stops_delivery(bus_obj)
+  def test_double_subscribe_is_ignored(bus_obj)
+  def test_publish_after_close_is_ignored()
+  def test_module_level_bus_is_singleton_and_resettable()
+  def test_module_publish_never_raises()
+  def test_emit_helper_passes_kwargs()
+  def test_handler_wires_real_subscribers_once(monkeypatch)
+  def test_slow_command_is_logged(caplog)
+  def test_command_error_subscriber_logs_type_only(caplog)
+  def test_publisher_survives_broken_bus(monkeypatch)
+  def test_handle_publishes_start_and_end(monkeypatch)
+  def test_handle_publishes_error_and_reraises(monkeypatch)
+```
+
 **`tests/test_exit_watchdog.py`**
 
 ```
   # «Выход» из трея обязан завершать процесс даже при зависшем Flet.
   def test_watchdog_waits_for_exit_request(monkeypatch)
   def test_watchdog_terminates_after_hung_exit(monkeypatch)
+```
+
+**`tests/test_fast_registry.py`**
+
+```
+  # Тесты реестра быстрых обработчиков: порядок приоритетов — контракт.
+  EXPECTED_ORDER = ...
+  def test_registry_order_matches_contract()
+  def test_every_entry_is_callable_and_bound()
+  def test_specific_open_profile_stays_above_generic_open()
+  def test_history_sits_below_profile_and_above_memory()
+  def test_registry_is_stable_across_calls()
+  def test_repeated_fill_does_not_duplicate()
 ```
 
 **`tests/test_git_hygiene.py`**
@@ -5004,6 +5209,37 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_quit_awaits_async_window_close_on_page_loop(gui)
 ```
 
+**`tests/test_history_search.py`**
+
+```
+  # Тесты поиска по своей истории разговоров.
+  def dialogs(tmp_path, monkeypatch)
+  def test_finds_message_by_word(dialogs)
+  def test_user_messages_rank_above_assistant(dialogs)
+  def test_yo_and_e_are_equivalent(dialogs)
+  def test_stopwords_do_not_create_noise(dialogs)
+  def test_empty_query_returns_nothing(dialogs)
+  def test_unknown_topic_gives_honest_answer(dialogs)
+  def test_profiles_filter(dialogs)
+  def test_limit_respected(dialogs)
+  def test_broken_json_does_not_crash(dialogs, tmp_path)
+  def test_missing_profiles_dir_is_safe(tmp_path, monkeypatch)
+  def test_identical_messages_counted_once(tmp_path, monkeypatch)
+  def test_snippet_truncates_with_ellipsis()
+  def test_format_answer_speaks_roles(dialogs)
+  def test_plural_forms_are_grammatical()
+  def test_format_answer_says_when_more_exists(dialogs)
+  class FakeHandler
+  def test_history_command_variants(dialogs, phrase)
+  def test_history_command_finds_nothing_honestly(dialogs)
+  def test_history_command_asks_topic_when_empty(dialogs)
+  def test_unrelated_command_is_not_hijacked(dialogs)
+  def test_action_is_dispatched_and_known_to_brain()
+  def test_action_answers_from_history(dialogs)
+  def test_action_asks_topic_when_empty(dialogs)
+  def test_action_survives_broken_search(dialogs, monkeypatch)
+```
+
 **`tests/test_intents.py`**
 
 ```
@@ -5161,6 +5397,27 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_chat_returns_none_and_keeps_hint(monkeypatch)
   def test_stage_mentions_how_to_start_llm()
   def test_other_http_codes_are_reported(code)
+```
+
+**`tests/test_loopguard.py`**
+
+```
+  # Тесты стража повторяющихся шагов и его врезки в составные команды.
+  def test_first_steps_pass_untouched()
+  def test_repeat_above_limit_warns_then_blocks()
+  def test_identical_reason_reported()
+  def test_ping_pong_detected()
+  def test_different_commands_are_not_loops()
+  def test_empty_key_ignored()
+  def test_disabled_guard_never_blocks()
+  def test_reset_clears_state()
+  class FakeHandler
+    def __init__(self)
+  def stage()
+  def test_three_identical_parts_third_skipped(stage)
+  def test_two_identical_parts_both_run(stage)
+  def test_distinct_parts_all_run(stage)
+  def test_non_compound_phrase_untouched(stage)
 ```
 
 **`tests/test_main_wiring.py`**
@@ -5590,6 +5847,22 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_transcription_error_does_not_keep_old_quality()
   def test_uncertain_password_never_reaches_handler_or_history()
   def test_pending_question_opens_window_before_extracting_answer()
+```
+
+**`tests/test_registry.py`**
+
+```
+  # Тесты типизированных реестров: изоляция, приоритеты, запрет дубликатов.
+  def test_register_and_get()
+  def test_duplicate_key_is_an_error()
+  def test_missing_key_message_is_explicit()
+  def test_decorator_registers_and_returns_value()
+  def test_priority_order_and_ties_keep_registration_order()
+  def test_subclass_storage_is_isolated()
+  def test_clear_only_affects_own_registry()
+  def test_empty_key_rejected()
+  def test_project_registries_are_independent()
+  def test_entries_are_sorted_and_carry_priority()
 ```
 
 **`tests/test_release_assets.py`**
@@ -6527,7 +6800,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/audio_metrics.py` | 191 | code | Метрики TTS-конвейера: только длительности и ресурсы, без текста. |
 | `jarvis/audio_output.py` | 160 | code | Shared cancellable PCM output for Speaker and the three WAV-based TTS  |
 | `jarvis/barge.py` | 56 | code | Очерёдность разговора при перебивании: чей это голос и можно ли вклини |
-| `jarvis/brain.py` | 1032 | code | LLM-фолбэк: локальная нейронка (Ollama) разбирает команду в структурны |
+| `jarvis/brain.py` | 1040 | code | LLM-фолбэк: локальная нейронка (Ollama) разбирает команду в структурны |
 | `jarvis/cache_maintenance.py` | 76 | code | Чистка устаревшего байткода после обновления файлов приложения. |
 | `jarvis/celebrations.py` | 165 | code | Праздничные триггеры — поздравление с ДР + двойной салют. |
 | `jarvis/cloud_llm.py` | 367 | code | Облачная LLM по HTTP: OpenAI-совместимые API и Anthropic. |
@@ -6537,10 +6810,12 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/config.py` | 351 | code | Загрузка конфигурации и объект Config в памяти. |
 | `jarvis/config_manager.py` | 156 | code | Единый менеджер записи в config.json. |
 | `jarvis/decision.py` | 307 | code | Решение по распознанной фразе: чёткая команда, нечёткая или не команда |
+| `jarvis/doctor.py` | 287 | code | Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. |
 | `jarvis/echo.py` | 512 | code | Opt-in Piper AEC prototype. No devices, drivers or downloads. |
 | `jarvis/echo_loopback.py` | 178 | code | Эталонный сигнал для AEC, когда звук идёт не через наш PCM (этап 4). |
 | `jarvis/echo_trace.py` | 229 | code | Explicitly opted-in, bounded local AEC trace; never uploads audio. |
 | `jarvis/engines.py` | 533 | code | Каталог движков Феникса: что скачано, что включено и чем доустановить. |
+| `jarvis/eventbus.py` | 342 | code | Шина событий Феникса — асинхронная, с ограниченной очередью. |
 | `jarvis/files.py` | 109 | code | Файлы и папки: открыть, посмотреть содержимое, создать. |
 | `jarvis/first_run.py` | 26 | code | Первый запуск — знакомство через LLM-диалог. |
 | `jarvis/gui.py` | 2739 | code | GUI Феникса — интерактивное окно на Flet 1.0.3. |
@@ -6561,16 +6836,18 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/gui_vertical.py` | 828 | code | Вертикальный режим окна: узкая полоса-шторка у правого края экрана. |
 | `jarvis/gui_widgets.py` | 373 | code | Opt-in Home widgets: responsive order/size editor, real tasks and guar |
 | `jarvis/history.py` | 75 | code | История последних действий для отмены («стоп, не то»). |
+| `jarvis/history_search.py` | 309 | code | Поиск по своей истории разговоров — точный, а не семантический. |
 | `jarvis/https_trust.py` | 22 | code | Process-scoped CA bundle for urllib/Flet/torch; never disables TLS che |
 | `jarvis/installed.py` | 51 | code | Индекс установленных программ по ярлыкам меню «Пуск». |
 | `jarvis/intents/__init__.py` | 10 | code | Разбор команд Феникса — пакет. |
 | `jarvis/intents/clarification.py` | 262 | code | Bounded, session-only slot filling shared by GUI and voice. |
 | `jarvis/intents/context.py` | 19 | code | Контекст, который передаётся между стадиями pipeline. |
-| `jarvis/intents/execute.py` | 1049 | code | Dispatch: action → функция-обработчик. |
-| `jarvis/intents/fast/__init__.py` | 54 | code | Реестр быстрых обработчиков. |
+| `jarvis/intents/execute.py` | 1065 | code | Dispatch: action → функция-обработчик. |
+| `jarvis/intents/fast/__init__.py` | 91 | code | Реестр быстрых обработчиков. |
 | `jarvis/intents/fast/correction.py` | 28 | code | Коррекция: «это не то, я сказал логи». |
 | `jarvis/intents/fast/custom.py` | 148 | code | Пользовательские команды: из config.json и из паков. |
 | `jarvis/intents/fast/debug.py` | 48 | code | Диагностика: «что ты слышал», «почему не понял». |
+| `jarvis/intents/fast/history.py` | 73 | code | Голосовые команды поиска по своей истории разговоров. |
 | `jarvis/intents/fast/memory.py` | 57 | code | Управление памятью диалога. |
 | `jarvis/intents/fast/music.py` | 38 | code | Музыка — ДО open_fast. |
 | `jarvis/intents/fast/open.py` | 61 | code | Открытие приложений / сайтов / папок / профиля — без LLM. |
@@ -6586,7 +6863,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/fast/undo.py` | 67 | code | Отмена последнего действия («не то», «отмени»). |
 | `jarvis/intents/fast/voices.py` | 10 | code | Голоса Piper — обёртка над модулем `voices`. |
 | `jarvis/intents/fast/weather.py` | 113 | code | Простые правила для погоды и курса — без LLM. |
-| `jarvis/intents/handler.py` | 310 | code | IntentHandler — оркестрация. |
+| `jarvis/intents/handler.py` | 386 | code | IntentHandler — оркестрация. |
 | `jarvis/intents/password.py` | 224 | code | Парольные примитивы: jarvis.intents.password (не стадия pipeline). |
 | `jarvis/intents/sites.py` | 62 | code | Сайты для открытия голосом — ленивая загрузка из packs/sites.json. |
 | `jarvis/intents/stages/__init__.py` | 50 | code | Стадии обработки команды. Порядок = приоритет. |
@@ -6594,7 +6871,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/stages/cancel.py` | 17 | code | «Стоп», «хватит», «отбой» — самый первый этап. |
 | `jarvis/intents/stages/clarification.py` | 11 | code | Запрос недостающего слота до fast/LLM, без выполнения догадок. |
 | `jarvis/intents/stages/clipboard.py` | 68 | code | 4 команды буфера обмена. Все — до LLM. |
-| `jarvis/intents/stages/compound.py` | 75 | code | Многослойные команды: «открой стим и запусти доту». |
+| `jarvis/intents/stages/compound.py` | 91 | code | Многослойные команды: «открой стим и запусти доту». |
 | `jarvis/intents/stages/correction.py` | 27 | code | Применение коррекции «это не то» перед разбором команды. |
 | `jarvis/intents/stages/fast.py` | 29 | code | Вызов реестра быстрых обработчиков. |
 | `jarvis/intents/stages/llm.py` | 105 | code | LLM — последний шанс разобрать команду. |
@@ -6614,6 +6891,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/language/time.py` | 84 | code | Duration grammar with source spans. Uses the shared numeral/unit vocab |
 | `jarvis/language/units.py` | 85 | code | Semantic unit lexicon shared by input and output; spelling is data, no |
 | `jarvis/learning.py` | 178 | code | Самообучение Феникса: факты и коррекции. |
+| `jarvis/loopguard.py` | 125 | code | Страж повторяющихся шагов. |
 | `jarvis/main.py` | 1185 | code | Точка входа: связывает распознавание, интенты, синтез речи и GUI. |
 | `jarvis/matching.py` | 118 | code | Нечёткое сопоставление речи с названиями: транслитерация + difflib. |
 | `jarvis/memory.py` | 147 | code | Память диалога — на профиль. |
@@ -6632,6 +6910,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/prosody.py` | 152 | code | Prosody — эмоции из голоса (RMS + pitch + ZCR). |
 | `jarvis/recognition.py` | 154 | code | Measurable ASR acceptance policy, not a blacklist of 'strange' words. |
 | `jarvis/recorder.py` | 171 | code | Запись действий: клавиши, клики, паузы. |
+| `jarvis/registry.py` | 182 | code | Типизированные реестры компонентов. |
 | `jarvis/reply.py` | 26 | code | Reply — результат IntentHandler.handle(). |
 | `jarvis/safety.py` | 213 | code | Постфильтр ответов LLM — вторая линия «красной черты». |
 | `jarvis/secrets_store.py` | 168 | code | Секреты Феникса: ключи облачных провайдеров, зашифрованные Windows DPA |
@@ -6716,13 +6995,16 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_custom_reversed_order.py` | 45 | code | Свои команды с обратным порядком слов (commands_reversed_order). |
 | `tests/test_danger_policy.py` | 124 | code | Политика опасных действий: пароль решает «можно ли», а не «опасно ли». |
 | `tests/test_decision.py` | 150 | code | Решение «чёткая команда / нечёткая / не команда»: таблица, корпус, син |
+| `tests/test_doctor.py` | 136 | code | Тесты сводки готовности (`jarvis.doctor`). |
 | `tests/test_echo.py` | 579 | code | AEC contracts: bounded synthetic PCM and controlled native transport;  |
 | `tests/test_echo_loopback.py` | 140 | code | Эталон для AEC: проба loopback, буфер задержки и выбор источника. |
 | `tests/test_echo_multibackend.py` | 162 | code | Diagnostic-only PCM support; normal production backend scope stays unc |
 | `tests/test_echo_trace.py` | 264 | code | Local diagnostic contracts: no devices or external services. |
 | `tests/test_engine_probe.py` | 100 | code | Заглушка движка TTS (factory._probe_engine). |
 | `tests/test_engines.py` | 253 | code | Каталог движков: статусы по файлам/пакетам и установка через явный выз |
+| `tests/test_eventbus.py` | 317 | code | Тесты шины событий: асинхронность, изоляция подписчиков, переполнение. |
 | `tests/test_exit_watchdog.py` | 35 | code | «Выход» из трея обязан завершать процесс даже при зависшем Flet. |
+| `tests/test_fast_registry.py` | 70 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
 | `tests/test_git_hygiene.py` | 348 | code | Exercise real temporary Git indexes/hooks; never commit or alter the u |
 | `tests/test_gui_audio.py` | 335 | code | Native sound settings + real worker boundaries; no microphone or actua |
 | `tests/test_gui_chat.py` | 289 | code | Imported Flet controls + real GUI worker threads; no window, ASR or au |
@@ -6744,12 +7026,14 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_gui_vertical.py` | 624 | code | Вертикальный режим: чистая логика, полоса и переключение без окна и зв |
 | `tests/test_gui_widgets.py` | 259 | code | Opt-in layouts, exact task IDs, safe command path, atomic saves and li |
 | `tests/test_gui_wiring.py` | 591 | code | GUI → config: каждый элемент окна реально отсылает изменение. |
+| `tests/test_history_search.py` | 268 | code | Тесты поиска по своей истории разговоров. |
 | `tests/test_intents.py` | 487 | code | Автотест Феникса без микрофона. |
 | `tests/test_launcher_download.py` | 233 | code | Python bootstrap: no network/install in default tests; native Windows  |
 | `tests/test_launcher_ollama.py` | 400 | code | Optional model setup + real loopback HTTP protocol. No models/inferenc |
 | `tests/test_launcher_runtime.py` | 122 | code | Prerequisite contracts: no real downloads, native installer or system  |
 | `tests/test_launcher_ui.py` | 210 | code | Bootstrap presentation tests; no Tk display, installation, downloads o |
 | `tests/test_llm_failures.py` | 106 | code | Честные ошибки LLM: человек понимает, что чинить. |
+| `tests/test_loopguard.py` | 145 | code | Тесты стража повторяющихся шагов и его врезки в составные команды. |
 | `tests/test_main_wiring.py` | 202 | code | config → живое ядро: подписчик make_config_listener. |
 | `tests/test_memory_scope.py` | 132 | code | Personalization should serve a question, not choose its topic. |
 | `tests/test_metrics_report.py` | 84 | code | Сводка tts_metrics: разбор строк и проценты, без запуска приложения. |
@@ -6769,6 +7053,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_profile.py` | 100 | code | Профили: защита активного профиля и границы удаления. |
 | `tests/test_prosody.py` | 83 | code | Тесты jarvis.prosody — эмоции из голоса (эвристика). |
 | `tests/test_recognition_quality.py` | 362 | code | Recognition policy and integration tested without a microphone or mode |
+| `tests/test_registry.py` | 131 | code | Тесты типизированных реестров: изоляция, приоритеты, запрет дубликатов |
 | `tests/test_release_assets.py` | 82 | code | Страж: имена вложений релиза не разъезжаются с тем, что ждёт обновлято |
 | `tests/test_release_install_guards.py` | 124 | code | Стражи установщика: пины, файлы данных и понятные падения Silero. |
 | `tests/test_release_payload.py` | 287 | code | Public payload, reproducible manifest and bootstrap regression checks. |
@@ -9629,6 +9914,7 @@ uia_switch_tab (target — часть заголовка вкладки)
 uia_click_button (target — часть имени кнопки)
 uia_active_window (описать активное окно)
 uia_menu (target — путь меню, например «Файл > Сохранить»)
+search_history (query — тема; поиск по прошлым разговорам)
 set_profile (key: name|default_city, value — сохранить в профиль)
 get_profile (key: name|default_city — прочитать из профиля)
 answer (reply)
@@ -9734,6 +10020,7 @@ none
 нажми кнопку ок -> {"action":"uia_click_button","target":"ок"}
 нажми сохранить -> {"action":"uia_click_button","target":"сохранить"}
 что открыто -> {"action":"uia_active_window"}
+что мы обсуждали про драйверы -> {"action":"search_history","query":"драйверы"}
 включи музыку -> {"steps":[{"action":"open_app","target":"яндекс музыка","minimized":true},{"action":"wait","seconds":6},{"action":"media_key","key":"play"}]}
 расскажи шутку -> {"action":"answer","reply":"Почему медведь не ездит на машине? Потому что нет прав."}
 как дела -> {"action":"answer","reply":"Отлично, сэр. Готов к работе."}
@@ -9801,6 +10088,7 @@ get_weather (target; day) / get_currency (target)
 uia_read_window / uia_read_url / uia_read_tab / uia_list_tabs
 uia_close_tab (target) / uia_switch_tab (target)
 uia_click_button (target) / uia_active_window / uia_menu (target)
+search_history (query — тема; поиск по сохранённым разговорам)
 set_profile (key: name|default_city, value) / get_profile (key: name|default_city)
 answer (reply)
 none
@@ -9831,6 +10119,7 @@ none
 переключись на вкладку хабр -> uia_switch_tab target=хабр
 нажми кнопку ок -> uia_click_button target=ок
 что открыто -> uia_active_window
+что мы обсуждали про хостинг -> search_history query=хостинг
 
 === ПРАВИЛА ===
 Не путай погоду и курс.
@@ -9868,7 +10157,8 @@ set_profile (key: name|default_city, value — сохранить в профи�
 get_profile (key: name|default_city — прочитать из профиля),
 uia_read_window, uia_read_url, uia_read_tab, uia_list_tabs,
 uia_close_tab (target), uia_switch_tab (target),
-uia_click_button (target), uia_active_window, uia_menu (target).
+uia_click_button (target), uia_active_window, uia_menu (target),
+search_history (query — тема; поиск по сохранённым разговорам).
 
 === ПРОФИЛЬ ===
 Пользователь просит запомнить/поменять → set_profile.
@@ -9897,6 +10187,7 @@ uia_click_button (target), uia_active_window, uia_menu (target).
     «переключись на вкладку хабр» → {"action":"uia_switch_tab","target":"хабр"}
     «нажми кнопку ок» → {"action":"uia_click_button","target":"ок"}
     «нажми сохранить» → {"action":"uia_click_button","target":"сохранить"}
+    «что мы обсуждали про хостинг» → {"action":"search_history","query":"хостинг"}
     «что открыто» → {"action":"uia_active_window"}
 
 === ДИАЛОГ ===
@@ -10516,6 +10807,8 @@ ACTIONS = {
     "uia_click_button",      # нажать кнопку (target)
     "uia_active_window",     # описать активное окно
     "uia_menu",              # клик по меню (target = «Файл > Сохранить»)
+    # === Память разговоров ===
+    "search_history",        # поиск по сохранённым разговорам (query)
 }
 ```
 
@@ -12450,6 +12743,286 @@ def decide(text, *, quality=None, match=None, secondary=None, candidates=None,
     return Decision(NOT_A_COMMAND, "no_candidate", score, evidence)
 ```
 
+### `jarvis/doctor.py`
+
+```python
+"""Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. ... [12 строк]"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import logging
+import platform
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+from typing import List, Optional
+
+from jarvis import eventbus, paths as _paths, profile as _profile
+from jarvis.registry import CheckRegistry
+
+log = logging.getLogger("jarvis.doctor")
+
+OK = "ok"
+WARN = "warn"
+FAIL = "fail"
+
+_STATUS_ORDER = {FAIL: 0, WARN: 1, OK: 2}
+
+# Необязательные пакеты: отсутствие — WARN. Ключ — как импортировать.
+_OPTIONAL_PACKAGES = (
+    ("flet", "интерфейс"),
+    ("vosk", "распознавание Vosk"),
+    ("faster_whisper", "распознавание Whisper"),
+    ("pymorphy3", "морфология русского"),
+    ("sounddevice", "звук"),
+    ("numpy", "числа/аудио"),
+)
+
+checks = CheckRegistry()
+
+
+@dataclass(frozen=True, slots=True)
+class Result:
+    """Итог одной проверки."""
+
+    name: str
+    status: str
+    detail: str
+
+
+def _result(name: str, status: str, detail: str) -> Result:
+    return Result(name=name, status=status, detail=detail)
+
+
+# ----------------------------------------------------------------------
+# Проверки
+# ----------------------------------------------------------------------
+
+
+@checks.register("python", priority=10)
+def check_python() -> Result:
+    info = f"{platform.python_version()} ({platform.machine()})"
+    if sys.version_info[:2] == (3, 11):
+        return _result("python", OK, info)
+    return _result(
+        "python",
+        WARN,
+        f"{info} — проверенная версия проекта 3.11.x",
+    )
+
+
+@checks.register("venv", priority=20)
+def check_venv() -> Result:
+    prefix = Path(sys.prefix)
+    in_venv = (prefix / "pyvenv.cfg").exists() or "venv" in prefix.name.lower()
+    if in_venv:
+        return _result("venv", OK, str(prefix))
+    return _result(
+        "venv",
+        WARN,
+        f"{prefix} — не виртуальное окружение; ожидается .venv311",
+    )
+
+
+@checks.register("user_dir", priority=30)
+def check_user_dir() -> Result:
+    root = _paths.user_dir()
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=str(root), prefix="doctor-", suffix=".tmp"):
+            pass
+    except OSError as exc:
+        return _result("user_dir", FAIL, f"{root}: {exc}")
+    return _result("user_dir", OK, str(root))
+
+
+@checks.register("config", priority=40)
+def check_config() -> Result:
+    path = _paths.config_path()
+    if not path.exists():
+        return _result("config", WARN, f"{path.name} ещё не создан (первый запуск)")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        return _result("config", FAIL, f"{path.name} не читается: {exc}")
+    if not isinstance(data, dict):
+        return _result("config", FAIL, f"{path.name}: ожидался объект")
+    return _result("config", OK, f"{path.name}: ключей {len(data)}")
+
+
+@checks.register("profile", priority=50)
+def check_profile() -> Result:
+    try:
+        label = _profile.current()
+        path = _profile.dialog_path()
+    except Exception as exc:  # noqa: BLE001 — диагностика не падает
+        return _result("profile", FAIL, f"профиль недоступен: {exc}")
+
+    if not path.exists():
+        return _result("profile", OK, f"«{label}»: истории ещё нет")
+
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        return _result("profile", FAIL, f"«{label}»: история не читается: {exc}")
+
+    count = len(data) if isinstance(data, list) else 0
+    return _result("profile", OK, f"«{label}»: {count} сообщений в истории")
+
+
+@checks.register("models", priority=60)
+def check_models() -> Result:
+    models_dir = _paths.program_models_dir()
+    whisper_dir = _paths.program_whisper_cache_dir()
+
+    vosk_dirs = 0
+    if models_dir.exists():
+        try:
+            vosk_dirs = sum(
+                1 for p in models_dir.iterdir() if p.is_dir() and "vosk" in p.name.lower()
+            )
+        except OSError:
+            vosk_dirs = 0
+
+    has_whisper = whisper_dir.exists() and any(whisper_dir.iterdir()) if whisper_dir.exists() else False
+
+    if vosk_dirs and has_whisper:
+        return _result("models", OK, f"Vosk: {vosk_dirs}, кэш Whisper есть")
+    if vosk_dirs or has_whisper:
+        found = "Vosk" if vosk_dirs else "кэш Whisper"
+        missing = "кэш Whisper" if vosk_dirs else "модель Vosk"
+        return _result("models", WARN, f"есть {found}, нет {missing}")
+    return _result("models", WARN, "модели не найдены — распознавание скачает при старте")
+
+
+@checks.register("packages", priority=70)
+def check_packages() -> Result:
+    missing = []
+    for module, purpose in _OPTIONAL_PACKAGES:
+        try:
+            found = importlib.util.find_spec(module) is not None
+        except (ImportError, ValueError):
+            found = False
+        if not found:
+            missing.append(f"{module} ({purpose})")
+
+    if not missing:
+        return _result("packages", OK, f"все {len(_OPTIONAL_PACKAGES)} на месте")
+    return _result("packages", WARN, "нет: " + ", ".join(missing))
+
+
+@checks.register("events", priority=80)
+def check_events() -> Result:
+    stats = eventbus.bus().stats()
+    detail = (
+        f"опубликовано {stats['published']}, отброшено {stats['dropped']}, "
+        f"подписчиков {stats['subscribers']}"
+    )
+    if stats["dropped"]:
+        return _result("events", WARN, detail + " — очередь переполнялась")
+    return _result("events", OK, detail)
+
+
+@checks.register("ollama", priority=90)
+def check_ollama() -> Result:
+    """Проверка Ollama — только по флагу `--network` (по умолчанию не ходим)."""
+    url = "http://127.0.0.1:11434/api/tags"
+    try:
+        with urllib.request.urlopen(url, timeout=1.5) as response:
+            payload = json.loads(response.read().decode("utf-8", "replace") or "{}")
+    except (urllib.error.URLError, OSError) as exc:
+        return _result("ollama", WARN, f"не отвечает: {type(exc).__name__}")
+    except (json.JSONDecodeError, ValueError):
+        return _result("ollama", WARN, "ответ не JSON")
+
+    models = payload.get("models") or []
+    if not isinstance(models, list):
+        models = []
+    return _result("ollama", OK, f"запущена, моделей {len(models)}")
+
+
+def run_checks(*, network: bool = False) -> List[Result]:
+    """Прогоняет все зарегистрированные проверки, кроме сетевых без флага."""
+    results: List[Result] = []
+    for name, check in checks.items():
+        if name == "ollama" and not network:
+            continue
+        try:
+            result = check()
+        except Exception as exc:  # noqa: BLE001 — проверка не должна ломать сводку
+            result = _result(name, FAIL, f"проверка упала: {type(exc).__name__}: {exc}")
+        results.append(result)
+    results.sort(key=lambda r: (_STATUS_ORDER.get(r.status, 9), r.name))
+    return results
+
+
+def summarize(results: List[Result]) -> dict:
+    """Счётчики по статусам — для отчёта и для кода возврата."""
+    summary = {OK: 0, WARN: 0, FAIL: 0}
+    for result in results:
+        summary[result.status] = summary.get(result.status, 0) + 1
+    return summary
+
+
+def render(results: List[Result]) -> str:
+    """Текстовая сводка: сначала проблемы, потом всё остальное."""
+    labels = {OK: "OK  ", WARN: "WARN", FAIL: "FAIL"}
+    lines = [f"Феникс — готовность ({platform.node()})", ""]
+    for result in results:
+        lines.append(f"  {labels.get(result.status, '?   ')}  {result.name:<10} {result.detail}")
+    summary = summarize(results)
+    lines.append("")
+    lines.append(
+        f"Итог: {summary.get(OK, 0)} в порядке, {summary.get(WARN, 0)} предупреждений, "
+        f"{summary.get(FAIL, 0)} ошибок."
+    )
+    return "\n".join(lines)
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    """Точка входа CLI. 0 — без ошибок, 1 — есть FAIL."""
+    parser = argparse.ArgumentParser(
+        prog="jarvis.doctor",
+        description="Сводка готовности Феникса: окружение, конфиг, профиль, модели.",
+    )
+    parser.add_argument("--network", action="store_true", help="проверить Ollama по HTTP")
+    parser.add_argument("--json", action="store_true", help="вывести машинный JSON")
+    args = parser.parse_args(argv)
+
+    results = run_checks(network=args.network)
+    summary = summarize(results)
+    try:
+        eventbus.publish(
+            eventbus.EventType.DOCTOR_RUN,
+            {"ok": summary.get(OK, 0), "warn": summary.get(WARN, 0), "fail": summary.get(FAIL, 0)},
+        )
+    except Exception:
+        log.debug("Событие doctor не опубликовалось", exc_info=True)
+
+    if args.json:
+        payload = {
+            "summary": summary,
+            "checks": [
+                {"name": r.name, "status": r.status, "detail": r.detail} for r in results
+            ],
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(render(results))
+
+    return 1 if summary.get(FAIL, 0) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+```
+
 ### `jarvis/echo.py`
 
 ```python
@@ -13862,6 +14435,315 @@ def install(key: str, progress: Progress, config=None) -> tuple[bool, str]:
         log.exception("engines: установка %s не удалась", key)
         return False, f"Установка не удалась: {type(error).__name__}"
     return False, "Этот движок не скачивается: он системный или настраивается иначе."
+```
+
+### `jarvis/eventbus.py`
+
+```python
+"""Шина событий Феникса — асинхронная, с ограниченной очередью. ... [23 строк]"""
+
+from __future__ import annotations
+
+import atexit
+import logging
+import queue
+import threading
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional
+
+log = logging.getLogger("jarvis.events")
+
+# Пределы по умолчанию. Очередь шире, чем типичный всплеск событий одного
+# хода (единицы), чтобы переполнение означало именно залипание диспетчера.
+DEFAULT_QUEUE_SIZE = 512
+DEFAULT_HISTORY_SIZE = 200
+
+
+class EventType(str, Enum):
+    """События, которые Феникс публикует на самом деле. ... [4 строк]"""
+
+    COMMAND_START = "command_start"
+    COMMAND_END = "command_end"
+    COMMAND_ERROR = "command_error"
+    MEMORY_STORED = "memory_stored"
+    ASR_RECOGNIZED = "asr_recognized"
+    ASR_REJECTED = "asr_rejected"
+    TTS_START = "tts_start"
+    TTS_END = "tts_end"
+    LISTEN_START = "listen_start"
+    LISTEN_STOP = "listen_stop"
+    LOOP_GUARD_TRIGGERED = "loop_guard_triggered"
+    DOCTOR_RUN = "doctor_run"
+
+
+@dataclass(frozen=True, slots=True)
+class Event:
+    """Одно событие: тип, монотонная метка и данные без пользовательского текста."""
+
+    type: EventType
+    ts: float
+    data: Dict[str, Any] = field(default_factory=dict)
+
+
+Subscriber = Callable[[Event], None]
+
+_STOP = object()
+
+
+class EventBus:
+    """Шина с одним потоком-диспетчером и ограниченной очередью."""
+
+    def __init__(
+        self,
+        *,
+        queue_size: int = DEFAULT_QUEUE_SIZE,
+        history_size: int = DEFAULT_HISTORY_SIZE,
+        name: str = "phoenix-events",
+    ) -> None:
+        if queue_size <= 0:
+            raise ValueError("queue_size должен быть > 0")
+        self._queue_size = queue_size
+        self._history_size = max(0, history_size)
+        self._name = name
+
+        self._subscribers: Dict[EventType, List[Subscriber]] = {}
+        self._lock = threading.Lock()
+        self._queue: "queue.Queue[object]" = queue.Queue(maxsize=queue_size)
+        self._thread: Optional[threading.Thread] = None
+        self._closed = False
+
+        self._published = 0
+        self._delivered = 0
+        self._dropped = 0
+        self._failed = 0
+        self._history: List[Event] = []
+
+    # ------------------------------------------------------------------
+    # Подписка
+    # ------------------------------------------------------------------
+
+    def subscribe(self, event_type: EventType, callback: Subscriber) -> None:
+        """Регистрирует подписчика. Повторная подписка того же callable игнорируется."""
+        if not callable(callback):
+            raise TypeError("callback должен быть вызываемым")
+        with self._lock:
+            listeners = self._subscribers.setdefault(event_type, [])
+            if callback not in listeners:
+                listeners.append(callback)
+
+    def unsubscribe(self, event_type: EventType, callback: Subscriber) -> None:
+        """Снимает подписку. Отсутствие подписки — не ошибка."""
+        with self._lock:
+            listeners = self._subscribers.get(event_type, [])
+            try:
+                listeners.remove(callback)
+            except ValueError:
+                pass
+
+    def subscribers_count(self, event_type: Optional[EventType] = None) -> int:
+        with self._lock:
+            if event_type is not None:
+                return len(self._subscribers.get(event_type, []))
+            return sum(len(v) for v in self._subscribers.values())
+
+    # ------------------------------------------------------------------
+    # Публикация
+    # ------------------------------------------------------------------
+
+    def publish(self, event_type: EventType, data: Optional[Dict[str, Any]] = None) -> Event:
+        """Ставит событие в очередь. Не блокирует и не бросает. ... [4 строк]"""
+        event = Event(
+            type=event_type,
+            ts=time.monotonic(),
+            data=dict(data) if data else {},
+        )
+        if self._closed:
+            return event
+
+        self._ensure_worker()
+        try:
+            self._queue.put_nowait(event)
+        except queue.Full:
+            self._dropped += 1
+            # Логируем редко: переполнение означает залипание, а не поток.
+            if self._dropped in (1, 10, 100, 1000):
+                log.warning(
+                    "Шина событий переполнена (queue_size=%d), отброшено: %d",
+                    self._queue_size,
+                    self._dropped,
+                )
+        return event
+
+    def emit(self, event_type: EventType, **data: Any) -> Event:
+        """Короткая запись `publish(type, {...})` для читаемости на месте вызова."""
+        return self.publish(event_type, data)
+
+    # ------------------------------------------------------------------
+    # Поток-диспетчер
+    # ------------------------------------------------------------------
+
+    def _ensure_worker(self) -> None:
+        if self._thread is not None:
+            return
+        with self._lock:
+            if self._thread is not None or self._closed:
+                return
+            thread = threading.Thread(
+                target=self._worker,
+                name=self._name,
+                daemon=True,
+            )
+            thread.start()
+            self._thread = thread
+
+    def _worker(self) -> None:
+        while True:
+            item = self._queue.get()
+            try:
+                if item is _STOP:
+                    return
+                event = item
+                self._published += 1
+                self._record(event)
+                self._dispatch(event)
+            except Exception:  # диспетчер не должен умирать
+                log.exception("Диспетчер шины событий упал на событии")
+            finally:
+                self._queue.task_done()
+
+    def _dispatch(self, event: Event) -> None:
+        with self._lock:
+            listeners = list(self._subscribers.get(event.type, ()))
+        delivered = 0
+        for callback in listeners:
+            try:
+                callback(event)
+                delivered += 1
+            except Exception:
+                self._failed += 1
+                log.exception(
+                    "Подписчик %r упал на событии %s",
+                    callback,
+                    event.type.value,
+                )
+        self._delivered += delivered
+
+    def _record(self, event: Event) -> None:
+        if not self._history_size:
+            return
+        self._history.append(event)
+        if len(self._history) > self._history_size:
+            del self._history[: len(self._history) - self._history_size]
+
+    # ------------------------------------------------------------------
+    # Служебное
+    # ------------------------------------------------------------------
+
+    def flush(self, timeout: float = 1.0) -> bool:
+        """Ждёт, пока очередь опустеет. Для тестов и корректного выхода. ... [3 строк]"""
+        deadline = time.monotonic() + max(0.0, timeout)
+        while time.monotonic() < deadline:
+            if self._queue.unfinished_tasks == 0:
+                return True
+            time.sleep(0.001)
+        return self._queue.unfinished_tasks == 0
+
+    def close(self, timeout: float = 1.0) -> None:
+        """Останавливает диспетчер. После закрытия публикация игнорируется."""
+        if self._closed:
+            return
+        thread = self._thread
+        if thread is not None:
+            try:
+                self._queue.put_nowait(_STOP)
+            except queue.Full:
+                # Диспетчер залип: снимаем флаг и не ждём его — поток демон.
+                pass
+            else:
+                thread.join(timeout=max(0.0, timeout))
+        self._closed = True
+
+    def history(self, limit: Optional[int] = None) -> List[Event]:
+        """Копия записанных событий (свежие в конце)."""
+        with self._lock:
+            items = list(self._history)
+        if limit is not None and limit >= 0:
+            return items[-limit:] if limit else []
+        return items
+
+    def stats(self) -> Dict[str, int]:
+        """Счётчики для диагностики: без пользовательских данных."""
+        return {
+            "published": self._published,
+            "delivered": self._delivered,
+            "dropped": self._dropped,
+            "failed": self._failed,
+            "queue_size": self._queue_size,
+            "queued": self._queue.qsize(),
+            "history": len(self._history),
+            "subscribers": self.subscribers_count(),
+        }
+
+    def clear_history(self) -> None:
+        with self._lock:
+            self._history.clear()
+
+
+# ----------------------------------------------------------------------
+# Модульная шина
+# ----------------------------------------------------------------------
+
+_bus: Optional[EventBus] = None
+_bus_lock = threading.Lock()
+
+
+def bus() -> EventBus:
+    """Модульная шина Феникса (создаётся при первом обращении)."""
+    global _bus
+    with _bus_lock:
+        if _bus is None:
+            _bus = EventBus()
+            atexit.register(_close_at_exit)
+        return _bus
+
+
+def reset_bus() -> None:
+    """Закрывает и забывает модульную шину — для тестов и перезапуска."""
+    global _bus
+    with _bus_lock:
+        old = _bus
+        _bus = None
+    if old is not None:
+        old.close(timeout=0.2)
+
+
+def _close_at_exit() -> None:
+    with _bus_lock:
+        current = _bus
+    if current is not None:
+        current.close(timeout=0.2)
+
+
+def publish(event_type: EventType, data: Optional[Dict[str, Any]] = None) -> None:
+    """Публикация в модульную шину, безопасная при любых сбоях шины. ... [4 строк]"""
+    try:
+        bus().publish(event_type, data)
+    except Exception:
+        log.debug("Публикация события %s не удалась", getattr(event_type, "value", event_type),
+                  exc_info=True)
+
+
+__all__ = [
+    "Event",
+    "EventBus",
+    "EventType",
+    "Subscriber",
+    "bus",
+    "publish",
+    "reset_bus",
+]
 ```
 
 ### `jarvis/files.py`
@@ -22602,6 +23484,300 @@ def size() -> int:
         return len(_stack)
 ```
 
+### `jarvis/history_search.py`
+
+```python
+"""Поиск по своей истории разговоров — точный, а не семантический. ... [16 строк]"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable, List, Optional, Sequence, Set, Tuple
+
+from jarvis import profile as _profile
+
+log = logging.getLogger("jarvis.history")
+
+# Сколько символов сообщения показывать в ответе (озвучка не любит простыни).
+SNIPPET_CHARS = 160
+
+# Минимальная длина слова для префиксного сравнения. Короче — сравниваем
+# только точно, иначе «про» начнёт находить «проблему».
+MIN_PREFIX = 4
+
+# Слова, которые не несут смысла в поиске: они есть почти в каждом сообщении
+# и только размывают оценку.
+_STOPWORDS = frozenset(
+    """
+    и а но или же бы то так вот как что это этот эта эти этих тот та те
+    по за из от до для на в во не ни мы вы ты я он она оно они все всё
+    еще ещё уже был была было были есть мне меня тебе тебя нам вас их его ее
+    мой моя мое мои твой твоя там тут про об обо при над под без через
+    пожалуйста
+    """.split()
+)
+
+_WORD_RE = re.compile(r"[а-яёa-z0-9]+")
+
+
+@dataclass(frozen=True, slots=True)
+class Hit:
+    """Найденное сообщение."""
+
+    profile: str
+    index: int
+    role: str
+    text: str
+    score: float
+
+    @property
+    def is_user(self) -> bool:
+        return self.role == "user"
+
+
+def _normalize(text: str) -> str:
+    return (
+        str(text or "")
+        .lower()
+        .replace("ё", "е")
+        .replace("«", " ")
+        .replace("»", " ")
+        .replace("\u00ad", "")
+    )
+
+
+def tokens(text: str) -> List[str]:
+    """Значимые слова текста. Односимвольные и служебные отбрасываем."""
+    words = _WORD_RE.findall(_normalize(text))
+    return [w for w in words if len(w) > 1 and w not in _STOPWORDS]
+
+
+def _lemma(word: str) -> str:
+    """Лемма слова запроса. Без pymorphy3 — префикс как запасной вариант."""
+    try:
+        from jarvis.language.morphology import parses
+
+        parsed = parses(word)
+        if parsed:
+            normal = getattr(parsed[0], "normal_form", "") or ""
+            if normal:
+                return normal
+    except Exception:
+        log.debug("Морфология недоступна для %r", word, exc_info=True)
+    return word
+
+
+def query_terms(text: str) -> List[str]:
+    """Термы запроса: значимые слова плюс их леммы (без дублей)."""
+    terms: List[str] = []
+    seen: Set[str] = set()
+    for word in tokens(text):
+        for term in (word, _lemma(word)):
+            if term and term not in seen:
+                seen.add(term)
+                terms.append(term)
+    return terms
+
+
+def _matches(term: str, word: str) -> bool:
+    """Совпадение терма со словом: точно или по префиксу (для словоформ)."""
+    if term == word:
+        return True
+    if len(term) < MIN_PREFIX or len(word) < MIN_PREFIX:
+        return False
+    return word.startswith(term) or term.startswith(word)
+
+
+def _dialog_files(profiles: Optional[Sequence[str]] = None) -> List[Tuple[str, Path]]:
+    """Файлы историй: сначала текущий профиль, потом остальные. ... [4 строк]"""
+    base = _profile.PROFILES_DIR
+    try:
+        current_label = _profile.current()
+    except Exception:
+        current_label = ""
+
+    found: List[Tuple[str, Path]] = []
+    try:
+        for path in base.glob("*/dialog.json"):
+            found.append((path.parent.name, path))
+    except OSError:
+        log.debug("Каталог профилей недоступен: %s", base, exc_info=True)
+        return []
+
+    if profiles is not None:
+        allowed = {_normalize(p) for p in profiles}
+        found = [(label, path) for label, path in found if _normalize(label) in allowed]
+
+    def sort_key(item: Tuple[str, Path]) -> Tuple[int, str]:
+        label, _path = item
+        return (0 if label == current_label else 1, label)
+
+    return sorted(found, key=sort_key)
+
+
+def _read_messages(path: Path) -> List[dict]:
+    """Читает список сообщений. Битый файл — пустой список, без исключения."""
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    if not raw.strip():
+        return []
+    try:
+        data = json.loads(raw)
+    except (json.JSONDecodeError, ValueError):
+        log.warning("История %s не разобралась как JSON — пропускаю", path)
+        return []
+    if not isinstance(data, list):
+        return []
+    return [m for m in data if isinstance(m, dict)]
+
+
+def _score(terms: List[str], message: dict, normalized_query: str) -> float:
+    """Оценка: сколько термов запроса нашлось + совпадение фразы целиком."""
+    content = _normalize(str(message.get("content") or ""))
+    if not content:
+        return 0.0
+    words = tokens(content)
+    if not words:
+        return 0.0
+
+    matched = 0
+    for term in terms:
+        if any(_matches(term, word) for word in words):
+            matched += 1
+    if not matched:
+        return 0.0
+
+    score = float(matched * 2)
+    # Совпадение всей фразы — сильный сигнал, но не единственный.
+    if len(terms) > 1 and normalized_query in content:
+        score += 3.0
+    # Вопрос пользователя важнее ответа ассистента: ищем «что я говорил».
+    if message.get("role") == "user":
+        score += 1.0
+    return score
+
+
+def search(
+    query: str,
+    *,
+    limit: int = 5,
+    profiles: Optional[Sequence[str]] = None,
+    min_score: float = 1.0,
+) -> List[Hit]:
+    """Ищет сообщения по словам запроса. Свежие — выше при равной оценке."""
+    terms = query_terms(query)
+    if not terms:
+        return []
+    normalized_query = _normalize(" ".join(terms))
+
+    hits: List[Hit] = []
+    for label, path in _dialog_files(profiles):
+        messages = _read_messages(path)
+        total = len(messages)
+        for index, message in enumerate(messages):
+            score = _score(terms, message, normalized_query)
+            if score < min_score:
+                continue
+            role = str(message.get("role") or "user")
+            text = str(message.get("content") or "")
+            # Позиция учитывается при равной оценке: свежее — важнее.
+            freshness = (index / total) if total else 0.0
+            hits.append(
+                Hit(
+                    profile=label,
+                    index=index,
+                    role=role,
+                    text=text,
+                    score=score + freshness,
+                )
+            )
+
+    hits.sort(key=lambda h: (h.score, h.index), reverse=True)
+
+    # Одинаковый текст — одно попадание: в истории часто повторяется одна и
+    # та же реплика (ошибка LLM, приветствие), и пять её копий в ответе
+    # выглядят как разные места.
+    unique: List[Hit] = []
+    seen_texts: Set[str] = set()
+    for hit in hits:
+        key = _normalize(hit.text)[:200]
+        if key in seen_texts:
+            continue
+        seen_texts.add(key)
+        unique.append(hit)
+
+    if limit and limit > 0:
+        return unique[:limit]
+    return unique
+
+
+def snippet(text: str, *, limit: int = SNIPPET_CHARS) -> str:
+    """Короткая выжимка для озвучки: без переносов, с многоточием."""
+    flat = " ".join(str(text or "").split())
+    if len(flat) <= limit:
+        return flat
+    cut = flat[:limit].rsplit(" ", 1)[0] or flat[:limit]
+    return cut.rstrip(",.;:—- ") + "…"
+
+
+def _speak_role(role: str) -> str:
+    return "Ты говорил" if role == "user" else "Я отвечал"
+
+
+def _places_head(count: int) -> str:
+    """«Нашёл одно место / 2 места / 5 мест» — без «Нашёл 2 мест»."""
+    if count == 1:
+        return "Нашёл одно место"
+    word = "мест"
+    try:
+        from jarvis.language.morphology import noun_form
+
+        word = noun_form("место", count, "accs")
+    except Exception:
+        log.debug("Падеж для «место» не посчитался", exc_info=True)
+    return f"Нашёл {count} {word}"
+
+
+def format_answer(query: str, hits: Iterable[Hit], *, shown: int = 2) -> str:
+    """Ответ для озвучки: коротко, по-русски, без списков с разметкой."""
+    items = list(hits)
+    if not items:
+        return f"В истории разговоров не нашёл ничего про «{snippet(query, limit=60)}»."
+
+    limit = max(1, shown)
+    parts = []
+    for hit in items[:limit]:
+        parts.append(f"{_speak_role(hit.role)}: «{snippet(hit.text)}»")
+
+    head = _places_head(len(items))
+    tail = "" if len(items) <= limit else f" Показал первые {limit} из {len(items)}."
+    return f"{head}. " + ". ".join(parts) + "." + tail
+
+
+def count_lines(query: str) -> int:
+    """Сколько найдено — для тестов и диагностики."""
+    return len(search(query, limit=0))
+
+
+__all__ = [
+    "Hit",
+    "MIN_PREFIX",
+    "SNIPPET_CHARS",
+    "count_lines",
+    "format_answer",
+    "query_terms",
+    "search",
+    "snippet",
+    "tokens",
+]
+```
+
 ### `jarvis/https_trust.py`
 
 ```python
@@ -23654,6 +24830,21 @@ def _do_answer(handler, intent, target, query):
     return str(reply)[:600] if reply else None
 
 
+def _do_search_history(handler, intent, target, query):
+    """Поиск по сохранённым разговорам (тема в query или target)."""
+    from jarvis import history_search
+
+    request = str(query or target or "").strip()
+    if not request:
+        return "О чём искать в истории?"
+    try:
+        hits = history_search.search(request)
+    except Exception:
+        log.exception("Поиск по истории упал на %r", request)
+        return "Не смог посмотреть историю разговоров — файлы недоступны."
+    return history_search.format_answer(request, hits)
+
+
 # =================================================================
 # Открытие / закрытие — вынесено сюда, используется в open_app
 # =================================================================
@@ -23923,6 +25114,7 @@ _DISPATCH = {
     "shutdown_pc": _do_power,
     "reboot_pc": _do_power,
     "cancel_shutdown": _do_cancel_shutdown,
+    "search_history":     _do_search_history,
     "open_app":           _do_open_app,
     "close_app":          _do_close_app,
     "open_file":          _do_open_file,
@@ -23999,7 +25191,7 @@ _DISPATCH = {
 ### `jarvis/intents/fast/__init__.py`
 
 ```python
-"""Реестр быстрых обработчиков. ... [6 строк]"""
+"""Реестр быстрых обработчиков. ... [12 строк]"""
 
 from jarvis.intents.fast.custom import match_custom, load_custom
 from jarvis.intents.fast.small_talk import small_talk
@@ -24014,38 +25206,69 @@ from jarvis.intents.fast.tasks import tasks_fast
 from jarvis.intents.fast.persona import persona_fast
 from jarvis.intents.fast.profile import profile_fast
 from jarvis.intents.fast.memory import memory_fast
+from jarvis.intents.fast.history import history_fast
 from jarvis.intents.fast.system import system_fast
 from jarvis.intents.fast.debug import debug_fast
 from jarvis.intents.fast.undo import undo_fast
 from jarvis.intents.fast.correction import correction_fast
 from jarvis.intents.fast.weather import weather_currency_fast
-
+from jarvis.registry import FastHandlerRegistry
 
 __all__ = ["build_registry", "load_custom", "match_custom"]
 
 
+# Порядок и приоритеты зафиксированы исторически: менять — вместе с тестом
+# tests/test_fast_registry.py, где этот порядок записан как контракт.
+_HANDLERS = (
+    ("custom", 10, match_custom),
+    ("small_talk", 20, small_talk),
+    ("music", 30, music_fast),
+    ("screenshot", 40, screenshot_fast),
+    ("uia", 50, uia_fast),
+    ("open_profile", 60, open_profile_fast),
+    ("open", 70, open_fast),
+    ("voices", 80, voices_fast),
+    ("packs", 90, packs_fast),
+    ("timers", 100, timers_fast),
+    ("tasks", 110, tasks_fast),
+    ("persona", 120, persona_fast),
+    ("profile", 130, profile_fast),
+    # Поиск по истории — рядом с памятью, но ниже: «какая память» должно
+    # попадать в memory_fast, а не в поиск по диалогу.
+    ("history", 140, history_fast),
+    ("memory", 150, memory_fast),
+    ("system", 160, system_fast),
+    ("debug", 170, debug_fast),
+    ("correction", 180, correction_fast),
+    ("undo", 190, undo_fast),
+    ("weather_currency", 200, weather_currency_fast),
+)
+
+
+def _bind(fn):
+    """Фабрика: реестр хранит фабрики, а не привязки к одному handler."""
+
+    def factory(handler):
+        return lambda cmd: fn(handler, cmd)
+
+    return factory
+
+
+def _ensure_registered() -> None:
+    """Заполняет реестр один раз. Повторный импорт не плодит дубликаты."""
+    if FastHandlerRegistry.size() == len(_HANDLERS):
+        return
+    FastHandlerRegistry.clear()
+    for name, priority, fn in _HANDLERS:
+        FastHandlerRegistry.register_value(name, _bind(fn), priority=priority)
+
+
 def build_registry(handler) -> list:
-    """Собирает реестр для конкретного handler'а."""
+    """Собирает реестр для конкретного handler'а в порядке приоритетов."""
+    _ensure_registered()
     return [
-        ("custom",           lambda cmd: match_custom(handler, cmd)),
-        ("small_talk",       lambda cmd: small_talk(handler, cmd)),
-        ("music",            lambda cmd: music_fast(handler, cmd)),
-        ("screenshot",       lambda cmd: screenshot_fast(handler, cmd)),
-        ("uia",              lambda cmd: uia_fast(handler, cmd)),
-        ("open_profile",     lambda cmd: open_profile_fast(handler, cmd)),
-        ("open",             lambda cmd: open_fast(handler, cmd)),
-        ("voices",           lambda cmd: voices_fast(handler, cmd)),
-        ("packs",            lambda cmd: packs_fast(handler, cmd)),
-        ("timers",           lambda cmd: timers_fast(handler, cmd)),
-        ("tasks",            lambda cmd: tasks_fast(handler, cmd)),
-        ("persona",          lambda cmd: persona_fast(handler, cmd)),
-        ("profile",          lambda cmd: profile_fast(handler, cmd)),
-        ("memory",           lambda cmd: memory_fast(handler, cmd)),
-        ("system",           lambda cmd: system_fast(handler, cmd)),
-        ("debug",            lambda cmd: debug_fast(handler, cmd)),
-        ("correction",       lambda cmd: correction_fast(handler, cmd)),
-        ("undo",             lambda cmd: undo_fast(handler, cmd)),
-        ("weather_currency", lambda cmd: weather_currency_fast(handler, cmd)),
+        (name, factory(handler))
+        for name, factory in FastHandlerRegistry.items()
     ]
 ```
 
@@ -24264,6 +25487,72 @@ def debug_fast(handler, cmd: str) -> str | None:
         else:
             parts.append(f"LLM: {d.get('reason', 'выкл')}")
         return ". ".join(parts) + "."
+
+    return None
+```
+
+### `jarvis/intents/fast/history.py`
+
+```python
+"""Голосовые команды поиска по своей истории разговоров. ... [12 строк]"""
+
+import logging
+import re
+
+from jarvis import history_search
+
+log = logging.getLogger("jarvis.intents")
+
+# Порядок важен: сначала более специфичные формулировки.
+_PATTERNS = (
+    re.compile(
+        r"^(?:найди|поищи|поиск|ищи)\s+в\s+(?:истории|диалоге|разговорах|переписке)"
+        r"\s*(?:про|об|о|обо)?\s*(?P<q>.+)$"
+    ),
+    re.compile(
+        r"^что\s+(?:мы|я|ты)\s+(?:обсуждал|обсуждали|говорил|говорили|спрашивал|спрашивали)"
+        r"\w*\s*(?:про|об|о|обо)?\s*(?P<q>.+)$"
+    ),
+    re.compile(
+        r"^вспомни\s*,?\s*(?:про|об|о|обо)\s+(?P<q>.+)$"
+    ),
+    re.compile(
+        r"^(?:найди|поищи|ищи)\s+(?P<q>.+?)\s+в\s+(?:истории|диалоге|разговорах|переписке)$"
+    ),
+)
+
+# Мусорные «темы», которые означают «ни о чём не спрашивай»: без темы
+# отвечаем уточняющим вопросом, а не ищем по пустому набору слов.
+_EMPTY_TOPICS = frozenset(
+    {"это", "что", "нибудь", "что-нибудь", "все", "всё", "ничего", "чтото", "что то"}
+)
+
+
+def _clean_query(raw: str) -> str:
+    """Снимает хвостовую пунктуацию и служебные хвосты."""
+    text = (raw or "").strip(" ?,.:;!—-")
+    text = re.sub(r"\s+(?:в|во)\s+(?:истории|диалоге|разговорах|переписке)$", "", text)
+    return text.strip(" ?,.:;!—-")
+
+
+def history_fast(handler, cmd: str) -> str | None:
+    """Ищет команду поиска по истории. Не команда — None."""
+    for pattern in _PATTERNS:
+        match = pattern.match(cmd or "")
+        if not match:
+            continue
+
+        query = _clean_query(match.group("q"))
+        if not query or query.lower() in _EMPTY_TOPICS:
+            return "О чём искать в истории?"
+
+        try:
+            hits = history_search.search(query)
+        except Exception:
+            log.exception("Поиск по истории упал на запросе %r", query)
+            return "Не смог посмотреть историю разговоров — файлы недоступны."
+
+        return history_search.format_answer(query, hits)
 
     return None
 ```
@@ -25321,6 +26610,7 @@ import threading
 import time
 from collections import deque
 
+from jarvis import eventbus as events
 from jarvis import memory, profile
 from jarvis.intents.fast import build_registry, load_custom
 from jarvis.intents.password import migrate_password_if_needed
@@ -25332,6 +26622,42 @@ from jarvis.text_utils import normalize
 log = logging.getLogger("jarvis.intents")
 actions_log = logging.getLogger("jarvis.actions")
 
+# Порог «медленной команды» для журнала: ниже него шум, выше — повод смотреть.
+SLOW_COMMAND_MS = 2000.0
+
+_events_wired = False
+
+
+def _log_slow_command(event) -> None:
+    """Подписчик шины: медленный ход в журнал. Текст команды не пишем."""
+    duration = float(event.data.get("handler_ms") or 0.0)
+    if duration >= SLOW_COMMAND_MS:
+        log.warning(
+            "Медленная команда: %.0f мс (режим %s)",
+            duration,
+            event.data.get("mode") or "?",
+        )
+
+
+def _log_command_error(event) -> None:
+    """Подписчик шины: исключение на ходе — в журнал с типом, без текста."""
+    log.error(
+        "Команда упала: %s (%.0f мс)",
+        event.data.get("exc") or "?",
+        float(event.data.get("handler_ms") or 0.0),
+    )
+
+
+def wire_events() -> None:
+    """Ставит подписчиков шины один раз на процесс. ... [4 строк]"""
+    global _events_wired
+    if _events_wired:
+        return
+    _events_wired = True
+    bus = events.bus()
+    bus.subscribe(events.EventType.COMMAND_END, _log_slow_command)
+    bus.subscribe(events.EventType.COMMAND_ERROR, _log_command_error)
+
 
 class IntentHandler:
 
@@ -25342,6 +26668,10 @@ class IntentHandler:
         self.listener = listener
         self.gui = gui
         self.jarvis = jarvis
+
+        # Подписчики шины событий — один раз на процесс (журнал медленных
+        # и упавших команд). Сама публикация живёт в handle().
+        wire_events()
 
         # Индексы приложений («Пуск», Steam) собираются 1-3 с, поэтому уходят
         # в фоновый поток: старт не ждёт, а первый запрос дождётся его сам.
@@ -25457,16 +26787,30 @@ class IntentHandler:
     # =================================================================
 
     def handle(self, cmd: str) -> Reply:
-        """Один ход; метрики содержат только длительности, не текст команды."""
+        """Один ход; метрики содержат только длительности, не текст команды. ... [5 строк]"""
         started = time.perf_counter()
         self._previous_timings = getattr(self, "_last_timings", {})
         self._last_timings = {"stages_ms": {}}
+        events.publish(events.EventType.COMMAND_START, {"mode": self.mode})
+        error_name = None
         try:
             return self._handle_command(cmd)
+        except Exception as exc:  # noqa: BLE001 — фиксируем тип и пробрасываем
+            error_name = type(exc).__name__
+            raise
         finally:
-            self._last_timings["handler_ms"] = round(
-                (time.perf_counter() - started) * 1000, 3
-            )
+            elapsed_ms = round((time.perf_counter() - started) * 1000, 3)
+            self._last_timings["handler_ms"] = elapsed_ms
+            if error_name is None:
+                events.publish(
+                    events.EventType.COMMAND_END,
+                    {"handler_ms": elapsed_ms, "mode": self.mode},
+                )
+            else:
+                events.publish(
+                    events.EventType.COMMAND_ERROR,
+                    {"handler_ms": elapsed_ms, "exc": error_name},
+                )
 
     def _handle_command(self, cmd: str) -> Reply:
         """Возвращает Reply: либо text, либо stream."""
@@ -25517,7 +26861,7 @@ class IntentHandler:
 
         user_msg = {"role": "user", "content": self._raw_cmd}
         self.dialog.append(user_msg)
-        memory.append(user_msg)
+        self._remember(user_msg)
 
         if result is None:
             result = "Не понял команду."
@@ -25525,7 +26869,7 @@ class IntentHandler:
         if isinstance(result, str):
             assistant_msg = {"role": "assistant", "content": result}
             self.dialog.append(assistant_msg)
-            memory.append(assistant_msg)
+            self._remember(assistant_msg)
             actions_log.info("Ответ: %r", result[:120])
             self._last_reply = result
             return Reply(text=result, allow_nonverbal=self.last_was_chat)
@@ -25538,8 +26882,16 @@ class IntentHandler:
             return
         assistant_msg = {"role": "assistant", "content": full_text}
         self.dialog.append(assistant_msg)
-        memory.append(assistant_msg)
+        self._remember(assistant_msg)
         self._last_reply = full_text
+
+    def _remember(self, message: dict) -> None:
+        """Пишет сообщение в историю профиля и сообщает об этом на шину. ... [4 строк]"""
+        memory.append(message)
+        events.publish(
+            events.EventType.MEMORY_STORED,
+            {"role": str(message.get("role") or "")},
+        )
 
     # =================================================================
     # Внутренняя оркестрация
@@ -26048,6 +27400,7 @@ import re
 
 from jarvis.intents.stages.base import Stage
 from jarvis.intents.verbs import COMMAND_VERBS
+from jarvis.loopguard import LoopGuard, LoopGuardConfig
 from jarvis.text_utils import normalize
 
 log = logging.getLogger("jarvis.intents")
@@ -26061,8 +27414,21 @@ class CompoundStage(Stage):
         if not parts:
             return None
 
+        # Страж повторов: защита от «открой хром и открой хром и …» и от
+        # пинг-понга. В составной команде предупреждать не о чем: решение
+        # видно сразу по ответу («Повторы пропущены»), поэтому блок без
+        # предварительного warning-а. Два одинаковых шага — ещё речь,
+        # третий — уже цикл.
+        guard = LoopGuard(LoopGuardConfig(max_identical=2, warn_before_block=False))
         replies = []
+        skipped = 0
         for part in parts:
+            verdict = guard.check(normalize(part))
+            if verdict.blocked:
+                skipped += 1
+                log.info("Повтор шага пропущен (%s): %r", verdict.reason, part)
+                continue
+
             from jarvis.language import analyze_command
             analysis = analyze_command(part)
             if analysis.issue:
@@ -26076,6 +27442,8 @@ class CompoundStage(Stage):
                 break
             # Если sub — генератор (chat_stream) — пропускаем.
 
+        if skipped:
+            replies.append(f"Повторы пропущены: {skipped}")
         if replies:
             return ". ".join(replies) + "."
         return None
@@ -28150,6 +29518,126 @@ def build_context(include_facts: bool = True, *, query=None) -> str:
         lines = [f"- {k}: {v}" for k, v in selection.facts.items()]
         parts.append("Сведения, относящиеся к текущему запросу:\n" + "\n".join(lines))
     return "\n\n" + "\n\n".join(parts) + "\n" if parts else ""
+```
+
+### `jarvis/loopguard.py`
+
+```python
+"""Страж повторяющихся шагов. ... [10 строк]"""
+
+from __future__ import annotations
+
+import logging
+from collections import deque
+from dataclasses import dataclass
+from typing import Deque, Dict, Optional, Set
+
+from jarvis import eventbus as events
+
+log = logging.getLogger("jarvis.loopguard")
+
+
+@dataclass(frozen=True, slots=True)
+class LoopGuardConfig:
+    """Пределы. Значения подобраны под голосовые команды, не под агентов."""
+
+    enabled: bool = True
+    # Сколько раз одна и та же часть разрешена, прежде чем это цикл.
+    max_identical: int = 3
+    # Окно детекта пинг-понга A-B-A-B / A-B-C-A-B-C.
+    ping_pong_window: int = 6
+    # Сначала предупредить, блокировать только на следующем повторе.
+    warn_before_block: bool = True
+
+
+@dataclass(slots=True)
+class Verdict:
+    """Результат проверки одного шага."""
+
+    blocked: bool = False
+    warned: bool = False
+    reason: str = ""
+
+
+class LoopGuard:
+    """Считает повторы и пинг-понг в пределах одного разбора команды."""
+
+    def __init__(self, config: Optional[LoopGuardConfig] = None) -> None:
+        self._config = config or LoopGuardConfig()
+        self._counts: Dict[str, int] = {}
+        self._sequence: Deque[str] = deque(maxlen=max(2, self._config.ping_pong_window))
+        self._warned: Set[str] = set()
+
+    # ------------------------------------------------------------------
+    # Проверка
+    # ------------------------------------------------------------------
+
+    def check(self, key: str) -> Verdict:
+        """Проверяет шаг. Возвращает verdict; сам по себе ничего не делает."""
+        if not self._config.enabled:
+            return Verdict()
+        key = str(key or "").strip()
+        if not key:
+            return Verdict()
+
+        self._sequence.append(key)
+        count = self._counts.get(key, 0) + 1
+        self._counts[key] = count
+
+        reason = ""
+        if count > self._config.max_identical:
+            reason = "identical"
+        elif self._detect_ping_pong():
+            reason = "ping_pong"
+
+        if not reason:
+            return Verdict()
+
+        return self._decide(key, reason)
+
+    def _decide(self, key: str, reason: str) -> Verdict:
+        """Первая реакция — предупреждение, дальше — блок."""
+        if self._config.warn_before_block and reason not in self._warned:
+            self._warned.add(reason)
+            log.info("Страж шагов: предупреждение (%s) на %r", reason, key)
+            return Verdict(warned=True, reason=reason)
+
+        log.info("Страж шагов: блокировка (%s) на %r", reason, key)
+        try:
+            events.publish(
+                events.EventType.LOOP_GUARD_TRIGGERED,
+                {"reason": reason},
+            )
+        except Exception:  # телеметрия не важнее работы
+            log.debug("Событие стража не опубликовалось", exc_info=True)
+        return Verdict(blocked=True, reason=reason)
+
+    def _detect_ping_pong(self) -> bool:
+        """A-B-A-B или A-B-C-A-B-C в хвосте последовательности."""
+        sequence = list(self._sequence)
+        for period in (2, 3):
+            if len(sequence) >= period * 2:
+                tail = sequence[-period * 2 :]
+                pattern = tail[:period]
+                if all(tail[i] == pattern[i % period] for i in range(len(tail))):
+                    return True
+        return False
+
+    # ------------------------------------------------------------------
+    # Служебное
+    # ------------------------------------------------------------------
+
+    @property
+    def warned_reasons(self) -> Set[str]:
+        return set(self._warned)
+
+    def reset(self) -> None:
+        self._counts.clear()
+        self._sequence.clear()
+        self._warned.clear()
+
+
+__all__ = ["LoopGuard", "LoopGuardConfig", "Verdict"]
 ```
 
 ### `jarvis/main.py`
@@ -32450,6 +33938,159 @@ def describe(macro: dict) -> str:
     clicks = sum(1 for e in events if e.get("type") == "click" and e.get("event") == "down")
     duration = macro.get("duration", 0)
     return f"Макрос: {keys} нажатий, {clicks} кликов, длительность {duration:.1f} секунд."
+```
+
+### `jarvis/registry.py`
+
+```python
+"""Типизированные реестры компонентов. ... [16 строк]"""
+
+from __future__ import annotations
+
+import itertools
+from dataclasses import dataclass
+from typing import Any, Callable, Dict, Generic, Optional, Tuple, TypeVar
+
+T = TypeVar("T")
+
+# Приоритет по умолчанию: «обычная» запись.
+DEFAULT_PRIORITY = 100
+
+
+@dataclass(frozen=True, slots=True)
+class Entry(Generic[T]):
+    """Запись реестра: ключ, значение, приоритет и порядок регистрации."""
+
+    key: str
+    value: T
+    priority: int = DEFAULT_PRIORITY
+    order: int = 0
+
+
+class RegistryBase(Generic[T]):
+    """Реестр с изолированным на подкласс хранилищем. ... [8 строк]"""
+
+    # Перекрываются в __init_subclass__: у каждого подкласса своё хранилище.
+    _entries_map: Dict[str, Entry] = {}
+    _counter: itertools.count = itertools.count()
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        cls._entries_map = {}
+        cls._counter = itertools.count()
+
+    # ------------------------------------------------------------------
+    # Регистрация
+    # ------------------------------------------------------------------
+
+    @classmethod
+    def register(
+        cls,
+        key: str,
+        *,
+        priority: int = DEFAULT_PRIORITY,
+    ) -> Callable[[T], T]:
+        """Декоратор регистрации значения (обычно функции или класса)."""
+
+        def decorator(value: T) -> T:
+            cls.register_value(key, value, priority=priority)
+            return value
+
+        return decorator
+
+    @classmethod
+    def register_value(
+        cls,
+        key: str,
+        value: T,
+        *,
+        priority: int = DEFAULT_PRIORITY,
+    ) -> T:
+        """Регистрирует значение явно. Дубликат ключа — ошибка."""
+        if not key or not isinstance(key, str):
+            raise ValueError("ключ реестра должен быть непустой строкой")
+        entries = cls._entries_map
+        if key in entries:
+            raise ValueError(
+                f"{cls.__name__}: ключ '{key}' уже зарегистрирован"
+                " (тихая замена запрещена)"
+            )
+        entries[key] = Entry(
+            key=key,
+            value=value,
+            priority=int(priority),
+            order=next(cls._counter),
+        )
+        return value
+
+    # ------------------------------------------------------------------
+    # Чтение
+    # ------------------------------------------------------------------
+
+    @classmethod
+    def get(cls, key: str) -> T:
+        """Значение по ключу. Отсутствие — KeyError с понятным текстом."""
+        try:
+            return cls._entries_map[key].value
+        except KeyError:
+            raise KeyError(f"{cls.__name__}: нет записи '{key}'") from None
+
+    @classmethod
+    def contains(cls, key: str) -> bool:
+        return key in cls._entries_map
+
+    @classmethod
+    def entries(cls) -> Tuple[Entry[T], ...]:
+        """Все записи, отсортированные по приоритету и порядку регистрации."""
+        return tuple(
+            sorted(cls._entries_map.values(), key=lambda e: (e.priority, e.order))
+        )
+
+    @classmethod
+    def items(cls) -> Tuple[Tuple[str, T], ...]:
+        """Пары (ключ, значение) в порядке применения."""
+        return tuple((e.key, e.value) for e in cls.entries())
+
+    @classmethod
+    def keys(cls) -> Tuple[str, ...]:
+        return tuple(e.key for e in cls.entries())
+
+    @classmethod
+    def clear(cls) -> None:
+        """Очищает только этот реестр — для тестов."""
+        cls._entries_map.clear()
+        cls._counter = itertools.count()
+
+    # ------------------------------------------------------------------
+    # Удобства
+    # ------------------------------------------------------------------
+
+    @classmethod
+    def size(cls) -> int:
+        """Сколько записей в реестре. ... [5 строк]"""
+        return len(cls._entries_map)
+
+
+# ----------------------------------------------------------------------
+# Реестры Феникса
+# ----------------------------------------------------------------------
+
+
+class FastHandlerRegistry(RegistryBase[Callable[..., Optional[str]]]):
+    """Быстрые обработчики команд. ... [5 строк]"""
+
+
+class CheckRegistry(RegistryBase[Callable[..., Any]]):
+    """Проверки готовности для `jarvis.doctor`."""
+
+
+__all__ = [
+    "CheckRegistry",
+    "DEFAULT_PRIORITY",
+    "Entry",
+    "FastHandlerRegistry",
+    "RegistryBase",
+]
 ```
 
 ### `jarvis/reply.py`
@@ -48739,6 +50380,140 @@ def test_custom_commands_use_semantics_only_behind_the_flag():
     assert find_custom(custom, "включи музыку") is not None
 ```
 
+### `tests/test_doctor.py`
+
+```python
+"""Тесты сводки готовности (`jarvis.doctor`). ... [7 строк]"""
+
+import json
+
+import pytest
+
+from jarvis import doctor, paths as _paths, profile
+
+
+def test_all_checks_run_and_have_valid_statuses():
+    registered = set(doctor.checks.keys())
+    results = doctor.run_checks()
+    names = {r.name for r in results}
+    # Сетевая проверка по умолчанию не выполняется — остальные все.
+    assert names == registered - {"ollama"}
+    for result in results:
+        assert result.status in (doctor.OK, doctor.WARN, doctor.FAIL), result
+        assert result.detail, f"{result.name}: пустое описание"
+
+
+def test_network_check_is_off_by_default():
+    names = {r.name for r in doctor.run_checks()}
+    assert "ollama" not in names, "по умолчанию в сеть не ходим"
+
+    with_network = {r.name for r in doctor.run_checks(network=True)}
+    assert "ollama" in with_network
+
+
+def test_config_check_reports_count_without_values(tmp_path, monkeypatch):
+    cfg = tmp_path / "config.json"
+    # Значение выглядит «секретным» намеренно: проверяем, что в отчёт оно не
+    # попадает. Ключи подобраны так, чтобы не срабатывал сканер секретов
+    # в snapshot.py — иначе предупреждение о нём маскирует настоящие.
+    cfg.write_text(
+        json.dumps({"voice": "silero-secret-value", "mode": "combo"}), encoding="utf-8"
+    )
+    monkeypatch.setattr(_paths, "config_path", lambda: cfg)
+
+    result = doctor.check_config()
+    assert result.status == doctor.OK
+    assert "ключей 2" in result.detail
+    assert "silero-secret-value" not in result.detail
+
+
+def test_broken_config_is_failure(tmp_path, monkeypatch):
+    cfg = tmp_path / "config.json"
+    cfg.write_text("{это не json", encoding="utf-8")
+    monkeypatch.setattr(_paths, "config_path", lambda: cfg)
+
+    result = doctor.check_config()
+    assert result.status == doctor.FAIL
+    assert "не читается" in result.detail
+
+
+def test_missing_config_is_only_warning(tmp_path, monkeypatch):
+    monkeypatch.setattr(_paths, "config_path", lambda: tmp_path / "нет.json")
+    result = doctor.check_config()
+    assert result.status == doctor.WARN
+
+
+def test_profile_check_counts_messages(tmp_path, monkeypatch):
+    dialog = tmp_path / "dialog.json"
+    dialog.write_text(
+        json.dumps([{"role": "user", "content": "привет"}], ensure_ascii=False),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(profile, "current", lambda: "тест")
+    monkeypatch.setattr(profile, "dialog_path", lambda: dialog)
+
+    result = doctor.check_profile()
+    assert result.status == doctor.OK
+    assert "1 сообщений" in result.detail
+
+
+def test_profile_check_survives_broken_history(tmp_path, monkeypatch):
+    dialog = tmp_path / "dialog.json"
+    dialog.write_text("{сломано", encoding="utf-8")
+    monkeypatch.setattr(profile, "current", lambda: "тест")
+    monkeypatch.setattr(profile, "dialog_path", lambda: dialog)
+
+    result = doctor.check_profile()
+    assert result.status == doctor.FAIL
+
+
+def test_render_has_summary_and_every_check():
+    results = doctor.run_checks()
+    text = doctor.render(results)
+    assert "Итог:" in text
+    for result in results:
+        assert result.name in text
+
+
+def test_failing_check_does_not_break_summary(monkeypatch):
+    """Исключение внутри проверки превращается в FAIL, а не в падение сводки."""
+
+    def broken():
+        raise RuntimeError("проверка сломалась")
+
+    monkeypatch.setitem(doctor.checks._entries_map, "python", _fake_entry("python", broken))
+    results = doctor.run_checks()
+    python_result = next(r for r in results if r.name == "python")
+    assert python_result.status == doctor.FAIL
+    assert "проверка сломалась" in python_result.detail
+
+
+def _fake_entry(name, fn):
+    from jarvis.registry import Entry
+
+    return Entry(key=name, value=fn, priority=10, order=0)
+
+
+def test_main_returns_zero_when_no_failure(capsys):
+    """На исправной машине код возврата 0 и отчёт в stdout."""
+    code = doctor.main(["--json"])
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["summary"][doctor.FAIL] == 0
+    assert payload["checks"], "нет ни одной проверки в JSON"
+
+
+def test_main_returns_one_on_failure(tmp_path, monkeypatch, capsys):
+    cfg = tmp_path / "config.json"
+    cfg.write_text("{битый", encoding="utf-8")
+    monkeypatch.setattr(_paths, "config_path", lambda: cfg)
+
+    code = doctor.main([])
+    assert code == 1
+    out = capsys.readouterr().out
+    assert "FAIL" in out
+```
+
 ### `tests/test_echo.py`
 
 ```python
@@ -50247,6 +52022,321 @@ def test_install_refuses_unknown_or_system_engine(tree):
     assert not ok
 ```
 
+### `tests/test_eventbus.py`
+
+```python
+"""Тесты шины событий: асинхронность, изоляция подписчиков, переполнение. ... [7 строк]"""
+
+import threading
+import time
+
+import pytest
+
+from jarvis import eventbus
+from jarvis.eventbus import EventBus, EventType
+
+
+@pytest.fixture()
+def bus_obj():
+    b = EventBus(name="test-bus", queue_size=64)
+    yield b
+    b.close(timeout=1.0)
+
+
+def test_publish_without_subscribers_is_safe(bus_obj):
+    """Событие без подписчиков доводится до диспетчера и учитывается."""
+    bus_obj.publish(EventType.COMMAND_START, {"mode": "combo"})
+    assert bus_obj.flush(1.0)
+    stats = bus_obj.stats()
+    assert stats["published"] == 1
+    assert stats["dropped"] == 0
+    assert stats["failed"] == 0
+
+
+def test_subscriber_receives_event_and_data(bus_obj):
+    """Подписчик получает событие с тем же типом и данными."""
+    seen = []
+    bus_obj.subscribe(EventType.COMMAND_END, seen.append)
+
+    bus_obj.publish(EventType.COMMAND_END, {"duration_ms": 12.5})
+    assert bus_obj.flush(1.0)
+
+    assert len(seen) == 1
+    assert seen[0].type is EventType.COMMAND_END
+    assert seen[0].data == {"duration_ms": 12.5}
+    assert seen[0].ts > 0
+
+
+def test_subscriber_exception_does_not_stop_others(bus_obj):
+    """Упавший подписчик не мешает следующему и считается в failed."""
+    calls = []
+
+    def broken(event):
+        calls.append("broken")
+        raise RuntimeError("подписчик сломался")
+
+    def healthy(event):
+        calls.append("healthy")
+
+    bus_obj.subscribe(EventType.COMMAND_START, broken)
+    bus_obj.subscribe(EventType.COMMAND_START, healthy)
+
+    bus_obj.publish(EventType.COMMAND_START)
+    assert bus_obj.flush(1.0)
+
+    assert calls == ["broken", "healthy"]
+    assert bus_obj.stats()["failed"] == 1
+    assert bus_obj.stats()["published"] == 1
+
+
+def test_publish_does_not_block_publisher(bus_obj):
+    """Медленный подписчик не тормозит поток, который публикует."""
+    started = threading.Event()
+    release = threading.Event()
+
+    def slow(event):
+        started.set()
+        release.wait(2.0)
+
+    bus_obj.subscribe(EventType.TTS_START, slow)
+    bus_obj.publish(EventType.TTS_START)
+    assert started.wait(1.0), "диспетчер не начал работу"
+
+    began = time.perf_counter()
+    for _ in range(20):
+        bus_obj.publish(EventType.COMMAND_START, {"n": 1})
+    elapsed = time.perf_counter() - began
+
+    release.set()
+    assert bus_obj.flush(2.0)
+    # 20 публикаций при залипшем диспетчере должны уложиться в считанные
+    # миллисекунды: никакой синхронной работы в потоке публикатора.
+    assert elapsed < 0.5, f"публикация заняла {elapsed:.3f} с — она блокирует"
+
+
+def test_queue_overflow_is_counted_not_raised():
+    """Переполнение очереди отбрасывает события и считает их."""
+    b = EventBus(name="test-overflow", queue_size=2, history_size=10)
+    gate = threading.Event()
+
+    def stuck(event):
+        gate.wait(2.0)
+
+    b.subscribe(EventType.COMMAND_START, stuck)
+    try:
+        for _ in range(50):
+            b.publish(EventType.COMMAND_START)  # не должно бросить
+        assert b.stats()["dropped"] > 0, "переполнение не замечено"
+    finally:
+        gate.set()
+        b.flush(2.0)
+        b.close(timeout=1.0)
+
+
+def test_history_is_bounded(bus_obj):
+    """История не растёт без границ и хранит свежие события."""
+    small = EventBus(name="test-history", history_size=5)
+    try:
+        for i in range(12):
+            small.publish(EventType.COMMAND_START, {"i": i})
+        assert small.flush(1.0)
+        items = small.history()
+        assert len(items) == 5
+        assert items[-1].data["i"] == 11
+    finally:
+        small.close(timeout=1.0)
+
+
+def test_unsubscribe_stops_delivery(bus_obj):
+    """После отписки подписчик больше не вызывается."""
+    seen = []
+    bus_obj.subscribe(EventType.COMMAND_END, seen.append)
+    bus_obj.publish(EventType.COMMAND_END)
+    assert bus_obj.flush(1.0)
+    assert len(seen) == 1
+
+    bus_obj.unsubscribe(EventType.COMMAND_END, seen.append)
+    bus_obj.publish(EventType.COMMAND_END)
+    assert bus_obj.flush(1.0)
+    assert len(seen) == 1
+
+
+def test_double_subscribe_is_ignored(bus_obj):
+    """Та же функция не регистрируется дважды — иначе двойные события."""
+    seen = []
+    bus_obj.subscribe(EventType.MEMORY_STORED, seen.append)
+    bus_obj.subscribe(EventType.MEMORY_STORED, seen.append)
+    bus_obj.publish(EventType.MEMORY_STORED)
+    assert bus_obj.flush(1.0)
+    assert len(seen) == 1
+    assert bus_obj.subscribers_count(EventType.MEMORY_STORED) == 1
+
+
+def test_publish_after_close_is_ignored():
+    """После закрытия публикация ничего не делает и не падает."""
+    b = EventBus(name="test-closed")
+    b.close(timeout=1.0)
+    b.publish(EventType.COMMAND_START)  # без исключения
+    assert b.stats()["published"] == 0
+
+
+def test_module_level_bus_is_singleton_and_resettable():
+    """Модульная шина — одна на процесс; reset создаёт новую."""
+    eventbus.reset_bus()
+    first = eventbus.bus()
+    assert eventbus.bus() is first
+
+    eventbus.reset_bus()
+    second = eventbus.bus()
+    assert second is not first
+    eventbus.reset_bus()
+
+
+def test_module_publish_never_raises():
+    """Модульная публикация проглатывает сбои — телеметрия не важнее работы."""
+    eventbus.reset_bus()
+    eventbus.publish(EventType.LISTEN_START, {"source": "test"})
+    eventbus.publish(None)  # намеренно мусорный тип
+    eventbus.reset_bus()
+
+
+def test_emit_helper_passes_kwargs():
+    """emit — читаемая форма publish с именованными данными."""
+    b = EventBus(name="test-emit")
+    try:
+        seen = []
+        b.subscribe(EventType.ASR_RECOGNIZED, seen.append)
+        b.emit(EventType.ASR_RECOGNIZED, chars=12, engine="vosk")
+        assert b.flush(1.0)
+        assert seen[0].data == {"chars": 12, "engine": "vosk"}
+    finally:
+        b.close(timeout=1.0)
+
+
+# ----------------------------------------------------------------------
+# Настоящие подписчики проекта
+# ----------------------------------------------------------------------
+
+def test_handler_wires_real_subscribers_once(monkeypatch):
+    """Обработчик подписывает журнал медленных и упавших команд ровно раз."""
+    from jarvis.intents import handler as handler_module
+
+    eventbus.reset_bus()
+    monkeypatch.setattr(handler_module, "_events_wired", False)
+    handler_module.wire_events()
+    handler_module.wire_events()  # повторно — без дубликатов
+
+    bus_obj = eventbus.bus()
+    try:
+        assert bus_obj.subscribers_count(EventType.COMMAND_END) == 1
+        assert bus_obj.subscribers_count(EventType.COMMAND_ERROR) == 1
+    finally:
+        eventbus.reset_bus()
+
+
+def test_slow_command_is_logged(caplog):
+    """Медленный ход попадает в журнал, быстрый — нет."""
+    from jarvis.intents import handler as handler_module
+
+    slow = eventbus.Event(EventType.COMMAND_END, 0.0, {"handler_ms": 5000, "mode": "combo"})
+    fast = eventbus.Event(EventType.COMMAND_END, 0.0, {"handler_ms": 10, "mode": "combo"})
+
+    with caplog.at_level("WARNING", logger="jarvis.intents"):
+        handler_module._log_slow_command(slow)
+        handler_module._log_slow_command(fast)
+
+    messages = [r.message for r in caplog.records if "Медленная команда" in r.message]
+    assert len(messages) == 1
+    assert "5000" in messages[0]
+
+
+def test_command_error_subscriber_logs_type_only(caplog):
+    """В журнал идёт тип исключения, а не текст команды."""
+    from jarvis.intents import handler as handler_module
+
+    event = eventbus.Event(
+        EventType.COMMAND_ERROR, 0.0, {"exc": "RuntimeError", "handler_ms": 3}
+    )
+    with caplog.at_level("ERROR", logger="jarvis.intents"):
+        handler_module._log_command_error(event)
+
+    messages = [r.message for r in caplog.records if "Команда упала" in r.message]
+    assert messages and "RuntimeError" in messages[0]
+
+
+def test_publisher_survives_broken_bus(monkeypatch):
+    """Сломанная шина не мешает публикации: publish проглатывает сбои."""
+    def broken_bus():
+        raise RuntimeError("шина недоступна")
+
+    monkeypatch.setattr(eventbus, "bus", broken_bus)
+    eventbus.publish(EventType.COMMAND_START)  # без исключения
+
+
+# ----------------------------------------------------------------------
+# Публикация из настоящего пути команды
+# ----------------------------------------------------------------------
+
+def _bare_handler():
+    """IntentHandler без полного __init__: проверяем только handle()."""
+    from jarvis.intents.handler import IntentHandler
+
+    instance = object.__new__(IntentHandler)
+    instance.mode = "combo"
+    return instance
+
+
+def test_handle_publishes_start_and_end(monkeypatch):
+    """Один ход — ровно старт и конец, и в данных нет текста команды."""
+    eventbus.reset_bus()
+    handler_obj = _bare_handler()
+    monkeypatch.setattr(handler_obj, "_handle_command", lambda cmd: "готово")
+
+    seen = []
+    bus_obj = eventbus.bus()
+    bus_obj.subscribe(EventType.COMMAND_START, seen.append)
+    bus_obj.subscribe(EventType.COMMAND_END, seen.append)
+
+    try:
+        assert handler_obj.handle("секретная команда") == "готово"
+        assert bus_obj.flush(1.0)
+    finally:
+        eventbus.reset_bus()
+
+    types = [e.type for e in seen]
+    assert types == [EventType.COMMAND_START, EventType.COMMAND_END]
+    end = seen[1].data
+    assert "handler_ms" in end and end["mode"] == "combo"
+    for event in seen:
+        assert "секретная команда" not in str(event.data), "текст команды утёк в событие"
+
+
+def test_handle_publishes_error_and_reraises(monkeypatch):
+    """Исключение публикуется как COMMAND_ERROR и не проглатывается."""
+    eventbus.reset_bus()
+    handler_obj = _bare_handler()
+
+    def boom(cmd):
+        raise RuntimeError("внутренняя ошибка")
+
+    monkeypatch.setattr(handler_obj, "_handle_command", boom)
+
+    seen = []
+    bus_obj = eventbus.bus()
+    bus_obj.subscribe(EventType.COMMAND_ERROR, seen.append)
+
+    try:
+        with pytest.raises(RuntimeError):
+            handler_obj.handle("команда")
+        assert bus_obj.flush(1.0)
+    finally:
+        eventbus.reset_bus()
+
+    assert len(seen) == 1
+    assert seen[0].data["exc"] == "RuntimeError"
+    assert "команда" not in str(seen[0].data)
+```
+
 ### `tests/test_exit_watchdog.py`
 
 ```python
@@ -50279,6 +52369,75 @@ def test_watchdog_terminates_after_hung_exit(monkeypatch):
     time.sleep(0.6)
 
     assert calls == [0]
+```
+
+### `tests/test_fast_registry.py`
+
+```python
+"""Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. ... [6 строк]"""
+
+from jarvis.intents import fast
+from jarvis.registry import FastHandlerRegistry
+
+# Ожидаемый порядок = контракт. Менять только осознанно и вместе с тестом.
+EXPECTED_ORDER = (
+    "custom",
+    "small_talk",
+    "music",
+    "screenshot",
+    "uia",
+    "open_profile",
+    "open",
+    "voices",
+    "packs",
+    "timers",
+    "tasks",
+    "persona",
+    "profile",
+    "history",
+    "memory",
+    "system",
+    "debug",
+    "correction",
+    "undo",
+    "weather_currency",
+)
+
+
+def test_registry_order_matches_contract():
+    registry = fast.build_registry(object())
+    assert tuple(name for name, _fn in registry) == EXPECTED_ORDER
+
+
+def test_every_entry_is_callable_and_bound():
+    """Каждая запись — вызываемое, привязанное к переданному handler."""
+    registry = fast.build_registry(object())
+    for name, fn in registry:
+        assert callable(fn), f"{name}: не вызываемое"
+
+
+def test_specific_open_profile_stays_above_generic_open():
+    names = [name for name, _fn in fast.build_registry(object())]
+    assert names.index("open_profile") < names.index("open")
+
+
+def test_history_sits_below_profile_and_above_memory():
+    """«Что ты знаешь обо мне» — профиль; «что мы обсуждали» — история."""
+    names = [name for name, _fn in fast.build_registry(object())]
+    assert names.index("profile") < names.index("history") < names.index("memory")
+
+
+def test_registry_is_stable_across_calls():
+    first = [n for n, _f in fast.build_registry(object())]
+    second = [n for n, _f in fast.build_registry(object())]
+    assert first == second
+
+
+def test_repeated_fill_does_not_duplicate():
+    fast.build_registry(object())
+    fast.build_registry(object())
+    assert FastHandlerRegistry.size() == len(EXPECTED_ORDER)
+    assert len(FastHandlerRegistry.keys()) == len(set(FastHandlerRegistry.keys()))
 ```
 
 ### `tests/test_git_hygiene.py`
@@ -55753,6 +57912,275 @@ def test_quit_awaits_async_window_close_on_page_loop(gui):
     assert order == ["update", "close"]
 ```
 
+### `tests/test_history_search.py`
+
+```python
+"""Тесты поиска по своей истории разговоров. ... [4 строк]"""
+
+import json
+
+import pytest
+
+from jarvis import history_search, profile
+from jarvis.intents.fast.history import history_fast
+
+
+@pytest.fixture()
+def dialogs(tmp_path, monkeypatch):
+    """Два профиля с историями; текущий — `main`."""
+    monkeypatch.setattr(profile, "PROFILES_DIR", tmp_path)
+    monkeypatch.setattr(profile, "_current", "main")
+
+    main_dir = tmp_path / "main"
+    main_dir.mkdir()
+    (main_dir / "dialog.json").write_text(
+        json.dumps(
+            [
+                {"role": "user", "content": "Поставь напоминание про отпуск в июле"},
+                {"role": "assistant", "content": "Готово, напомню про отпуск"},
+                {"role": "user", "content": "Расскажи про ёжика"},
+                {"role": "assistant", "content": "Ёжик — это животное"},
+                {"role": "user", "content": "Что там с драйверами видеокарты?"},
+                {"role": "assistant", "content": "Драйверы обновлены вчера"},
+            ],
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    work_dir = tmp_path / "work"
+    work_dir.mkdir()
+    (work_dir / "dialog.json").write_text(
+        json.dumps(
+            [{"role": "user", "content": "Оплати хостинг до пятницы"}],
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    return tmp_path
+
+
+# ----------------------------------------------------------------------
+# Поиск
+# ----------------------------------------------------------------------
+
+def test_finds_message_by_word(dialogs):
+    hits = history_search.search("отпуск")
+    assert hits, "ничего не найдено по слову из истории"
+    assert all("отпуск" in h.text for h in hits)
+
+
+def test_user_messages_rank_above_assistant(dialogs):
+    """На вопрос «что я говорил» первым должен идти мой вопрос, а не ответ."""
+    hits = history_search.search("драйвер")
+    assert len(hits) >= 2
+    assert hits[0].role == "user"
+
+
+def test_yo_and_e_are_equivalent(dialogs):
+    hits = history_search.search("ежик")
+    assert hits, "ё/е не схлопнулись — поиск не нашёл «ёжика»"
+
+
+def test_stopwords_do_not_create_noise(dialogs):
+    """Служебные слова запроса не дают ложных попаданий во всех сообщениях."""
+    hits = history_search.search("что мы обсуждали про хостинг")
+    assert hits, "смысловое слово потерялось"
+    assert any("хостинг" in h.text for h in hits)
+    assert all("хостинг" in h.text for h in hits), "служебные слова дали ложные хиты"
+
+
+def test_empty_query_returns_nothing(dialogs):
+    assert history_search.search("") == []
+    assert history_search.search("что про это") == []
+
+
+def test_unknown_topic_gives_honest_answer(dialogs):
+    hits = history_search.search("квантовый реактор")
+    assert hits == []
+    answer = history_search.format_answer("квантовый реактор", hits)
+    assert "не нашёл" in answer
+    assert "квантовый реактор" in answer
+
+
+def test_profiles_filter(dialogs):
+    only_work = history_search.search("хостинг", profiles=["work"])
+    assert len(only_work) == 1
+    assert only_work[0].profile == "work"
+
+    only_main = history_search.search("хостинг", profiles=["main"])
+    assert only_main == []
+
+
+def test_limit_respected(dialogs):
+    hits = history_search.search("отпуск", limit=1)
+    assert len(hits) == 1
+
+
+def test_broken_json_does_not_crash(dialogs, tmp_path):
+    broken = tmp_path / "broken"
+    broken.mkdir()
+    (broken / "dialog.json").write_text("{это не json", encoding="utf-8")
+    hits = history_search.search("отпуск")
+    assert hits, "битый профиль сломал поиск по остальным"
+
+
+def test_missing_profiles_dir_is_safe(tmp_path, monkeypatch):
+    monkeypatch.setattr(profile, "PROFILES_DIR", tmp_path / "нет-такого")
+    monkeypatch.setattr(profile, "_current", "main")
+    assert history_search.search("что угодно") == []
+
+
+def test_identical_messages_counted_once(tmp_path, monkeypatch):
+    """Повторяющаяся реплика — одно место, а не пять одинаковых попаданий."""
+    monkeypatch.setattr(profile, "PROFILES_DIR", tmp_path)
+    monkeypatch.setattr(profile, "_current", "main")
+    folder = tmp_path / "main"
+    folder.mkdir()
+    repeated = {"role": "assistant", "content": "LLM недоступна: Ollama не запущена."}
+    data = [repeated, {"role": "user", "content": "включи ollama"}, dict(repeated)]
+    (folder / "dialog.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    hits = history_search.search("ollama")
+    texts = [h.text for h in hits]
+    assert len(texts) == len(set(texts)), "дубликаты не схлопнулись"
+    assert len(hits) == 2
+
+
+# ----------------------------------------------------------------------
+# Оформление ответа
+# ----------------------------------------------------------------------
+
+def test_snippet_truncates_with_ellipsis():
+    long_text = "слово " * 100
+    out = history_search.snippet(long_text, limit=40)
+    assert len(out) <= 41
+    assert out.endswith("…")
+    assert "\n" not in out
+
+
+def test_format_answer_speaks_roles(dialogs):
+    hits = history_search.search("отпуск")
+    answer = history_search.format_answer("отпуск", hits)
+    assert answer.startswith("Нашёл")
+    assert "Ты говорил" in answer or "Я отвечал" in answer
+    assert "«" in answer and "»" in answer
+
+
+def test_plural_forms_are_grammatical():
+    """«Нашёл 2 мест» — не по-русски; падеж берём из нашего морфолога."""
+    from jarvis.history_search import Hit, format_answer
+
+    def hit(text, role="user"):
+        return Hit(profile="p", index=1, role=role, text=text, score=2.0)
+
+    one = format_answer("x", [hit("одно")])
+    two = format_answer("x", [hit("раз"), hit("два")])
+    five = format_answer("x", [hit(str(i)) for i in range(5)])
+
+    assert one.startswith("Нашёл одно место")
+    assert "места" in two.split(".")[0]
+    assert "мест" in five.split(".")[0]
+    assert "Показал первые 2 из 5" in five
+
+
+def test_format_answer_says_when_more_exists(dialogs):
+    hits = history_search.search("отпуск")
+    assert len(hits) >= 2
+    answer = history_search.format_answer("отпуск", hits, shown=1)
+    assert "Показал первые 1 из 2" in answer
+
+
+# ----------------------------------------------------------------------
+# Голосовая команда
+# ----------------------------------------------------------------------
+
+class FakeHandler:
+    """Обработчик-заглушка: команде поиска от handler ничего не нужно."""
+
+    config = {}
+    dialog = []
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "найди в истории про отпуск",
+        "поищи в истории отпуск",
+        "что мы обсуждали про отпуск",
+        "что я говорил про отпуск",
+        "вспомни про отпуск",
+        "найди отпуск в истории",
+    ],
+)
+def test_history_command_variants(dialogs, phrase):
+    answer = history_fast(FakeHandler(), phrase)
+    assert answer, f"фраза не распознана: {phrase}"
+    assert "Нашёл" in answer or "не нашёл" in answer
+    # Тема должна быть именно про отпуск, а не про весь диалог.
+    if "Нашёл" in answer:
+        assert "отпуск" in answer
+
+
+def test_history_command_finds_nothing_honestly(dialogs):
+    answer = history_fast(FakeHandler(), "найди в истории про фотосинтез")
+    assert "не нашёл" in answer
+
+
+def test_history_command_asks_topic_when_empty(dialogs):
+    answer = history_fast(FakeHandler(), "найди в истории что-нибудь")
+    assert answer == "О чём искать в истории?"
+
+
+def test_unrelated_command_is_not_hijacked(dialogs):
+    """Обычные команды не должны перехватываться поиском по истории."""
+    assert history_fast(FakeHandler(), "открой хром") is None
+    assert history_fast(FakeHandler(), "какая память") is None
+    assert history_fast(FakeHandler(), "поставь таймер на 5 минут") is None
+    assert history_fast(FakeHandler(), "как дела") is None
+
+
+# ----------------------------------------------------------------------
+# Действие для LLM-пути
+# ----------------------------------------------------------------------
+
+def test_action_is_dispatched_and_known_to_brain():
+    """Действие обязано быть и в диспетчере, и в списке допустимых для LLM."""
+    from jarvis import brain
+    from jarvis.intents.execute import _DISPATCH
+
+    assert "search_history" in _DISPATCH
+    assert "search_history" in brain.ACTIONS
+    for prompt in (brain.SYSTEM_SMALL, brain.SYSTEM_MEDIUM, brain.SYSTEM_LARGE):
+        assert "search_history" in prompt, "модель не узнает о действии"
+
+
+def test_action_answers_from_history(dialogs):
+    from jarvis.intents.execute import _do_search_history
+
+    answer = _do_search_history(FakeHandler(), {}, None, "драйвер")
+    assert "Нашёл" in answer
+    assert "драйвер" in answer.lower()
+
+
+def test_action_asks_topic_when_empty(dialogs):
+    from jarvis.intents.execute import _do_search_history
+
+    assert _do_search_history(FakeHandler(), {}, None, "") == "О чём искать в истории?"
+
+
+def test_action_survives_broken_search(dialogs, monkeypatch):
+    """Падение поиска — честное сообщение, а не исключение наружу."""
+    from jarvis.intents import execute
+
+    def broken(*_args, **_kwargs):
+        raise OSError("диск недоступен")
+
+    monkeypatch.setattr(history_search, "search", broken)
+    answer = execute._do_search_history(FakeHandler(), {}, None, "что угодно")
+    assert "историю" in answer
+```
+
 ### `tests/test_intents.py`
 
 ```python
@@ -57289,6 +59717,148 @@ def test_stage_mentions_how_to_start_llm():
 def test_other_http_codes_are_reported(code):
     text = describe_llm_failure(_http_error(code), "model")
     assert str(code) in text
+```
+
+### `tests/test_loopguard.py`
+
+```python
+"""Тесты стража повторяющихся шагов и его врезки в составные команды. ... [8 строк]"""
+
+import pytest
+
+from jarvis.intents.context import Ctx
+from jarvis.intents.stages.compound import CompoundStage
+from jarvis.loopguard import LoopGuard, LoopGuardConfig
+
+
+# ----------------------------------------------------------------------
+# Сам страж
+# ----------------------------------------------------------------------
+
+def test_first_steps_pass_untouched():
+    guard = LoopGuard()
+    for _ in range(3):
+        assert guard.check("открой хром").blocked is False
+
+
+def test_repeat_above_limit_warns_then_blocks():
+    guard = LoopGuard(LoopGuardConfig(max_identical=2))
+    verdicts = [guard.check("открой хром") for _ in range(4)]
+    assert verdicts[0].warned is False
+    assert verdicts[1].warned is False
+    assert verdicts[2].warned is True, "третий повтор должен предупредить"
+    assert verdicts[3].blocked is True, "четвёртый повтор должен блокироваться"
+
+
+def test_identical_reason_reported():
+    guard = LoopGuard(LoopGuardConfig(max_identical=1))
+    guard.check("а")
+    guard.check("а")  # предупреждение
+    verdict = guard.check("а")
+    assert verdict.blocked and verdict.reason == "identical"
+
+
+def test_ping_pong_detected():
+    guard = LoopGuard()
+    sequence = ["а", "б", "а", "б", "а", "б"]
+    verdicts = [guard.check(x) for x in sequence]
+    assert any(v.blocked or v.warned for v in verdicts), "пинг-понг не замечен"
+
+
+def test_different_commands_are_not_loops():
+    """Четыре разные команды подряд — не цикл."""
+    guard = LoopGuard()
+    for key in ("открой хром", "закрой хром", "включи музыку", "скриншот"):
+        verdict = guard.check(key)
+        assert not verdict.blocked and not verdict.warned
+
+
+def test_empty_key_ignored():
+    guard = LoopGuard()
+    verdict = guard.check("")
+    assert verdict.blocked is False and verdict.warned is False
+
+
+def test_disabled_guard_never_blocks():
+    guard = LoopGuard(LoopGuardConfig(enabled=False))
+    for _ in range(10):
+        assert guard.check("одно и то же").blocked is False
+
+
+def test_reset_clears_state():
+    guard = LoopGuard(LoopGuardConfig(max_identical=0))
+    guard.check("а")
+    assert guard.check("а").blocked, "при лимите 0 второй повтор блокируется"
+    guard.reset()
+    verdict = guard.check("а")
+    assert verdict.warned, "после сброса предупреждение должно быть снова"
+
+
+# ----------------------------------------------------------------------
+# Врезка в составную команду
+# ----------------------------------------------------------------------
+
+class FakeHandler:
+    """Handler-заглушка: считает, какие части реально дошли до выполнения."""
+
+    def __init__(self):
+        self.calls = []
+        self._pending_question = None
+        self._pending_password = None
+        self._raw_cmd = ""
+
+    def _handle_single(self, cmd):
+        self.calls.append(cmd)
+        return f"готово: {cmd}"
+
+
+@pytest.fixture()
+def stage():
+    return CompoundStage()
+
+
+def _ctx(handler, raw):
+    handler._raw_cmd = raw
+    return Ctx(cmd=raw, original_cmd=raw, handler=handler)
+
+
+def test_three_identical_parts_third_skipped(stage):
+    handler = FakeHandler()
+    raw = "открой хром и открой хром и открой хром"
+    reply = stage.handle(_ctx(handler, raw))
+
+    assert reply is not None
+    assert "Повторы пропущены: 1" in reply
+    # Третья одинаковая часть не дошла до выполнения.
+    assert len(handler.calls) == 2
+
+
+def test_two_identical_parts_both_run(stage):
+    """Два повтора — нормальная речь, ничего не пропускаем."""
+    handler = FakeHandler()
+    raw = "открой хром и открой хром"
+    reply = stage.handle(_ctx(handler, raw))
+
+    assert reply is not None
+    assert "Повторы пропущены" not in reply
+    assert len(handler.calls) == 2
+
+
+def test_distinct_parts_all_run(stage):
+    handler = FakeHandler()
+    raw = "открой хром и закрой хром и включи музыку"
+    reply = stage.handle(_ctx(handler, raw))
+
+    assert reply is not None
+    assert len(handler.calls) == 3
+
+
+def test_non_compound_phrase_untouched(stage):
+    """Обычная фраза не считается составной и страж не вмешивается."""
+    handler = FakeHandler()
+    reply = stage.handle(_ctx(handler, "как дела"))
+    assert reply is None
+    assert handler.calls == []
 ```
 
 ### `tests/test_main_wiring.py`
@@ -61204,6 +63774,137 @@ def test_pending_question_opens_window_before_extracting_answer():
     )(a, s)
     method("jarvis/main.py", "Jarvis", "_process")(a, "второй вариант", PCM)
     a.handler.handle.assert_called_once_with("второй вариант")
+```
+
+### `tests/test_registry.py`
+
+```python
+"""Тесты типизированных реестров: изоляция, приоритеты, запрет дубликатов."""
+
+import pytest
+
+from jarvis.registry import CheckRegistry, FastHandlerRegistry, RegistryBase
+
+
+def test_register_and_get():
+    class Demo(RegistryBase[str]):
+        pass
+
+    Demo.register_value("a", "первый")
+    assert Demo.get("a") == "первый"
+    assert Demo.contains("a") is True
+    assert Demo.contains("b") is False
+    assert Demo.keys() == ("a",)
+    assert Demo.size() == 1
+
+
+def test_duplicate_key_is_an_error():
+    """Тихая замена запрещена: иначе второй компонент незаметно перекроет первый."""
+
+    class Demo(RegistryBase[str]):
+        pass
+
+    Demo.register_value("a", "первый")
+    with pytest.raises(ValueError) as err:
+        Demo.register_value("a", "второй")
+    assert "уже зарегистрирован" in str(err.value)
+    assert Demo.get("a") == "первый"
+
+
+def test_missing_key_message_is_explicit():
+    class Demo(RegistryBase[str]):
+        pass
+
+    with pytest.raises(KeyError) as err:
+        Demo.get("нет-такого")
+    assert "нет записи" in str(err.value)
+
+
+def test_decorator_registers_and_returns_value():
+    class Demo(RegistryBase):
+        pass
+
+    @Demo.register("f", priority=5)
+    def handler():
+        return 42
+
+    assert handler() == 42
+    assert Demo.get("f") is handler
+
+
+def test_priority_order_and_ties_keep_registration_order():
+    """Порядок применения: приоритет, при равном — регистрация."""
+
+    class Demo(RegistryBase[str]):
+        pass
+
+    Demo.register_value("late", "late", priority=50)
+    Demo.register_value("first", "first", priority=10)
+    Demo.register_value("also50", "also50", priority=50)
+    Demo.register_value("last", "last", priority=100)
+
+    assert Demo.keys() == ("first", "late", "also50", "last")
+
+
+def test_subclass_storage_is_isolated():
+    """Регистрации одного реестра не протекают в другой."""
+
+    class One(RegistryBase[str]):
+        pass
+
+    class Two(RegistryBase[str]):
+        pass
+
+    One.register_value("x", "один")
+    assert One.contains("x")
+    assert not Two.contains("x")
+    assert Two.keys() == ()
+
+
+def test_clear_only_affects_own_registry():
+    class One(RegistryBase[str]):
+        pass
+
+    class Two(RegistryBase[str]):
+        pass
+
+    One.register_value("x", "1")
+    Two.register_value("y", "2")
+    One.clear()
+    assert One.keys() == ()
+    assert Two.keys() == ("y",)
+
+
+def test_empty_key_rejected():
+    class Demo(RegistryBase[str]):
+        pass
+
+    with pytest.raises(ValueError):
+        Demo.register_value("", "пусто")
+
+
+def test_project_registries_are_independent():
+    """Боевые реестры проекта не делят хранилище. ... [5 строк]"""
+    from jarvis import doctor
+
+    assert FastHandlerRegistry is not CheckRegistry
+    # Проверки doctor лежат в CheckRegistry и не видны как быстрые обработчики.
+    assert doctor.checks.contains("python")
+    assert not FastHandlerRegistry.contains("python")
+
+
+def test_entries_are_sorted_and_carry_priority():
+    class Demo(RegistryBase[str]):
+        pass
+
+    Demo.register_value("b", "b", priority=20)
+    Demo.register_value("a", "a", priority=10)
+    entries = Demo.entries()
+    assert [e.key for e in entries] == ["a", "b"]
+    assert entries[0].priority == 10
+    # Порядок регистрации сохраняется как есть: приоритет переставляет
+    # записи, но не переписывает историю.
+    assert {e.order for e in entries} == {0, 1}
 ```
 
 ### `tests/test_release_assets.py`
@@ -72272,7 +74973,7 @@ certifi>=2024.8.30
   - Проверки и передача
   - Поиск по прошлым диалогам и память
 
-#### `ARCHITECTURE.md` — 64 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `ARCHITECTURE.md` — 66 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - 🏗 Архитектура «Феникс»
   - 📑 Содержание
@@ -72291,6 +74992,8 @@ certifi>=2024.8.30
   - 💗 Mood
   - 🖥 UIA
   - ⚡ Реестр быстрых обработчиков
+  - 📡 Шина событий
+  - 🩺 Сводка готовности
   - 👤 Универсальный профиль (`set_profile` / `get_profile`)
   - 🎙 Распознавание: эскалация на второй движок (этап 3)
   - 🔊 Эхо и перебивание (этап 4)
@@ -72312,8 +75015,6 @@ certifi>=2024.8.30
     - Подписки GUI
     - Вкладка «Микрофон»
     - Салют (праздничный)
-    - Иконка окна
-  - 👥 Мультипрофиль
 
 #### `CI.md` — 16 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -72369,6 +75070,13 @@ certifi>=2024.8.30
   - 📋 Чек-лист перед коммитом
   - 🤝 Как задавать вопросы
   - 🎯 Философия
+
+#### `NOTICE.md` — 4 заголовков, полный текст не включён (дублирует PROJECT.md)
+
+- NOTICE
+  - Феникс
+  - Сторонние идеи и код
+    - open-jarvis/OpenJarvis — Apache License 2.0
 
 #### `PLAN.md` — 9 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -72585,13 +75293,14 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 15 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 16 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
     - Выпуск
     - Состояние Git на 29.11.2026
     - Локальные проверки на целевой машине
+    - Прогон 30.11.2026: шина событий, реестры, поиск, doctor
     - Известное ограничение среды: стресс-тест, `uia_tabs` и `uia_tabs2`
     - Что не проверено вживую
   - Что это за комплект (прежний, до выпуска 2.2.0)
@@ -72635,11 +75344,12 @@ certifi>=2024.8.30
   - Что нужно для выбора
   - Первоисточники
 
-#### `docs/NEXT_STEPS.md` — 14 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/NEXT_STEPS.md` — 15 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Ближайшие действия: R0 / подготовка R1
   - 0. Что подготовлено и что ещё не принято
   - 0в. Очередь заимствований из внешних референсов (29.11.2026)
+    - Сделано 30.11.2026
   - 0б. Стадии по списку задач от 07.11.2026 (вертикальная полоса, ASR, API, плагины)
   - 1. Когда вернёмся к аудио: диагностика и один подтверждённый дефект
   - 2. Следующий функциональный этап: baseline → ограниченный потоковый TTS
@@ -72651,6 +75361,15 @@ certifi>=2024.8.30
   - 5. Контроль выпуска (не повторять опубликованный тег)
     - Пре-релиз 2.1.1 собран локально (26.10.2026)
     - 2.1.2: TTS-жизненный цикл и полная сборка Nuitka (28.10.2026)
+
+#### `docs/NIGHT_REPORT.md` — 6 заголовков, полный текст не включён (дублирует PROJECT.md)
+
+- Ночной отчёт — 30.11.2026
+  - Что сделано
+  - Проверено
+  - Что не проверено (границы)
+  - Как посмотреть утром
+  - Дальше по очереди
 
 #### `docs/NUITKA_BUILD.md` — 8 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -72864,4 +75583,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 289, data: 60, doc: 55, pack: 5. Режим `lean`._
+_Итого по категориям — code: 301, data: 60, doc: 57, pack: 5. Режим `lean`._

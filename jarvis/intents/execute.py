@@ -707,6 +707,21 @@ def _do_answer(handler, intent, target, query):
     return str(reply)[:600] if reply else None
 
 
+def _do_search_history(handler, intent, target, query):
+    """Поиск по сохранённым разговорам (тема в query или target)."""
+    from jarvis import history_search
+
+    request = str(query or target or "").strip()
+    if not request:
+        return "О чём искать в истории?"
+    try:
+        hits = history_search.search(request)
+    except Exception:
+        log.exception("Поиск по истории упал на %r", request)
+        return "Не смог посмотреть историю разговоров — файлы недоступны."
+    return history_search.format_answer(request, hits)
+
+
 # =================================================================
 # Открытие / закрытие — вынесено сюда, используется в open_app
 # =================================================================
@@ -976,6 +991,7 @@ _DISPATCH = {
     "shutdown_pc": _do_power,
     "reboot_pc": _do_power,
     "cancel_shutdown": _do_cancel_shutdown,
+    "search_history":     _do_search_history,
     "open_app":           _do_open_app,
     "close_app":          _do_close_app,
     "open_file":          _do_open_file,

@@ -123,6 +123,7 @@ uia_switch_tab (target — часть заголовка вкладки)
 uia_click_button (target — часть имени кнопки)
 uia_active_window (описать активное окно)
 uia_menu (target — путь меню, например «Файл > Сохранить»)
+search_history (query — тема; поиск по прошлым разговорам)
 set_profile (key: name|default_city, value — сохранить в профиль)
 get_profile (key: name|default_city — прочитать из профиля)
 answer (reply)
@@ -228,6 +229,7 @@ none
 нажми кнопку ок -> {"action":"uia_click_button","target":"ок"}
 нажми сохранить -> {"action":"uia_click_button","target":"сохранить"}
 что открыто -> {"action":"uia_active_window"}
+что мы обсуждали про драйверы -> {"action":"search_history","query":"драйверы"}
 включи музыку -> {"steps":[{"action":"open_app","target":"яндекс музыка","minimized":true},{"action":"wait","seconds":6},{"action":"media_key","key":"play"}]}
 расскажи шутку -> {"action":"answer","reply":"Почему медведь не ездит на машине? Потому что нет прав."}
 как дела -> {"action":"answer","reply":"Отлично, сэр. Готов к работе."}
@@ -295,6 +297,7 @@ get_weather (target; day) / get_currency (target)
 uia_read_window / uia_read_url / uia_read_tab / uia_list_tabs
 uia_close_tab (target) / uia_switch_tab (target)
 uia_click_button (target) / uia_active_window / uia_menu (target)
+search_history (query — тема; поиск по сохранённым разговорам)
 set_profile (key: name|default_city, value) / get_profile (key: name|default_city)
 answer (reply)
 none
@@ -325,6 +328,7 @@ none
 переключись на вкладку хабр -> uia_switch_tab target=хабр
 нажми кнопку ок -> uia_click_button target=ок
 что открыто -> uia_active_window
+что мы обсуждали про хостинг -> search_history query=хостинг
 
 === ПРАВИЛА ===
 Не путай погоду и курс.
@@ -362,7 +366,8 @@ set_profile (key: name|default_city, value — сохранить в профи�
 get_profile (key: name|default_city — прочитать из профиля),
 uia_read_window, uia_read_url, uia_read_tab, uia_list_tabs,
 uia_close_tab (target), uia_switch_tab (target),
-uia_click_button (target), uia_active_window, uia_menu (target).
+uia_click_button (target), uia_active_window, uia_menu (target),
+search_history (query — тема; поиск по сохранённым разговорам).
 
 === ПРОФИЛЬ ===
 Пользователь просит запомнить/поменять → set_profile.
@@ -391,6 +396,7 @@ uia_click_button (target), uia_active_window, uia_menu (target).
     «переключись на вкладку хабр» → {"action":"uia_switch_tab","target":"хабр"}
     «нажми кнопку ок» → {"action":"uia_click_button","target":"ок"}
     «нажми сохранить» → {"action":"uia_click_button","target":"сохранить"}
+    «что мы обсуждали про хостинг» → {"action":"search_history","query":"хостинг"}
     «что открыто» → {"action":"uia_active_window"}
 
 === ДИАЛОГ ===
@@ -1029,4 +1035,6 @@ ACTIONS = {
     "uia_click_button",      # нажать кнопку (target)
     "uia_active_window",     # описать активное окно
     "uia_menu",              # клик по меню (target = «Файл > Сохранить»)
+    # === Память разговоров ===
+    "search_history",        # поиск по сохранённым разговорам (query)
 }
