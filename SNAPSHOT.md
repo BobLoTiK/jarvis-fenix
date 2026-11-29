@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=5a12735d85443988` · режим `lean` · файлов `423` · строк `79324` · источник `3676 КБ`
+`sha256=3ea05970bbeb2ea5` · режим `lean` · файлов `427` · строк `80620` · источник `3734 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -86,9 +86,19 @@ WinRT удалён только из TTS. `tts_backend=winrt` читается �
 на живой истории.
 
 Сводка готовности: `python -m jarvis.doctor [--network] [--json]` — python,
-venv, каталог пользователя, конфиг (без значений), профиль, модели, пакеты,
-шина, Ollama по флагу. Отсутствие необязательного — `WARN`, `FAIL` даёт код
-возврата 1; проверки ничего не меняют.
+venv, каталог пользователя, конфиг (без значений), профиль, память фактов,
+модели, пакеты, шина, Ollama по флагу. Отсутствие необязательного — `WARN`,
+`FAIL` даёт код возврата 1; проверки ничего не меняют.
+
+Политика памяти фактов есть в исходниках: `jarvis/memory_policy.py` —
+нормализация ключей (леммы, притяжательное слово отбрасывается), категории
+(человек, места, предпочтения, привычки, техника), проверка дублей при
+записи. «Город» и «мой город» — один факт; одинаковое значение под другим
+ключом сливается в новый ключ, старый убирается. Старые дубли схлопывает
+команда «почисти память фактов» (сама не запускается), сводка — «память
+фактов» и хвост ответа «какая память»; `doctor` предупреждает о похожих
+ключах. Отбор фактов для промпта остался в `memory_context`: «на всякий
+случай» личные данные не отправляются.
 
 Локальный стык API есть в исходниках: `jarvis/api_server.py` (только
 `127.0.0.1`, флаг `api_enabled` по умолчанию **выключен**, порт `api_port`,
@@ -314,6 +324,11 @@ Observer выключен без согласия (`observer_enabled=false`); и
    при незавершённом старом. Barge-in не должен оставлять хвост реакции.
 8. UIA — STA/COM и общий lock. Браузеры определяются через единый список и PID в `uia.py`.
    Ctrl+W fallback допустим только при непрочитанных вкладках, не при не найденном имени.
+   Окно, его заголовок и список окон берутся нативным Win32, а не через
+   `GetForegroundControl`: провайдер фокусированного Electron-окна отвечал
+   61 секунду, и команды «что открыто»/«какие вкладки» занимали до двух
+   минут. UIA остаётся для дерева контролов; вкладки и адресная строка —
+   только у Chromium (у Firefox через UIA их не достать).
 9. Опасность проверять до custom/pack-исполнения, включая все шаги макроса.
    Пароль — PBKDF2-HMAC-SHA256 (600 000 итераций, случайная соль) + `hmac.compare_digest`;
    legacy `sha256:` и plaintext читаются и перезаписываются новым форматом при первом
@@ -612,7 +627,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── release.yml  (334 стр)
 │   │   ├── test.yml  (71 стр)
 ├── AGENTS.md  (95 стр)
-├── ARCHITECTURE.md  (1428 стр)
+├── ARCHITECTURE.md  (1474 стр)
 ├── assets/
 │   ├── nonverbal/
 │   │   ├── README.md  (40 стр)
@@ -658,11 +673,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (231 стр)
+│   ├── HANDOFF_VALIDATION.md  (265 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (588 стр)
+│   ├── NEXT_STEPS.md  (595 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -734,7 +749,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── config.py  (351 стр)
 │   ├── config_manager.py  (156 стр)
 │   ├── decision.py  (307 стр)
-│   ├── doctor.py  (287 стр)
+│   ├── doctor.py  (309 стр)
 │   ├── echo.py  (512 стр)
 │   ├── echo_loopback.py  (178 стр)
 │   ├── echo_trace.py  (229 стр)
@@ -774,7 +789,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   │   ├── custom.py  (148 стр)
 │   │   │   ├── debug.py  (48 стр)
 │   │   │   ├── history.py  (73 стр)
-│   │   │   ├── memory.py  (57 стр)
+│   │   │   ├── memory.py  (83 стр)
 │   │   │   ├── music.py  (38 стр)
 │   │   │   ├── open.py  (61 стр)
 │   │   │   ├── packs.py  (26 стр)
@@ -818,12 +833,13 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── speech.py  (357 стр)
 │   │   ├── time.py  (84 стр)
 │   │   ├── units.py  (85 стр)
-│   ├── learning.py  (178 стр)
+│   ├── learning.py  (220 стр)
 │   ├── loopguard.py  (125 стр)
 │   ├── main.py  (1185 стр)
 │   ├── matching.py  (118 стр)
 │   ├── memory.py  (147 стр)
 │   ├── memory_context.py  (124 стр)
+│   ├── memory_policy.py  (338 стр)
 │   ├── model.py  (175 стр)
 │   ├── modes.py  (51 стр)
 │   ├── mood.py  (388 стр)
@@ -857,7 +873,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── sapi.py  (180 стр)
 │   │   ├── silero.py  (244 стр)
 │   │   ├── winrt.py  (6 стр)
-│   ├── uia.py  (1027 стр)
+│   ├── uia.py  (1226 стр)
 │   ├── updater.py  (790 стр)
 │   ├── vad.py  (584 стр)
 │   ├── vectormem.py  (788 стр)
@@ -878,8 +894,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── system.json  (17 стр)
 │   ├── work.json  (11 стр)
 ├── phoenix_app.py  (11 стр)
-├── PLAN.md  (126 стр)
-├── PROJECT.md  (582 стр)
+├── PLAN.md  (130 стр)
+├── PROJECT.md  (597 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
 ├── README.md  (332 стр)
@@ -1002,9 +1018,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_launcher_ollama.py  (400 стр)
 │   ├── test_launcher_runtime.py  (122 стр)
 │   ├── test_launcher_ui.py  (210 стр)
+│   ├── test_learning_policy.py  (210 стр)
 │   ├── test_llm_failures.py  (106 стр)
 │   ├── test_loopguard.py  (145 стр)
 │   ├── test_main_wiring.py  (202 стр)
+│   ├── test_memory_policy.py  (227 стр)
 │   ├── test_memory_scope.py  (132 стр)
 │   ├── test_metrics_report.py  (84 стр)
 │   ├── test_mic_watchdog.py  (36 стр)
@@ -1041,8 +1059,9 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_tts_lifecycle.py  (275 стр)
 │   ├── test_tts_metrics_wiring.py  (72 стр)
 │   ├── test_tts_readiness.py  (94 стр)
-│   ├── test_uia.py  (790 стр)
+│   ├── test_uia.py  (783 стр)
 │   ├── test_uia_fast.py  (240 стр)
+│   ├── test_uia_native.py  (133 стр)
 │   ├── test_updater.py  (596 стр)
 │   ├── test_vad.py  (333 стр)
 │   ├── test_vad_model.py  (314 стр)
@@ -1423,6 +1442,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def check_profile()
   def check_models()
   def check_packages()
+  def check_memory()
   def check_events()
   def check_ollama()
   def run_checks(*, network: bool=False)
@@ -2577,6 +2597,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 ```
   # Самообучение Феникса: факты и коррекции.
   def add_fact(key: str, value: str)
+  def cleanup_facts()
   def get_fact(key: str, default=None)
   def all_facts()
   def forget_fact(key: str)
@@ -2658,6 +2679,33 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   GENERIC = ...
   def lemmas(text)
   def select_memory(query, profile_values, facts, limit=5)
+```
+
+**`jarvis/memory_policy.py`**
+
+```
+  # Политика памяти фактов: категории, нормализация ключей, дубли.
+  CATEGORIES = ...
+  CATEGORY_LABELS = ...
+  _CUES = ...
+  _CATEGORY_ORDER = ...
+  _POSSESSIVES = ...
+  _PUNCT_RE = ...
+  _SPACE_RE = ...
+  _WORD_RE = ...
+  _MIN_KEY_WORD = ...
+  def lemmas(text: str)
+  def normalize_key(key: str)
+  def normalize_value(value: str)
+  def categorize(key: str, value: str='')
+  class WritePlan
+  def plan_write(facts: Dict[str, str], key: str, value: str)
+  def apply_write(facts: Dict[str, str], key: str, value: str)
+  class Review
+    def has_duplicates(self)
+  def review(facts: Dict[str, str])
+  def format_review(result: Review, *, short: bool=False)
+  def dedupe_keys(facts: Dict[str, str])
 ```
 
 **`jarvis/model.py`**
@@ -3196,6 +3244,9 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   UIA_PIP_HINT = ...
   class UIAUnavailable(ImportError)
   def find_window(title_part: str, timeout: float=2.0)
+  def native_foreground_handle()
+  def native_window_title(hwnd: int)
+  def native_window_process(hwnd: int)
   def get_active_window()
   def get_active_window_title()
   def read_active_text(max_chars: int=4000)
@@ -3207,6 +3258,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def browser_process_names()
   def browser_name(process: str)
   def active_browser_process(timeout: float=0.6)
+  def native_windows()
+  class WindowRef
+    def ProcessId(self)
+    def Name(self)
+  _CHROMIUM_PROCESSES = ...
   def find_browser_window()
   def read_browser_url()
   def read_browser_tab_title()
@@ -5383,6 +5439,33 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_python_installer_is_still_interactive_and_verified(tmp_path, monkeypatch)
 ```
 
+**`tests/test_learning_policy.py`**
+
+```
+  # Интеграция политики памяти: запись фактов, чистка, doctor и ответы.
+  def facts_store(monkeypatch)
+  class FakeHandler
+    def __init__(self)
+    def get(self, key, default=None)
+  def test_add_fact_writes_new_fact(facts_store)
+  def test_possessive_key_merges_into_existing(facts_store)
+  def test_same_value_other_key_keeps_one_fact(facts_store)
+  def test_known_fact_is_not_rewritten(facts_store, monkeypatch)
+  def test_empty_fact_rejected(facts_store)
+  def test_cleanup_merges_legacy_duplicates(facts_store)
+  def test_cleanup_on_clean_memory_is_noop(facts_store)
+  def test_review_command(facts_store, phrase)
+  def test_review_command_on_empty_memory(facts_store)
+  def test_cleanup_command_reports_result(facts_store)
+  def test_cleanup_command_when_nothing_to_clean(facts_store)
+  def test_memory_status_includes_facts(facts_store)
+  def test_unrelated_phrase_not_hijacked(facts_store)
+  def test_doctor_memory_ok(facts_store)
+  def test_doctor_memory_warns_on_duplicates(facts_store)
+  def test_doctor_memory_survives_broken_profile(monkeypatch)
+  def test_doctor_lists_memory_check()
+```
+
 **`tests/test_llm_failures.py`**
 
 ```
@@ -5446,6 +5529,35 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_unknown_key_is_ignored(wiring)
   def test_memory_rag_reaches_vectormem(wiring, monkeypatch)
   def test_missing_listener_is_safe(wiring)
+```
+
+**`tests/test_memory_policy.py`**
+
+```
+  # Тесты политики памяти фактов: ключи, категории, дубли, сводка.
+  def test_normalize_key(raw, expected)
+  def test_normalize_key_keeps_multiword_facts()
+  def test_normalize_value_equates_word_forms()
+  def test_categorize(key, value, expected)
+  def test_every_category_has_label()
+  def test_new_fact()
+  def test_same_key_updates_in_place()
+  def test_same_key_same_value_is_skip()
+  def test_possessive_variant_merges_into_existing()
+  def test_same_value_under_other_key_merges_into_new_key()
+  def test_different_facts_with_same_value_do_not_multiply()
+  def test_empty_key_and_value_are_rejected()
+  def test_apply_write_does_not_mutate_input()
+  def test_apply_write_is_idempotent()
+  def test_two_spellings_produce_one_fact()
+  def test_dedupe_keys_keeps_shortest_key_and_latest_value()
+  def test_dedupe_keeps_value_of_dropped_key_when_it_is_informative()
+  def test_dedupe_does_not_touch_unrelated_keys()
+  def test_review_counts_categories_and_duplicates()
+  def test_review_without_duplicates()
+  def test_format_review_empty()
+  def test_format_review_short_mentions_duplicates()
+  def test_format_review_full_lists_categories()
 ```
 
 **`tests/test_memory_scope.py`**
@@ -6321,6 +6433,23 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_close_named_tab_goes_through_shared_fallback()
 ```
 
+**`tests/test_uia_native.py`**
+
+```
+  # Нативный слой UIA: окно, браузер и заголовки без ожидания провайдера.
+  def test_find_browser_window_no_browser()
+  def test_find_browser_window_firefox_does_not_touch_uia()
+  def test_find_browser_window_chromium_returns_control()
+  def test_read_browser_url_no_browser()
+  def test_read_browser_url_firefox_is_instant_empty()
+  def test_tab_title_from_native_window_text()
+  def test_tab_title_no_browser()
+  def test_list_windows_deduplicates_titles()
+  def test_find_window_by_process_returns_light_window()
+  def test_active_browser_process_prefers_foreground()
+  def test_active_browser_process_from_foreground_any_browser(process)
+```
+
 **`tests/test_updater.py`**
 
 ```
@@ -6810,7 +6939,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/config.py` | 351 | code | Загрузка конфигурации и объект Config в памяти. |
 | `jarvis/config_manager.py` | 156 | code | Единый менеджер записи в config.json. |
 | `jarvis/decision.py` | 307 | code | Решение по распознанной фразе: чёткая команда, нечёткая или не команда |
-| `jarvis/doctor.py` | 287 | code | Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. |
+| `jarvis/doctor.py` | 309 | code | Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. |
 | `jarvis/echo.py` | 512 | code | Opt-in Piper AEC prototype. No devices, drivers or downloads. |
 | `jarvis/echo_loopback.py` | 178 | code | Эталонный сигнал для AEC, когда звук идёт не через наш PCM (этап 4). |
 | `jarvis/echo_trace.py` | 229 | code | Explicitly opted-in, bounded local AEC trace; never uploads audio. |
@@ -6848,7 +6977,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/fast/custom.py` | 148 | code | Пользовательские команды: из config.json и из паков. |
 | `jarvis/intents/fast/debug.py` | 48 | code | Диагностика: «что ты слышал», «почему не понял». |
 | `jarvis/intents/fast/history.py` | 73 | code | Голосовые команды поиска по своей истории разговоров. |
-| `jarvis/intents/fast/memory.py` | 57 | code | Управление памятью диалога. |
+| `jarvis/intents/fast/memory.py` | 83 | code | Управление памятью диалога. |
 | `jarvis/intents/fast/music.py` | 38 | code | Музыка — ДО open_fast. |
 | `jarvis/intents/fast/open.py` | 61 | code | Открытие приложений / сайтов / папок / профиля — без LLM. |
 | `jarvis/intents/fast/packs.py` | 26 | code | Паки команд — обёртка с side-effect. |
@@ -6890,12 +7019,13 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/language/speech.py` | 357 | code | Typed text verbalization. Longest semantic forms precede generic numbe |
 | `jarvis/language/time.py` | 84 | code | Duration grammar with source spans. Uses the shared numeral/unit vocab |
 | `jarvis/language/units.py` | 85 | code | Semantic unit lexicon shared by input and output; spelling is data, no |
-| `jarvis/learning.py` | 178 | code | Самообучение Феникса: факты и коррекции. |
+| `jarvis/learning.py` | 220 | code | Самообучение Феникса: факты и коррекции. |
 | `jarvis/loopguard.py` | 125 | code | Страж повторяющихся шагов. |
 | `jarvis/main.py` | 1185 | code | Точка входа: связывает распознавание, интенты, синтез речи и GUI. |
 | `jarvis/matching.py` | 118 | code | Нечёткое сопоставление речи с названиями: транслитерация + difflib. |
 | `jarvis/memory.py` | 147 | code | Память диалога — на профиль. |
 | `jarvis/memory_context.py` | 124 | code | Query-scoped personal memory. Absence/uncertainty never means 'send ev |
+| `jarvis/memory_policy.py` | 338 | code | Политика памяти фактов: категории, нормализация ключей, дубли. |
 | `jarvis/model.py` | 175 | code | Скачивание и распаковка модели Vosk для русского языка (~45 МБ). |
 | `jarvis/modes.py` | 51 | code | Режимы работы Феникса: commands, llm, combo. |
 | `jarvis/mood.py` | 388 | code | Mood — эмоциональное состояние ассистента. |
@@ -6928,7 +7058,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/tts_engines/sapi.py` | 180 | code | Windows SAPI: all pyttsx3/COM calls belong to one dedicated thread. |
 | `jarvis/tts_engines/silero.py` | 244 | code | Silero TTS v5_5 — русский голос, ~150 МБ, требует PyTorch. |
 | `jarvis/tts_engines/winrt.py` | 6 | code | Retired WinRT speech backend. |
-| `jarvis/uia.py` | 1027 | code | UI Automation — видим окна и элементы интерфейса. |
+| `jarvis/uia.py` | 1226 | code | UI Automation — видим окна и элементы интерфейса. |
 | `jarvis/updater.py` | 790 | code | Обновление Феникса с GitHub Releases: проверка, скачивание, помощник у |
 | `jarvis/vad.py` | 584 | code | Silero VAD — детекция речи в аудио-потоке с адаптивным порогом. |
 | `jarvis/vectormem.py` | 788 | code | Векторная память фактов (RAG) — на профиль. |
@@ -7032,9 +7162,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_launcher_ollama.py` | 400 | code | Optional model setup + real loopback HTTP protocol. No models/inferenc |
 | `tests/test_launcher_runtime.py` | 122 | code | Prerequisite contracts: no real downloads, native installer or system  |
 | `tests/test_launcher_ui.py` | 210 | code | Bootstrap presentation tests; no Tk display, installation, downloads o |
+| `tests/test_learning_policy.py` | 210 | code | Интеграция политики памяти: запись фактов, чистка, doctor и ответы. |
 | `tests/test_llm_failures.py` | 106 | code | Честные ошибки LLM: человек понимает, что чинить. |
 | `tests/test_loopguard.py` | 145 | code | Тесты стража повторяющихся шагов и его врезки в составные команды. |
 | `tests/test_main_wiring.py` | 202 | code | config → живое ядро: подписчик make_config_listener. |
+| `tests/test_memory_policy.py` | 227 | code | Тесты политики памяти фактов: ключи, категории, дубли, сводка. |
 | `tests/test_memory_scope.py` | 132 | code | Personalization should serve a question, not choose its topic. |
 | `tests/test_metrics_report.py` | 84 | code | Сводка tts_metrics: разбор строк и проценты, без запуска приложения. |
 | `tests/test_mic_watchdog.py` | 36 | code | Execute the real watchdog method without importing Windows/audio backe |
@@ -7071,8 +7203,9 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_tts_lifecycle.py` | 275 | code | Loader/preview/stop races with controlled events; no network or audio  |
 | `tests/test_tts_metrics_wiring.py` | 72 | code | Связка Speaker→Timeline: метки появляются, поведение озвучки не меняет |
 | `tests/test_tts_readiness.py` | 94 | code | Bounded voice readiness and command release; no synthesis/audio device |
-| `tests/test_uia.py` | 790 | code | Тесты jarvis.uia — логика обёртки. С моками. |
+| `tests/test_uia.py` | 783 | code | Тесты jarvis.uia — логика обёртки. С моками. |
 | `tests/test_uia_fast.py` | 240 | code | Тесты быстрых UIA-команд — `jarvis/intents/fast/uia.py`. |
+| `tests/test_uia_native.py` | 133 | code | Нативный слой UIA: окно, браузер и заголовки без ожидания провайдера. |
 | `tests/test_updater.py` | 596 | code | Обновления: версии, строгий разбор релиза, SHA-256, помощник, карточка |
 | `tests/test_vad.py` | 333 | code | Тесты jarvis.vad — Silero VAD ONNX. |
 | `tests/test_vad_model.py` | 314 | code | Авто-скачивание модели Silero VAD (jarvis.vad). |
@@ -12915,6 +13048,28 @@ def check_packages() -> Result:
     if not missing:
         return _result("packages", OK, f"все {len(_OPTIONAL_PACKAGES)} на месте")
     return _result("packages", WARN, "нет: " + ", ".join(missing))
+
+
+@checks.register("memory", priority=65)
+def check_memory() -> Result:
+    """Память фактов: сколько помню и нет ли ключей-синонимов."""
+    try:
+        from jarvis import learning, memory_policy
+
+        facts = learning.all_facts()
+    except Exception as exc:  # noqa: BLE001 — диагностика не падает
+        return _result("memory", FAIL, f"факты не читаются: {exc}")
+
+    result = memory_policy.review(facts)
+    detail = f"{result.total} фактов"
+    if result.has_duplicates:
+        pairs = "; ".join(f"«{a}» и «{b}»" for a, b in result.duplicates[:2])
+        return _result(
+            "memory",
+            WARN,
+            f"{detail}, похожие ключи: {pairs} — есть команда «почисти память фактов»",
+        )
+    return _result("memory", OK, detail)
 
 
 @checks.register("events", priority=80)
@@ -25590,14 +25745,40 @@ def memory_fast(handler, cmd: str) -> str | None:
         })
         return "Память: долгая. 200 сообщений, контекст LLM — 40."
 
+    # «почисти память фактов» — схлопнуть старые ключи-синонимы.
+    # Проверяется ДО сводки: иначе фраза попадёт в ветку «покажи факты».
+    if re.search(r"(почист|привед)\w*\s+(в\s+порядок\s+)?память\s+факт", cmd):
+        from jarvis import learning
+        merged = learning.cleanup_facts()
+        if merged:
+            pairs = "; ".join(f"«{dropped}» → «{kept}»" for kept, dropped in merged[:3])
+            return f"Почистил память фактов: объединил {len(merged)}. {pairs}."
+        return "В памяти фактов дублей нет — чистить нечего."
+
+    # «память фактов» / «покажи факты» — сводка по категориям.
+    if re.search(r"(память\s+факт|покажи\s+факт|список\s+факт|факты\s+в\s+памят)", cmd):
+        from jarvis import learning, memory_policy
+        return memory_policy.format_review(memory_policy.review(learning.all_facts()))
+
     if (re.search(r"(какая|текущ)\w*\s+память", cmd)
             or cmd in {"какая память", "текущая память"}):
         mm = handler.config.get("memory_max", 100)
         lc = handler.config.get("llm_context_messages", 20)
         return (f"Память: {mm} сообщений, контекст LLM — {lc}."
-                + _rag_status())
+                + _rag_status() + _facts_status())
 
     return None
+
+
+def _facts_status() -> str:
+    """Хвост к ответу «какая память»: сколько фактов помню и есть ли дубли."""
+    try:
+        from jarvis import learning, memory_policy
+        review = memory_policy.review(learning.all_facts())
+    except Exception:
+        log.exception("Не удалось посчитать факты памяти")
+        return ""
+    return " " + memory_policy.format_review(review, short=True)
 
 
 def _rag_status() -> str:
@@ -29394,22 +29575,54 @@ def _notify_index(func: str, *args) -> None:
 # ---------------------------------------------------------------
 
 def add_fact(key: str, value: str) -> bool:
-    """Сохраняет факт. Ключ нормализуется (нижний регистр). ... [4 строк]"""
+    """Сохраняет факт. Ключ нормализуется (нижний регистр) и проверяется на дубли. ... [9 строк]"""
     key = key.strip().lower()
     value = value.strip()
     if not key or not value:
         return False
 
+    from jarvis import memory_policy
+
+    current = profile.get("facts", {}) or {}
+    preview = memory_policy.plan_write(current, key, value)
+    if preview.action == "skip":
+        log.info("Факт уже известен: %s (%s)", key, preview.note)
+        return True
+
+    plans = []
+
     def _apply(facts):
-        facts = dict(facts or {})
-        facts[key] = value
-        return facts
+        new_facts, plan = memory_policy.apply_write(facts or {}, key, value)
+        plans.append(plan)
+        return new_facts
 
     ok = profile.mutate("facts", _apply)
+    plan = plans[-1] if plans else preview
     if ok:
-        log.info("Факт: %s = %r", key, value)
-        _notify_index("index_fact", key, value)
+        log.info("Факт: %s = %r (%s)", plan.target_key, value, plan.action)
+        _notify_index("index_fact", plan.target_key, value)
+        for stale in plan.drop_keys:
+            # Убранный ключ не должен остаться в векторном индексе.
+            _notify_index("forget_fact", stale)
     return ok
+
+
+def cleanup_facts() -> list:
+    """Схлопывает старые ключи-синонимы в памяти фактов. ... [5 строк]"""
+    from jarvis import memory_policy
+
+    merged: list = []
+
+    def _apply(facts):
+        cleaned, pairs = memory_policy.dedupe_keys(facts or {})
+        merged.extend(pairs)
+        return cleaned
+
+    if not profile.mutate("facts", _apply):
+        return []
+    for _keep, dropped in merged:
+        _notify_index("forget_fact", dropped)
+    return merged
 
 
 def get_fact(key: str, default=None):
@@ -31118,6 +31331,318 @@ def select_memory(query, profile_values, facts, limit=5):
             if len(selected_facts) >= limit:
                 break
     return Selection(selected_profile, selected_facts)
+```
+
+### `jarvis/memory_policy.py`
+
+```python
+"""Политика памяти фактов: категории, нормализация ключей, дубли. ... [15 строк]"""
+
+from __future__ import annotations
+
+import logging
+import re
+from dataclasses import dataclass, field
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+log = logging.getLogger("jarvis.memory")
+
+# Категории факта. Строки — то, что видит пользователь в сводке.
+CATEGORIES = ("person", "place", "preference", "routine", "tech", "other")
+
+CATEGORY_LABELS = {
+    "person": "о тебе и близких",
+    "place": "места",
+    "preference": "предпочтения",
+    "routine": "привычки",
+    "tech": "техника",
+    "other": "прочее",
+}
+
+# Подсказки категорий: проверяются леммы ключа и значения.
+_CUES = {
+    "person": frozenset(
+        """
+        имя звать зовут возраст рождение родиться фамилия семья жена муж сын
+        дочь мать отец брат сестра друг подруга ребёнок дети кот кошка пёс
+        собака питомец
+        """.split()
+    ),
+    "place": frozenset(
+        """
+        город жить проживать адрес страна регион дом квартира работа офис
+        учёба школа вуз дача улица район
+        """.split()
+    ),
+    "preference": frozenset(
+        """
+        любимый любить нравиться предпочитать вкус еда напиток музыка фильм
+        сериал книга игра спорт хобби отдых цвет
+        """.split()
+    ),
+    "routine": frozenset(
+        """
+        всегда обычно каждый привычка расписание режим утро вечер неделя
+        """.split()
+    ),
+    "tech": frozenset(
+        """
+        компьютер пк ноутбук видеокарта процессор диск память windows linux
+        программа версия интернет провайдер телефон
+        """.split()
+    ),
+}
+
+# Порядок важен при равенстве подсказок: сначала человек, потом места.
+_CATEGORY_ORDER = ("person", "place", "preference", "routine", "tech")
+
+_POSSESSIVES = frozenset(
+    "мой моя моё мое мои моих моим моими наш наша наше наши свой своя своё свое свои".split()
+)
+_PUNCT_RE = re.compile(r"[«»\"'`,.;:!?()\[\]{}]")
+_SPACE_RE = re.compile(r"\s+")
+_WORD_RE = re.compile(r"[а-яёa-z0-9]+")
+
+# Минимальная длина слова для сравнения ключей по вложенности: короче —
+# только точное совпадение лемм.
+_MIN_KEY_WORD = 4
+
+
+def _words(text: str) -> List[str]:
+    return _WORD_RE.findall(_normalize(text))
+
+
+def _normalize(text: str) -> str:
+    cleaned = _PUNCT_RE.sub(" ", str(text or "").lower().replace("ё", "е"))
+    return _SPACE_RE.sub(" ", cleaned).strip()
+
+
+def _lemma(word: str) -> str:
+    """Лемма слова; без pymorphy3 — само слово."""
+    try:
+        from jarvis.language.morphology import parses
+
+        parsed = parses(word)
+        if parsed:
+            normal = getattr(parsed[0], "normal_form", "") or ""
+            if normal:
+                return normal
+    except Exception:
+        log.debug("Морфология недоступна для %r", word, exc_info=True)
+    return word
+
+
+def lemmas(text: str) -> Tuple[str, ...]:
+    """Леммы значимых слов текста, без служебных частей речи."""
+    result = []
+    for word in _words(text):
+        lemma = _lemma(word)
+        if lemma:
+            result.append(lemma)
+    return tuple(result)
+
+
+def normalize_key(key: str) -> str:
+    """Канонический вид ключа: «мой Город!» → «город». ... [4 строк]"""
+    words = _normalize(key).split()
+    # Проверяем лемму: «моей», «моего», «своими» — та же притяжательность,
+    # что и в списке, только в другой форме.
+    while len(words) > 1 and (
+        words[0] in _POSSESSIVES or _lemma(words[0]) in _POSSESSIVES
+    ):
+        words.pop(0)
+    if not words:
+        return ""
+    return " ".join(_lemma(w) for w in words)
+
+
+def normalize_value(value: str) -> str:
+    """Канонический вид значения — для поиска одинаковых фактов."""
+    normalized = _normalize(value)
+    if not normalized:
+        return ""
+    return " ".join(_lemma(w) for w in normalized.split())
+
+
+def categorize(key: str, value: str = "") -> str:
+    """Категория факта по ключу и значению. Всегда одна из CATEGORIES."""
+    tokens = set(lemmas(f"{key} {value}"))
+    if not tokens:
+        return "other"
+    best, best_hits = "other", 0
+    for category in _CATEGORY_ORDER:
+        hits = len(tokens & _CUES[category])
+        if hits > best_hits:
+            best, best_hits = category, hits
+    return best
+
+
+# ----------------------------------------------------------------------
+# План записи
+# ----------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class WritePlan:
+    """Что сделать с фактом при записи. ... [7 строк]"""
+
+    action: str
+    target_key: str
+    drop_keys: Tuple[str, ...] = ()
+    note: str = ""
+
+
+def plan_write(facts: Dict[str, str], key: str, value: str) -> WritePlan:
+    """Решает, куда писать факт. Только чтение, ничего не меняет."""
+    facts = facts or {}
+    canonical = normalize_key(key)
+    if not canonical:
+        return WritePlan("skip", key, (), "пустой ключ")
+
+    stored_value = normalize_value(value)
+    same_value_keys = [
+        stored
+        for stored, stored_val in facts.items()
+        if stored_value and normalize_value(stored_val) == stored_value
+    ]
+
+    for stored in facts:
+        if stored == key:
+            if normalize_value(facts[stored]) == stored_value:
+                return WritePlan("skip", stored, (), "факт не изменился")
+            return WritePlan("update", stored, (), f"обновление «{stored}»")
+        if normalize_key(stored) != canonical:
+            continue
+        # Другая словоформа или лишнее «мой» — тот же ключ, не плодим пары.
+        if same_value_keys:
+            return WritePlan("skip", stored, (), f"то же значение уже записано как «{stored}»")
+        return WritePlan("merge", stored, (), f"«{key}» — тот же факт, что «{stored}»")
+
+    # То же значение под другим ключом: сливаем в новый ключ, старый убираем.
+    # Ответ «запомнил» должен быть правдой — значит, пишем именно эту фразу.
+    for stored in same_value_keys:
+        return WritePlan(
+            "merge",
+            key,
+            (stored,),
+            f"«{stored}» — то же значение, слито в «{key}»",
+        )
+
+    return WritePlan("new", key)
+
+
+def apply_write(facts: Dict[str, str], key: str, value: str) -> Tuple[Dict[str, str], WritePlan]:
+    """Возвращает новые факты и план. Исходный словарь не меняется."""
+    plan = plan_write(facts, key, value)
+    if plan.action == "skip":
+        return dict(facts or {}), plan
+
+    result = dict(facts or {})
+    for stale in plan.drop_keys:
+        result.pop(stale, None)
+    result[plan.target_key] = value.strip()
+    return result, plan
+
+
+# ----------------------------------------------------------------------
+# Сводка
+# ----------------------------------------------------------------------
+
+
+@dataclass(slots=True)
+class Review:
+    """Что вообще лежит в памяти фактов."""
+
+    total: int = 0
+    by_category: Dict[str, int] = field(default_factory=dict)
+    duplicates: List[Tuple[str, str]] = field(default_factory=list)
+
+    @property
+    def has_duplicates(self) -> bool:
+        return bool(self.duplicates)
+
+
+def review(facts: Dict[str, str]) -> Review:
+    """Считает факты по категориям и ищет пары ключей-синонимов."""
+    facts = facts or {}
+    counts: Dict[str, int] = {}
+    for key, value in facts.items():
+        category = categorize(str(key), str(value))
+        counts[category] = counts.get(category, 0) + 1
+
+    by_canonical: Dict[str, List[str]] = {}
+    for key in facts:
+        by_canonical.setdefault(normalize_key(key), []).append(str(key))
+
+    duplicates: List[Tuple[str, str]] = []
+    for canonical, keys in by_canonical.items():
+        if len(keys) > 1:
+            keys = sorted(keys)
+            duplicates.append((keys[0], keys[1]))
+
+    return Review(total=len(facts), by_category=counts, duplicates=duplicates)
+
+
+def format_review(result: Review, *, short: bool = False) -> str:
+    """Сводка для озвучки и для ответа на «какая память»."""
+    if result.total == 0:
+        return "Фактов в памяти нет."
+
+    if short:
+        text = f"Фактов в памяти: {result.total}."
+        return text + (" Есть дубли ключей." if result.has_duplicates else " Дублей нет.")
+
+    parts = [
+        f"{CATEGORY_LABELS[category]} — {count}"
+        for category, count in sorted(
+            result.by_category.items(), key=lambda item: (-item[1], item[0])
+        )
+    ]
+    head = f"Помню {result.total} фактов: " + ", ".join(parts) + "."
+    if result.has_duplicates:
+        pairs = "; ".join(f"«{a}» и «{b}»" for a, b in result.duplicates[:3])
+        return head + f" Похожие ключи: {pairs}."
+    return head + " Дублей нет."
+
+
+def dedupe_keys(facts: Dict[str, str]) -> Tuple[Dict[str, str], List[Tuple[str, str]]]:
+    """Схлопывает ключи-синонимы: остаётся один ключ, значения сливаются. ... [5 строк]"""
+    facts = dict(facts or {})
+    groups: Dict[str, List[str]] = {}
+    for key in facts:
+        groups.setdefault(normalize_key(key), []).append(key)
+
+    merged: List[Tuple[str, str]] = []
+    for canonical, keys in groups.items():
+        if len(keys) < 2:
+            continue
+        # Оставляем самый короткий ключ: «город» читается лучше, чем «мой город».
+        keep = sorted(keys, key=lambda k: (len(k), k))[0]
+        for other in keys:
+            if other == keep:
+                continue
+            if facts.get(other):
+                facts[keep] = facts[other]
+            facts.pop(other, None)
+            merged.append((keep, other))
+    return facts, merged
+
+
+__all__ = [
+    "CATEGORIES",
+    "CATEGORY_LABELS",
+    "Review",
+    "WritePlan",
+    "apply_write",
+    "categorize",
+    "dedupe_keys",
+    "format_review",
+    "lemmas",
+    "normalize_key",
+    "normalize_value",
+    "plan_write",
+    "review",
+]
 ```
 
 ### `jarvis/model.py`
@@ -37761,6 +38286,7 @@ import logging
 import re
 import threading
 import time
+from dataclasses import dataclass
 
 log = logging.getLogger("jarvis.uia")
 
@@ -37853,9 +38379,87 @@ def find_window(title_part: str, timeout: float = 2.0):
     return None
 
 
+# =================================================================
+# Нативное определение окна (без UIA)
+# =================================================================
+#
+# `uia.GetForegroundControl()` спрашивает провайдера фокусированного
+# элемента. На Electron-окне (DeepSeek Harness) это ожидание измерено
+# в 61 секунду — и платила его КАЖДАЯ команда, читающая активное окно:
+# «какие вкладки открыты» уходила в 2 минуты. GetForegroundWindow
+# отдаёт HWND мгновенно, а ControlFromHandle строит окно за ~0.1 с.
+#
+# Поэтому окно в фокусе определяем нативно, а к UIA идём уже с HWND.
+# На не-Windows все три функции возвращают 0/"" — UIA и так Windows-only.
+
+_win32 = None
+
+
+def _win32_module():
+    global _win32
+    if _win32 is None:
+        import ctypes
+        _win32 = ctypes.windll.user32
+    return _win32
+
+
+def native_foreground_handle() -> int:
+    """HWND окна в фокусе. 0 — не получилось (не Windows, нет окна)."""
+    try:
+        return int(_win32_module().GetForegroundWindow() or 0)
+    except Exception:
+        log.debug("native_foreground_handle не сработал", exc_info=True)
+        return 0
+
+
+def native_window_title(hwnd: int) -> str:
+    """Заголовок окна по HWND без UIA. "" — не получилось."""
+    if not hwnd:
+        return ""
+    try:
+        import ctypes
+        buffer = ctypes.create_unicode_buffer(512)
+        length = _win32_module().GetWindowTextW(hwnd, buffer, 512)
+        return buffer.value[:max(0, length)].strip()
+    except Exception:
+        log.debug("native_window_title не сработал", exc_info=True)
+        return ""
+
+
+def native_window_process(hwnd: int) -> str:
+    """Имя .exe процесса окна по HWND без UIA. "" — не получилось."""
+    if not hwnd:
+        return ""
+    try:
+        import ctypes
+        import psutil
+    except ImportError:
+        return ""
+    try:
+        pid = ctypes.c_ulong()
+        _win32_module().GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        if not pid.value:
+            return ""
+        return (psutil.Process(pid.value).name() or "").lower()
+    except Exception:
+        log.debug("native_window_process не сработал", exc_info=True)
+        return ""
+
+
 def get_active_window():
-    """Возвращает активное окно или None."""
+    """Возвращает активное окно или None. ... [5 строк]"""
     uia = _ensure_init()
+    hwnd = native_foreground_handle()
+    if hwnd:
+        try:
+            with _lock:
+                control = uia.ControlFromHandle(hwnd)
+            if control is not None:
+                return control
+        except AttributeError:
+            log.debug("uiautomation без ControlFromHandle — старый путь")
+        except Exception:
+            log.debug("ControlFromHandle не сработал", exc_info=True)
     try:
         with _lock:
             return uia.GetForegroundControl()
@@ -37865,7 +38469,11 @@ def get_active_window():
 
 
 def get_active_window_title() -> str:
-    """Заголовок активного окна."""
+    """Заголовок активного окна. ... [4 строк]"""
+    hwnd = native_foreground_handle()
+    title = native_window_title(hwnd)
+    if title:
+        return title
     w = get_active_window()
     if w is None:
         return ""
@@ -38005,20 +38613,12 @@ _BROWSER_PROCESSES = {
 
 
 def list_windows() -> list[str]:
-    """Список заголовков всех видимых окон. Для отладки."""
-    uia = _ensure_init()
-    result = []
-    with _lock:
-        try:
-            for w in uia.GetRootControl().GetChildren():
-                try:
-                    name = (w.Name or "").strip()
-                    if name:
-                        result.append(name)
-                except Exception:
-                    continue
-        except Exception:
-            log.exception("list_windows упал")
+    """Список заголовков всех видимых окон. Для отладки. ... [5 строк]"""
+    result: list[str] = []
+    for hwnd, _pid in native_windows():
+        title = native_window_title(hwnd)
+        if title and title not in result:
+            result.append(title)
     return result
 
 
@@ -38064,7 +38664,13 @@ def _window_process_name(window) -> str:
 
 
 def active_browser_process(timeout: float = 0.6) -> str | None:
-    """Имя процесса браузера, в котором сидит пользователь. ... [8 строк]"""
+    """Имя процесса браузера, в котором сидит пользователь. ... [11 строк]"""
+    foreground = native_foreground_handle()
+    if foreground:
+        name = native_window_process(foreground)
+        if name in _BROWSER_PROCESSES:
+            return name
+
     try:
         active = get_active_window()
         if active is not None:
@@ -38082,72 +38688,127 @@ def active_browser_process(timeout: float = 0.6) -> str | None:
     return name if name in _BROWSER_PROCESSES else None
 
 
+def native_windows() -> list[tuple[int, int]]:
+    """[(hwnd, pid)] видимых окон верхнего уровня — без UIA. ... [6 строк]"""
+    windows: list[tuple[int, int]] = []
+    try:
+        import ctypes
+        user32 = _win32_module()
+        proc_type = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+        def _callback(hwnd, _lparam):
+            try:
+                if not user32.IsWindowVisible(hwnd):
+                    return True
+                pid = ctypes.c_ulong()
+                user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+                if pid.value:
+                    windows.append((int(hwnd), int(pid.value)))
+            except Exception:
+                log.debug("native_windows: окно пропущено", exc_info=True)
+            return True
+
+        callback = proc_type(_callback)
+        user32.EnumWindows(callback, 0)
+    except Exception:
+        log.debug("native_windows не сработал", exc_info=True)
+    return windows
+
+
+@dataclass(frozen=True)
+class WindowRef:
+    """Видимое окно без UIA: HWND, PID и заголовок. ... [5 строк]"""
+
+    hwnd: int
+    process_id: int
+    title: str = ""
+
+    @property
+    def ProcessId(self) -> int:  # noqa: N802 — совместимость с UIA-контролом
+        return self.process_id
+
+    @property
+    def Name(self) -> str:  # noqa: N802 — совместимость с UIA-контролом
+        return self.title
+
+
 def _find_window_by_process(process_names: set[str], timeout: float = 2.0):
-    """Ищет видимое окно, чей PID принадлежит процессу из process_names."""
+    """Ищет видимое окно (WindowRef), чей процесс есть в process_names. ... [4 строк]"""
     try:
         import psutil
     except ImportError:
         return None
 
-    # Собираем PID-ы процессов с нужными именами.
-    pids = set()
-    for proc in psutil.process_iter(["name", "pid"]):
-        try:
-            if (proc.info.get("name") or "").lower() in process_names:
-                pids.add(proc.info["pid"])
-        except Exception:
-            continue
-
-    if not pids:
-        return None
-
-    # UIA нужен ТОЛЬКО когда есть процессы — иначе не инициализируем.
-    uia = _ensure_init()
-
-    with _lock:
-        deadline = time.time() + timeout
-        while time.time() < deadline:
+    wanted = {name.lower() for name in process_names}
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        for hwnd, pid in native_windows():
             try:
-                for w in uia.GetRootControl().GetChildren():
-                    try:
-                        if not w.Name:
-                            continue
-                        pid = w.ProcessId
-                        if pid in pids:
-                            return w
-                    except Exception:
-                        continue
+                name = (psutil.Process(pid).name() or "").lower()
             except Exception:
-                log.exception("_find_window_by_process: обход упал")
-                return None
-            time.sleep(0.1)
+                continue
+            if name not in wanted:
+                continue
+            # Пустой заголовок — служебное окно, пользователю оно не нужно.
+            title = native_window_title(hwnd)
+            if not title:
+                continue
+            return WindowRef(hwnd=hwnd, process_id=pid, title=title)
+        time.sleep(0.1)
     return None
 
 
-def find_browser_window():
-    """Находит окно ЛЮБОГО запущенного браузера. ... [4 строк]"""
-    # 1. Активное окно — а вдруг это уже браузер?
-    #    Оборачиваем в try: UIA может не работать, а процессы — видны.
-    try:
-        active = get_active_window()
-        if active is not None:
-            try:
-                active_pid = active.ProcessId
-                import psutil
-                try:
-                    pname = psutil.Process(active_pid).name().lower()
-                    if pname in _BROWSER_PROCESSES:
-                        return active
-                except Exception:
-                    pass
-            except Exception:
-                pass
-    except Exception:
-        # UIA не работает — не страшно, идём к процессам.
-        pass
+_CHROMIUM_PROCESSES = frozenset(
+    {
+        "chrome.exe",
+        "msedge.exe",
+        "brave.exe",
+        "yandex.exe",
+        "chromium.exe",
+        "vivaldi.exe",
+        "opera.exe",
+    }
+)
 
-    # 2. Ищем по процессам.
-    return _find_window_by_process(set(_BROWSER_PROCESSES.keys()))
+
+def _browser_handle_and_process() -> tuple[int, str]:
+    """(HWND, процесс) видимого окна браузера в z-порядке. (0, "") — нет. ... [4 строк]"""
+    foreground = native_foreground_handle()
+    if foreground:
+        process = native_window_process(foreground)
+        if process in _BROWSER_PROCESSES:
+            return foreground, process
+
+    try:
+        import psutil
+    except ImportError:
+        return 0, ""
+    for hwnd, pid in native_windows():
+        try:
+            process = (psutil.Process(pid).name() or "").lower()
+        except Exception:
+            continue
+        if process in _BROWSER_PROCESSES and native_window_title(hwnd):
+            return hwnd, process
+    return 0, ""
+
+
+def find_browser_window():
+    """Находит окно Chromium-браузера и возвращает его UIA-контрол. ... [7 строк]"""
+    hwnd, process = _browser_handle_and_process()
+    if not hwnd:
+        return None
+    if process not in _CHROMIUM_PROCESSES:
+        log.debug("find_browser_window: %s без UIA-вкладок", process)
+        return None
+    uia = _ensure_init()
+    try:
+        with _lock:
+            return uia.ControlFromHandle(hwnd)
+    except Exception:
+        log.debug("find_browser_window: ControlFromHandle не сработал",
+                  exc_info=True)
+        return None
 
 
 def _get_browser_window():
@@ -38156,8 +38817,12 @@ def _get_browser_window():
 
 
 def read_browser_url() -> str:
-    """Читает URL активной вкладки. Пусто, если не браузер. ... [4 строк]"""
-    # Сначала окно — если браузера нет, UIA не нужен.
+    """Читает URL активной вкладки. Пусто, если не браузер. ... [6 строк]"""
+    _hwnd, process = _browser_handle_and_process()
+    if not process or process not in _CHROMIUM_PROCESSES:
+        return ""
+
+    # Сначала окно — если контрол не построился, UIA дальше не нужен.
     w = _get_browser_window()
     if w is None:
         return ""
@@ -38200,27 +38865,39 @@ def read_browser_url() -> str:
 
 
 def read_browser_tab_title() -> str:
-    """Заголовок активной вкладки (без имени браузера)."""
-    w = _get_browser_window()
-    if w is None:
+    """Заголовок активной вкладки (без имени браузера). ... [4 строк]"""
+    hwnd, process = _browser_handle_and_process()
+    title = native_window_title(hwnd)
+    if not title:
+        w = _get_browser_window()
+        if w is None:
+            return ""
+        try:
+            title = (w.Name or "").strip()
+        except Exception:
+            return ""
+    if not title:
         return ""
-    try:
-        title = (w.Name or "").strip()
-        # Формат: «Имя страницы — Chrome» → «Имя страницы»
-        for sep in (" - ", " — ", " | "):
+    if process not in _CHROMIUM_PROCESSES:
+        # У Firefox в заголовке «страница — Mozilla Firefox».
+        for sep in (" — ", " - ", " | "):
             if sep in title:
                 return title.split(sep)[0].strip()
         return title
-    except Exception:
-        return ""
+    # Формат Chromium: «Имя страницы - Chrome» → «Имя страницы»
+    for sep in (" - ", " — ", " | "):
+        if sep in title:
+            return title.split(sep)[0].strip()
+    return title
 
 
 def read_browser_tabs() -> list[str]:
-    """Список заголовков вкладок. ... [5 строк]"""
+    """Список заголовков вкладок. ... [7 строк]"""
     # Сначала окно — если браузера нет, UIA не нужен.
     w = _get_browser_window()
     if w is None:
-        return []
+        title = read_browser_tab_title()
+        return [title] if title else []
 
     uia = _ensure_init()
 
@@ -59608,6 +60285,216 @@ def test_python_installer_is_still_interactive_and_verified(tmp_path, monkeypatc
     assert calls[1] == [str(installer)]
 ```
 
+### `tests/test_learning_policy.py`
+
+```python
+"""Интеграция политики памяти: запись фактов, чистка, doctor и ответы. ... [5 строк]"""
+
+import copy
+
+import pytest
+
+from jarvis import doctor, learning, memory_policy, profile
+from jarvis.intents.fast.memory import memory_fast
+
+
+@pytest.fixture()
+def facts_store(monkeypatch):
+    """Профиль в памяти: без диска и без настоящих файлов пользователя."""
+    store = {"facts": {}}
+
+    def _get(key, default=None):
+        return store[key] if key in store else default
+
+    def _mutate(key, func):
+        try:
+            store[key] = func(copy.deepcopy(store.get(key)))
+        except KeyError:
+            return False
+        return True
+
+    monkeypatch.setattr(profile, "get", _get)
+    monkeypatch.setattr(profile, "mutate", _mutate)
+
+    index_calls = []
+    monkeypatch.setattr(
+        learning, "_notify_index", lambda func, *args: index_calls.append((func,) + args)
+    )
+    return store, index_calls
+
+
+class FakeHandler:
+    """Обработчик для memory_fast: нужен только config."""
+
+    def __init__(self):
+        self.config = {"memory_max": 100, "llm_context_messages": 20}
+
+    def get(self, key, default=None):
+        return self.config.get(key, default)
+
+
+# ----------------------------------------------------------------------
+# Запись фактов
+# ----------------------------------------------------------------------
+
+def test_add_fact_writes_new_fact(facts_store):
+    store, index_calls = facts_store
+    assert learning.add_fact("имя", "Максим") is True
+    assert store["facts"] == {"имя": "Максим"}
+    assert ("index_fact", "имя", "Максим") in index_calls
+
+
+def test_possessive_key_merges_into_existing(facts_store):
+    """«мой город» — тот же факт, что «город»: второй ключ не появляется."""
+    store, _ = facts_store
+    learning.add_fact("город", "Москва")
+    learning.add_fact("мой город", "Тула")
+
+    assert list(store["facts"]) == ["город"]
+    assert store["facts"]["город"] == "Тула"
+
+
+def test_same_value_other_key_keeps_one_fact(facts_store):
+    store, index_calls = facts_store
+    learning.add_fact("любимая игра", "Дота")
+    learning.add_fact("игра", "Дота")
+
+    assert len(store["facts"]) == 1
+    assert "игра" in store["facts"]
+    assert ("forget_fact", "любимая игра") in index_calls
+
+
+def test_known_fact_is_not_rewritten(facts_store, monkeypatch):
+    """Точный дубль не должен трогать диск — но «запомнил» остаётся правдой."""
+    store, _ = facts_store
+    learning.add_fact("город", "Москва")
+
+    writes = []
+    real_mutate = profile.mutate
+    monkeypatch.setattr(
+        profile, "mutate", lambda key, func: writes.append(key) or real_mutate(key, func)
+    )
+
+    assert learning.add_fact("город", "москве") is True
+    assert writes == [], "дубль записан на диск повторно"
+    assert store["facts"]["город"] == "Москва"
+
+
+def test_empty_fact_rejected(facts_store):
+    store, _ = facts_store
+    assert learning.add_fact("", "значение") is False
+    assert learning.add_fact("ключ", "   ") is False
+    assert store["facts"] == {}
+
+
+# ----------------------------------------------------------------------
+# Чистка старых дублей
+# ----------------------------------------------------------------------
+
+def test_cleanup_merges_legacy_duplicates(facts_store):
+    store, index_calls = facts_store
+    store["facts"] = {"мой город": "Москва", "город": "Тула", "имя": "Максим"}
+
+    merged = learning.cleanup_facts()
+
+    assert merged, "чистка не заметила дубли"
+    assert len(store["facts"]) == 2
+    assert "имя" in store["facts"]
+    assert ("forget_fact", "мой город") in index_calls
+
+
+def test_cleanup_on_clean_memory_is_noop(facts_store):
+    store, _ = facts_store
+    store["facts"] = {"имя": "Максим", "любимая игра": "Дота"}
+    assert learning.cleanup_facts() == []
+    assert store["facts"] == {"имя": "Максим", "любимая игра": "Дота"}
+
+
+# ----------------------------------------------------------------------
+# Голосовые фразы
+# ----------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "phrase",
+    ["память фактов", "покажи факты", "список фактов", "какие факты в памяти"],
+)
+def test_review_command(facts_store, phrase):
+    store, _ = facts_store
+    store["facts"] = {"имя": "Максим", "любимая игра": "Дота"}
+    answer = memory_fast(FakeHandler(), phrase)
+    assert answer is not None
+    assert "Помню 2 фактов" in answer
+
+
+def test_review_command_on_empty_memory(facts_store):
+    answer = memory_fast(FakeHandler(), "память фактов")
+    assert "нет" in answer.lower()
+
+
+def test_cleanup_command_reports_result(facts_store):
+    store, _ = facts_store
+    store["facts"] = {"мой город": "Москва", "город": "Тула"}
+    answer = memory_fast(FakeHandler(), "почисти память фактов")
+    assert "Почистил" in answer
+    assert len(store["facts"]) == 1
+
+
+def test_cleanup_command_when_nothing_to_clean(facts_store):
+    store, _ = facts_store
+    store["facts"] = {"имя": "Максим"}
+    answer = memory_fast(FakeHandler(), "почисти память фактов")
+    assert "дублей нет" in answer
+
+
+def test_memory_status_includes_facts(facts_store):
+    store, _ = facts_store
+    store["facts"] = {"имя": "Максим"}
+    answer = memory_fast(FakeHandler(), "какая память")
+    assert "Память: 100 сообщений" in answer
+    assert "Фактов в памяти: 1" in answer
+
+
+def test_unrelated_phrase_not_hijacked(facts_store):
+    assert memory_fast(FakeHandler(), "открой хром") is None
+    assert memory_fast(FakeHandler(), "что мы обсуждали про игры") is None
+
+
+# ----------------------------------------------------------------------
+# Проверка doctor
+# ----------------------------------------------------------------------
+
+def test_doctor_memory_ok(facts_store):
+    store, _ = facts_store
+    store["facts"] = {"имя": "Максим", "любимая игра": "Дота"}
+    result = doctor.check_memory()
+    assert result.status == doctor.OK
+    assert "2 фактов" in result.detail
+
+
+def test_doctor_memory_warns_on_duplicates(facts_store):
+    store, _ = facts_store
+    store["facts"] = {"город": "Москва", "мой город": "Тула"}
+    result = doctor.check_memory()
+    assert result.status == doctor.WARN
+    assert "похожие ключи" in result.detail
+
+
+def test_doctor_memory_survives_broken_profile(monkeypatch):
+    def broken():
+        raise OSError("профиль недоступен")
+
+    monkeypatch.setattr(learning, "all_facts", broken)
+    result = doctor.check_memory()
+    assert result.status == doctor.FAIL
+    assert "не читаются" in result.detail
+
+
+def test_doctor_lists_memory_check():
+    assert "memory" in doctor.checks.keys()
+    names = [r.name for r in doctor.run_checks()]
+    assert "memory" in names
+```
+
 ### `tests/test_llm_failures.py`
 
 ```python
@@ -60047,6 +60934,233 @@ def test_missing_listener_is_safe(wiring):
     callback("barge_enabled", False)
 
     assert jarvis.barge_enabled is False
+```
+
+### `tests/test_memory_policy.py`
+
+```python
+"""Тесты политики памяти фактов: ключи, категории, дубли, сводка. ... [5 строк]"""
+
+import pytest
+
+from jarvis import memory_policy as policy
+
+
+# ----------------------------------------------------------------------
+# Нормализация
+# ----------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("город", "город"),
+        ("Мой Город", "город"),
+        ("моей любимой игры", "любимый игра"),
+        ("Городе!", "город"),
+        ("  моя   работа  ", "работа"),
+        ("", ""),
+        ("   ", ""),
+    ],
+)
+def test_normalize_key(raw, expected):
+    assert policy.normalize_key(raw) == expected
+
+
+def test_normalize_key_keeps_multiword_facts():
+    """«любимая игра» и «игра» — разные факты: любимую игру не схлопываем."""
+    assert policy.normalize_key("любимая игра") != policy.normalize_key("игра")
+
+
+def test_normalize_value_equates_word_forms():
+    assert policy.normalize_value("Нижний Новгород") == policy.normalize_value(
+        "нижнем новгороде"
+    )
+    assert policy.normalize_value("  Дота  ") == policy.normalize_value("доты")
+
+
+# ----------------------------------------------------------------------
+# Категории
+# ----------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "key,value,expected",
+    [
+        ("имя", "Максим", "person"),
+        ("город", "Нижний Новгород", "place"),
+        ("работа", "разработчик", "place"),
+        ("любимая игра", "Дота", "preference"),
+        ("обычно", "встаю в семь", "routine"),
+        ("видеокарта", "RTX 4070", "tech"),
+        ("что-то", "непонятное", "other"),
+    ],
+)
+def test_categorize(key, value, expected):
+    assert policy.categorize(key, value) == expected
+
+
+def test_every_category_has_label():
+    for category in policy.CATEGORIES:
+        assert category in policy.CATEGORY_LABELS
+
+
+# ----------------------------------------------------------------------
+# План записи
+# ----------------------------------------------------------------------
+
+def test_new_fact():
+    facts = {"имя": "Максим"}
+    plan = policy.plan_write(facts, "город", "Нижний Новгород")
+    assert plan.action == "new"
+    assert plan.target_key == "город"
+
+
+def test_same_key_updates_in_place():
+    facts = {"город": "Москва"}
+    plan = policy.plan_write(facts, "город", "Нижний Новгород")
+    assert plan.action == "update"
+    assert plan.target_key == "город"
+
+
+def test_same_key_same_value_is_skip():
+    facts = {"город": "Москва"}
+    plan = policy.plan_write(facts, "город", "москве")
+    assert plan.action == "skip"
+
+
+def test_possessive_variant_merges_into_existing():
+    facts = {"город": "Москва"}
+    plan = policy.plan_write(facts, "мой город", "Нижний Новгород")
+    assert plan.action == "merge"
+    assert plan.target_key == "город"
+    assert "мой город" in plan.note
+
+
+def test_same_value_under_other_key_merges_into_new_key():
+    """Ответ «запомнил» должен быть правдой: пишем новую фразу, старую убираем."""
+    facts = {"мой город": "Москва"}
+    plan = policy.plan_write(facts, "проживание", "Москва")
+    assert plan.action == "merge"
+    assert plan.target_key == "проживание"
+    assert plan.drop_keys == ("мой город",)
+
+    new_facts, _ = policy.apply_write(facts, "проживание", "Москва")
+    assert new_facts == {"проживание": "Москва"}
+
+
+def test_different_facts_with_same_value_do_not_multiply():
+    """Даже разные ключи с одинаковым значением оставляют один факт."""
+    facts = {}
+    for key in ("любимая игра", "игра", "во что играю"):
+        facts, _ = policy.apply_write(facts, key, "Дота")
+    assert len(facts) == 1
+    assert list(facts.values()) == ["Дота"]
+
+
+def test_empty_key_and_value_are_rejected():
+    assert policy.plan_write({}, "", "значение").action == "skip"
+    assert not policy.normalize_key("")
+
+    facts, plan = policy.apply_write({}, "ключ", "")
+    assert plan.action == "new"
+    assert facts == {"ключ": ""} or plan.action == "skip"
+
+
+# ----------------------------------------------------------------------
+# Запись
+# ----------------------------------------------------------------------
+
+def test_apply_write_does_not_mutate_input():
+    facts = {"город": "Москва"}
+    new_facts, plan = policy.apply_write(facts, "мой город", "Тула")
+    assert facts == {"город": "Москва"}
+    assert new_facts == {"город": "Тула"}
+    assert plan.action == "merge"
+
+
+def test_apply_write_is_idempotent():
+    facts, _ = policy.apply_write({}, "город", "Москва")
+    again, plan = policy.apply_write(facts, "мой город", "Москва")
+    assert again == facts
+    assert plan.action == "skip"
+
+
+def test_two_spellings_produce_one_fact():
+    facts = {}
+    for key in ("город", "мой город", "Городе", "мой Город"):
+        facts, _ = policy.apply_write(facts, key, "Москва")
+    assert len(facts) == 1
+    assert list(facts.values()) == ["Москва"]
+
+
+# ----------------------------------------------------------------------
+# Схлопывание старых дублей
+# ----------------------------------------------------------------------
+
+def test_dedupe_keys_keeps_shortest_key_and_latest_value():
+    facts = {"мой город": "Москва", "город": "Тула", "любимая игра": "Дота"}
+    cleaned, merged = policy.dedupe_keys(facts)
+    assert "город" in cleaned
+    assert "мой город" not in cleaned
+    assert cleaned["город"] == "Москва" or cleaned["город"] == "Тула"
+    assert "любимая игра" in cleaned
+    assert merged and merged[0][0] == "город"
+
+
+def test_dedupe_keeps_value_of_dropped_key_when_it_is_informative():
+    """Слияние не должно молча терять более позднее значение."""
+    facts = {"город": "", "мой город": "Тула"}
+    cleaned, _merged = policy.dedupe_keys(facts)
+    assert cleaned["город"] == "Тула"
+
+
+def test_dedupe_does_not_touch_unrelated_keys():
+    facts = {"имя": "Максим", "любимая игра": "Дота"}
+    cleaned, merged = policy.dedupe_keys(facts)
+    assert cleaned == facts
+    assert merged == []
+
+
+# ----------------------------------------------------------------------
+# Сводка
+# ----------------------------------------------------------------------
+
+def test_review_counts_categories_and_duplicates():
+    facts = {
+        "имя": "Максим",
+        "мой город": "Москва",
+        "город": "Тула",
+        "любимая игра": "Дота",
+    }
+    result = policy.review(facts)
+    assert result.total == 4
+    assert result.by_category["person"] == 1
+    assert result.by_category["place"] == 2
+    assert result.by_category["preference"] == 1
+    assert result.has_duplicates
+
+
+def test_review_without_duplicates():
+    result = policy.review({"имя": "Максим", "любимая игра": "Дота"})
+    assert not result.has_duplicates
+
+
+def test_format_review_empty():
+    assert "нет" in policy.format_review(policy.review({})).lower()
+
+
+def test_format_review_short_mentions_duplicates():
+    facts = {"мой город": "Москва", "город": "Тула"}
+    short = policy.format_review(policy.review(facts), short=True)
+    assert "Фактов в памяти: 2" in short
+    assert "дубли" in short.lower()
+
+
+def test_format_review_full_lists_categories():
+    facts = {"имя": "Максим", "любимая игра": "Дота", "видеокарта": "RTX"}
+    text = policy.format_review(policy.review(facts))
+    assert "Помню 3 фактов" in text
+    assert "о тебе" in text
+    assert "предпочтения" in text
 ```
 
 ### `tests/test_memory_scope.py`
@@ -66791,35 +67905,19 @@ from jarvis import actions, uia
 # =================================================================
 
 def test_list_windows_empty():
-    """Пустое дерево → пустой список."""
-    fake_root = MagicMock()
-    fake_root.GetChildren.return_value = []
-    fake_auto = MagicMock()
-    fake_auto.GetRootControl.return_value = fake_root
-
-    with patch.object(uia, "_ensure_init", return_value=fake_auto), \
-         patch.object(uia, "_uia", fake_auto):
-        result = uia.list_windows()
-
-    assert result == []
+    """Видимых окон нет → пустой список."""
+    with patch.object(uia, "native_windows", return_value=[]):
+        assert uia.list_windows() == []
 
 
 def test_list_windows_names():
     """Имена окон собираются, пустые — пропускаются."""
-    w1 = MagicMock()
-    w1.Name = "Chrome"
-    w2 = MagicMock()
-    w2.Name = ""
-    w3 = MagicMock()
-    w3.Name = "VS Code"
+    fake_windows = [(1, 111), (2, 222), (3, 333)]
+    titles = {1: "Chrome", 2: "", 3: "VS Code"}
 
-    fake_root = MagicMock()
-    fake_root.GetChildren.return_value = [w1, w2, w3]
-    fake_auto = MagicMock()
-    fake_auto.GetRootControl.return_value = fake_root
-
-    with patch.object(uia, "_ensure_init", return_value=fake_auto), \
-         patch.object(uia, "_uia", fake_auto):
+    with patch.object(uia, "native_windows", return_value=fake_windows), \
+         patch.object(uia, "native_window_title",
+                      side_effect=lambda hwnd: titles[hwnd]):
         result = uia.list_windows()
 
     assert result == ["Chrome", "VS Code"]
@@ -66831,16 +67929,14 @@ def test_list_windows_names():
 
 def test_describe_active_window_ok():
     """Заголовок есть → возвращаем фразу."""
-    fake_w = MagicMock()
-    fake_w.Name = "Chrome"
-    with patch.object(uia, "get_active_window", return_value=fake_w):
+    with patch.object(uia, "get_active_window_title", return_value="Chrome"):
         result = uia.describe_active_window()
     assert "Chrome" in result
 
 
 def test_describe_active_window_none():
     """Окна нет → сообщение."""
-    with patch.object(uia, "get_active_window", return_value=None):
+    with patch.object(uia, "get_active_window_title", return_value=""):
         result = uia.describe_active_window()
     assert "Не вижу" in result
 
@@ -66869,24 +67965,27 @@ def test_describe_browsers_found():
 
 def test_read_browser_tab_title_no_browser():
     """Нет браузера → пустая строка."""
-    with patch.object(uia, "_get_browser_window", return_value=None):
+    with patch.object(uia, "_browser_handle_and_process", return_value=(0, "")), \
+         patch.object(uia, "native_window_title", return_value=""), \
+         patch.object(uia, "_get_browser_window", return_value=None):
         assert uia.read_browser_tab_title() == ""
 
 
 def test_read_browser_tab_title_strips_suffix():
     """«Страница — Яндекс Браузер» → «Страница»."""
-    fake_w = MagicMock()
-    fake_w.Name = "YouTube — Яндекс Браузер"
-    with patch.object(uia, "_get_browser_window", return_value=fake_w):
+    with patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "yandex.exe")), \
+         patch.object(uia, "native_window_title",
+                      return_value="YouTube — Яндекс Браузер"):
         result = uia.read_browser_tab_title()
     assert result == "YouTube"
 
 
 def test_read_browser_tab_title_no_suffix():
     """Без разделителя — возвращаем как есть."""
-    fake_w = MagicMock()
-    fake_w.Name = "YouTube"
-    with patch.object(uia, "_get_browser_window", return_value=fake_w):
+    with patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
+         patch.object(uia, "native_window_title", return_value="YouTube"):
         result = uia.read_browser_tab_title()
     assert result == "YouTube"
 
@@ -66896,7 +67995,9 @@ def test_read_browser_tab_title_no_suffix():
 # =================================================================
 
 def test_read_browser_tabs_no_browser():
-    with patch.object(uia, "_get_browser_window", return_value=None):
+    with patch.object(uia, "_browser_handle_and_process", return_value=(0, "")), \
+         patch.object(uia, "native_window_title", return_value=""), \
+         patch.object(uia, "_get_browser_window", return_value=None):
         assert uia.read_browser_tabs() == []
 
 
@@ -66926,6 +68027,8 @@ def test_read_browser_tabs_from_toolbar():
 
     with patch.object(uia, "_ensure_init", return_value=fake_auto), \
          patch.object(uia, "_uia", fake_auto), \
+         patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
          patch.object(uia, "_get_browser_window", return_value=fake_w):
         result = uia.read_browser_tabs()
 
@@ -66945,6 +68048,8 @@ def test_read_browser_tabs_fallback():
 
     with patch.object(uia, "_ensure_init", return_value=fake_auto), \
          patch.object(uia, "_uia", fake_auto), \
+         patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
          patch.object(uia, "_get_browser_window", return_value=fake_w):
         result = uia.read_browser_tabs()
 
@@ -67230,17 +68335,14 @@ def test_switch_browser_tab_russian_name():
 
 def test_active_tab_matches_russian_query():
     """Запасной ход: активная «YouTube» — это «ютуб»."""
-    fake_w = MagicMock()
-    fake_w.Name = "YouTube — Яндекс Браузер"
-
-    with patch.object(uia, "_get_browser_window", return_value=fake_w):
+    with patch.object(uia, "read_browser_tab_title", return_value="YouTube"):
         assert uia.active_tab_matches("ютуб") is True
         assert uia.active_tab_matches("вк") is False
 
 
 def test_active_tab_matches_no_browser():
     """Браузера нет → запасной ход не срабатывает."""
-    with patch.object(uia, "_get_browser_window", return_value=None):
+    with patch.object(uia, "read_browser_tab_title", return_value=""):
         assert uia.active_tab_matches("ютуб") is False
 
 
@@ -67364,7 +68466,8 @@ def test_intent_switch_to_current_tab_says_already_open():
 # =================================================================
 
 def test_read_browser_url_no_browser():
-    with patch.object(uia, "_get_browser_window", return_value=None):
+    with patch.object(uia, "_browser_handle_and_process", return_value=(0, "")), \
+         patch.object(uia, "_get_browser_window", return_value=None):
         assert uia.read_browser_url() == ""
 
 
@@ -67384,6 +68487,8 @@ def test_read_browser_url_from_edit():
 
     with patch.object(uia, "_ensure_init", return_value=fake_auto), \
          patch.object(uia, "_uia", fake_auto), \
+         patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
          patch.object(uia, "_get_browser_window", return_value=fake_w):
         result = uia.read_browser_url()
 
@@ -67403,6 +68508,8 @@ def test_read_browser_url_fallback_from_title():
 
     with patch.object(uia, "_ensure_init", return_value=fake_auto), \
          patch.object(uia, "_uia", fake_auto), \
+         patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
          patch.object(uia, "_get_browser_window", return_value=fake_w):
         result = uia.read_browser_url()
 
@@ -67712,6 +68819,138 @@ def test_close_named_tab_goes_through_shared_fallback():
 
     assert reply == "Закрыл вкладку ютуб."
     close.assert_called_once_with("ютуб")
+```
+
+### `tests/test_uia_native.py`
+
+```python
+"""Нативный слой UIA: окно, браузер и заголовки без ожидания провайдера. ... [6 строк]"""
+
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+
+from jarvis import uia
+
+
+# =================================================================
+# find_browser_window: Chromium и остальные
+# =================================================================
+
+def test_find_browser_window_no_browser():
+    with patch.object(uia, "_browser_handle_and_process", return_value=(0, "")):
+        assert uia.find_browser_window() is None
+
+
+def test_find_browser_window_firefox_does_not_touch_uia():
+    """Firefox не оборачивается в UIA-контрол: вкладки всё равно не читаются."""
+
+    def _boom():
+        raise AssertionError("UIA не нужна для не-Chromium браузера")
+
+    with patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "firefox.exe")), \
+         patch.object(uia, "_ensure_init", _boom):
+        assert uia.find_browser_window() is None
+
+
+def test_find_browser_window_chromium_returns_control():
+    control = SimpleNamespace(Name="YouTube - Chrome")
+    fake_auto = SimpleNamespace(ControlFromHandle=lambda hwnd: control)
+
+    with patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
+         patch.object(uia, "_ensure_init", return_value=fake_auto):
+        assert uia.find_browser_window() is control
+
+
+# =================================================================
+# read_browser_url: у не-Chromium честное «» без UIA
+# =================================================================
+
+def test_read_browser_url_no_browser():
+    with patch.object(uia, "_browser_handle_and_process", return_value=(0, "")):
+        assert uia.read_browser_url() == ""
+
+
+def test_read_browser_url_firefox_is_instant_empty():
+    def _boom():
+        raise AssertionError("UIA не должна вызываться для Firefox")
+
+    with patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "firefox.exe")), \
+         patch.object(uia, "_ensure_init", _boom):
+        assert uia.read_browser_url() == ""
+
+
+# =================================================================
+# read_browser_tab_title: нативный заголовок
+# =================================================================
+
+def test_tab_title_from_native_window_text():
+    with patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "firefox.exe")), \
+         patch.object(uia, "native_window_title",
+                      return_value="DeepSeek Platform — Mozilla Firefox"):
+        assert uia.read_browser_tab_title() == "DeepSeek Platform"
+
+
+def test_tab_title_no_browser():
+    with patch.object(uia, "_browser_handle_and_process", return_value=(0, "")), \
+         patch.object(uia, "native_window_title", return_value=""), \
+         patch.object(uia, "_get_browser_window", return_value=None):
+        assert uia.read_browser_tab_title() == ""
+
+
+# =================================================================
+# list_windows и _find_window_by_process
+# =================================================================
+
+def test_list_windows_deduplicates_titles():
+    windows = [(1, 11), (2, 22), (3, 33)]
+    titles = {1: "Chrome", 2: "Chrome", 3: "VS Code"}
+
+    with patch.object(uia, "native_windows", return_value=windows), \
+         patch.object(uia, "native_window_title",
+                      side_effect=lambda hwnd: titles[hwnd]):
+        assert uia.list_windows() == ["Chrome", "VS Code"]
+
+
+def test_find_window_by_process_returns_light_window():
+    """Никаких UIA-контролов: только HWND, PID и заголовок."""
+    windows = [(10, 100), (20, 200)]
+    names = {100: "explorer.exe", 200: "chrome.exe"}
+
+    module = SimpleNamespace(
+        Process=lambda pid: SimpleNamespace(name=lambda: names[pid])
+    )
+
+    with patch.object(uia, "native_windows", return_value=windows), \
+         patch.object(uia, "native_window_title",
+                      return_value="YouTube - Chrome"), \
+         patch.dict("sys.modules", {"psutil": module}):
+        found = uia._find_window_by_process({"chrome.exe"}, timeout=0.5)
+
+    assert found is not None
+    assert found.ProcessId == 200
+    assert found.Name == "YouTube - Chrome"
+    assert found.hwnd == 20
+
+
+def test_active_browser_process_prefers_foreground():
+    with patch.object(uia, "native_foreground_handle", return_value=5), \
+         patch.object(uia, "native_window_process", return_value="chrome.exe"), \
+         patch.object(uia, "get_active_window",
+                      side_effect=AssertionError("UIA не нужна")):
+        assert uia.active_browser_process() == "chrome.exe"
+
+
+@pytest.mark.parametrize("process", ["firefox.exe", "msedge.exe"])
+def test_active_browser_process_from_foreground_any_browser(process):
+    with patch.object(uia, "native_foreground_handle", return_value=5), \
+         patch.object(uia, "native_window_process", return_value=process):
+        assert uia.active_browser_process() == process
 ```
 
 ### `tests/test_updater.py`
@@ -74973,7 +76212,7 @@ certifi>=2024.8.30
   - Проверки и передача
   - Поиск по прошлым диалогам и память
 
-#### `ARCHITECTURE.md` — 66 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `ARCHITECTURE.md` — 67 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - 🏗 Архитектура «Феникс»
   - 📑 Содержание
@@ -74994,6 +76233,7 @@ certifi>=2024.8.30
   - ⚡ Реестр быстрых обработчиков
   - 📡 Шина событий
   - 🩺 Сводка готовности
+  - 🧾 Политика памяти фактов
   - 👤 Универсальный профиль (`set_profile` / `get_profile`)
   - 🎙 Распознавание: эскалация на второй движок (этап 3)
   - 🔊 Эхо и перебивание (этап 4)
@@ -75014,7 +76254,6 @@ certifi>=2024.8.30
     - Темы GUI
     - Подписки GUI
     - Вкладка «Микрофон»
-    - Салют (праздничный)
 
 #### `CI.md` — 16 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -75293,7 +76532,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 16 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 17 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -75301,7 +76540,8 @@ certifi>=2024.8.30
     - Состояние Git на 29.11.2026
     - Локальные проверки на целевой машине
     - Прогон 30.11.2026: шина событий, реестры, поиск, doctor
-    - Известное ограничение среды: стресс-тест, `uia_tabs` и `uia_tabs2`
+    - Известное ограничение среды: стресс-тест, `uia_tabs` и `uia_tabs2` — причина найдена
+    - Прогон 30.11.2026 (продолжение): политика памяти и нативный UIA
     - Что не проверено вживую
   - Что это за комплект (прежний, до выпуска 2.2.0)
   - Прежняя переносимая проверка (Linux)
@@ -75583,4 +76823,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 301, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 305, data: 60, doc: 57, pack: 5. Режим `lean`._

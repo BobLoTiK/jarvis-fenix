@@ -29,35 +29,19 @@ from jarvis import actions, uia
 # =================================================================
 
 def test_list_windows_empty():
-    """Пустое дерево → пустой список."""
-    fake_root = MagicMock()
-    fake_root.GetChildren.return_value = []
-    fake_auto = MagicMock()
-    fake_auto.GetRootControl.return_value = fake_root
-
-    with patch.object(uia, "_ensure_init", return_value=fake_auto), \
-         patch.object(uia, "_uia", fake_auto):
-        result = uia.list_windows()
-
-    assert result == []
+    """Видимых окон нет → пустой список."""
+    with patch.object(uia, "native_windows", return_value=[]):
+        assert uia.list_windows() == []
 
 
 def test_list_windows_names():
     """Имена окон собираются, пустые — пропускаются."""
-    w1 = MagicMock()
-    w1.Name = "Chrome"
-    w2 = MagicMock()
-    w2.Name = ""
-    w3 = MagicMock()
-    w3.Name = "VS Code"
+    fake_windows = [(1, 111), (2, 222), (3, 333)]
+    titles = {1: "Chrome", 2: "", 3: "VS Code"}
 
-    fake_root = MagicMock()
-    fake_root.GetChildren.return_value = [w1, w2, w3]
-    fake_auto = MagicMock()
-    fake_auto.GetRootControl.return_value = fake_root
-
-    with patch.object(uia, "_ensure_init", return_value=fake_auto), \
-         patch.object(uia, "_uia", fake_auto):
+    with patch.object(uia, "native_windows", return_value=fake_windows), \
+         patch.object(uia, "native_window_title",
+                      side_effect=lambda hwnd: titles[hwnd]):
         result = uia.list_windows()
 
     assert result == ["Chrome", "VS Code"]
@@ -69,16 +53,14 @@ def test_list_windows_names():
 
 def test_describe_active_window_ok():
     """Заголовок есть → возвращаем фразу."""
-    fake_w = MagicMock()
-    fake_w.Name = "Chrome"
-    with patch.object(uia, "get_active_window", return_value=fake_w):
+    with patch.object(uia, "get_active_window_title", return_value="Chrome"):
         result = uia.describe_active_window()
     assert "Chrome" in result
 
 
 def test_describe_active_window_none():
     """Окна нет → сообщение."""
-    with patch.object(uia, "get_active_window", return_value=None):
+    with patch.object(uia, "get_active_window_title", return_value=""):
         result = uia.describe_active_window()
     assert "Не вижу" in result
 
@@ -107,24 +89,27 @@ def test_describe_browsers_found():
 
 def test_read_browser_tab_title_no_browser():
     """Нет браузера → пустая строка."""
-    with patch.object(uia, "_get_browser_window", return_value=None):
+    with patch.object(uia, "_browser_handle_and_process", return_value=(0, "")), \
+         patch.object(uia, "native_window_title", return_value=""), \
+         patch.object(uia, "_get_browser_window", return_value=None):
         assert uia.read_browser_tab_title() == ""
 
 
 def test_read_browser_tab_title_strips_suffix():
     """«Страница — Яндекс Браузер» → «Страница»."""
-    fake_w = MagicMock()
-    fake_w.Name = "YouTube — Яндекс Браузер"
-    with patch.object(uia, "_get_browser_window", return_value=fake_w):
+    with patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "yandex.exe")), \
+         patch.object(uia, "native_window_title",
+                      return_value="YouTube — Яндекс Браузер"):
         result = uia.read_browser_tab_title()
     assert result == "YouTube"
 
 
 def test_read_browser_tab_title_no_suffix():
     """Без разделителя — возвращаем как есть."""
-    fake_w = MagicMock()
-    fake_w.Name = "YouTube"
-    with patch.object(uia, "_get_browser_window", return_value=fake_w):
+    with patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
+         patch.object(uia, "native_window_title", return_value="YouTube"):
         result = uia.read_browser_tab_title()
     assert result == "YouTube"
 
@@ -134,7 +119,9 @@ def test_read_browser_tab_title_no_suffix():
 # =================================================================
 
 def test_read_browser_tabs_no_browser():
-    with patch.object(uia, "_get_browser_window", return_value=None):
+    with patch.object(uia, "_browser_handle_and_process", return_value=(0, "")), \
+         patch.object(uia, "native_window_title", return_value=""), \
+         patch.object(uia, "_get_browser_window", return_value=None):
         assert uia.read_browser_tabs() == []
 
 
@@ -164,6 +151,8 @@ def test_read_browser_tabs_from_toolbar():
 
     with patch.object(uia, "_ensure_init", return_value=fake_auto), \
          patch.object(uia, "_uia", fake_auto), \
+         patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
          patch.object(uia, "_get_browser_window", return_value=fake_w):
         result = uia.read_browser_tabs()
 
@@ -183,6 +172,8 @@ def test_read_browser_tabs_fallback():
 
     with patch.object(uia, "_ensure_init", return_value=fake_auto), \
          patch.object(uia, "_uia", fake_auto), \
+         patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
          patch.object(uia, "_get_browser_window", return_value=fake_w):
         result = uia.read_browser_tabs()
 
@@ -492,17 +483,14 @@ def test_switch_browser_tab_russian_name():
 
 def test_active_tab_matches_russian_query():
     """Запасной ход: активная «YouTube» — это «ютуб»."""
-    fake_w = MagicMock()
-    fake_w.Name = "YouTube — Яндекс Браузер"
-
-    with patch.object(uia, "_get_browser_window", return_value=fake_w):
+    with patch.object(uia, "read_browser_tab_title", return_value="YouTube"):
         assert uia.active_tab_matches("ютуб") is True
         assert uia.active_tab_matches("вк") is False
 
 
 def test_active_tab_matches_no_browser():
     """Браузера нет → запасной ход не срабатывает."""
-    with patch.object(uia, "_get_browser_window", return_value=None):
+    with patch.object(uia, "read_browser_tab_title", return_value=""):
         assert uia.active_tab_matches("ютуб") is False
 
 
@@ -638,7 +626,8 @@ def test_intent_switch_to_current_tab_says_already_open():
 # =================================================================
 
 def test_read_browser_url_no_browser():
-    with patch.object(uia, "_get_browser_window", return_value=None):
+    with patch.object(uia, "_browser_handle_and_process", return_value=(0, "")), \
+         patch.object(uia, "_get_browser_window", return_value=None):
         assert uia.read_browser_url() == ""
 
 
@@ -658,6 +647,8 @@ def test_read_browser_url_from_edit():
 
     with patch.object(uia, "_ensure_init", return_value=fake_auto), \
          patch.object(uia, "_uia", fake_auto), \
+         patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
          patch.object(uia, "_get_browser_window", return_value=fake_w):
         result = uia.read_browser_url()
 
@@ -677,6 +668,8 @@ def test_read_browser_url_fallback_from_title():
 
     with patch.object(uia, "_ensure_init", return_value=fake_auto), \
          patch.object(uia, "_uia", fake_auto), \
+         patch.object(uia, "_browser_handle_and_process",
+                      return_value=(7, "chrome.exe")), \
          patch.object(uia, "_get_browser_window", return_value=fake_w):
         result = uia.read_browser_url()
 

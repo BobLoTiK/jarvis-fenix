@@ -181,6 +181,28 @@ def check_packages() -> Result:
     return _result("packages", WARN, "нет: " + ", ".join(missing))
 
 
+@checks.register("memory", priority=65)
+def check_memory() -> Result:
+    """Память фактов: сколько помню и нет ли ключей-синонимов."""
+    try:
+        from jarvis import learning, memory_policy
+
+        facts = learning.all_facts()
+    except Exception as exc:  # noqa: BLE001 — диагностика не падает
+        return _result("memory", FAIL, f"факты не читаются: {exc}")
+
+    result = memory_policy.review(facts)
+    detail = f"{result.total} фактов"
+    if result.has_duplicates:
+        pairs = "; ".join(f"«{a}» и «{b}»" for a, b in result.duplicates[:2])
+        return _result(
+            "memory",
+            WARN,
+            f"{detail}, похожие ключи: {pairs} — есть команда «почисти память фактов»",
+        )
+    return _result("memory", OK, detail)
+
+
 @checks.register("events", priority=80)
 def check_events() -> Result:
     stats = eventbus.bus().stats()

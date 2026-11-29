@@ -41,26 +41,68 @@ def _notify_index(func: str, *args) -> None:
 # ---------------------------------------------------------------
 
 def add_fact(key: str, value: str) -> bool:
-    """Сохраняет факт. Ключ нормализуется (нижний регистр).
+    """Сохраняет факт. Ключ нормализуется (нижний регистр) и проверяется на дубли.
 
     Пишем через profile.mutate: get → правка → set в два вызова
     не атомарен, и «запомни» параллельно с observer теряло факты.
+
+    Проверка дублей (jarvis.memory_policy): «мой город» и «город» — один
+    факт; одинаковое значение под другим ключом сливается в новый ключ,
+    старый убирается. Если факт уже известен в том же виде, на диск не
+    пишем вовсе — но отвечаем «запомнил», потому что знание уже есть.
     """
     key = key.strip().lower()
     value = value.strip()
     if not key or not value:
         return False
 
+    from jarvis import memory_policy
+
+    current = profile.get("facts", {}) or {}
+    preview = memory_policy.plan_write(current, key, value)
+    if preview.action == "skip":
+        log.info("Факт уже известен: %s (%s)", key, preview.note)
+        return True
+
+    plans = []
+
     def _apply(facts):
-        facts = dict(facts or {})
-        facts[key] = value
-        return facts
+        new_facts, plan = memory_policy.apply_write(facts or {}, key, value)
+        plans.append(plan)
+        return new_facts
 
     ok = profile.mutate("facts", _apply)
+    plan = plans[-1] if plans else preview
     if ok:
-        log.info("Факт: %s = %r", key, value)
-        _notify_index("index_fact", key, value)
+        log.info("Факт: %s = %r (%s)", plan.target_key, value, plan.action)
+        _notify_index("index_fact", plan.target_key, value)
+        for stale in plan.drop_keys:
+            # Убранный ключ не должен остаться в векторном индексе.
+            _notify_index("forget_fact", stale)
     return ok
+
+
+def cleanup_facts() -> list:
+    """Схлопывает старые ключи-синонимы в памяти фактов.
+
+    Нужно для профилей, накопленных до появления политики: «город» и
+    «мой город» лежат рядом и дают разные ответы. Возвращает список пар
+    (оставленный, убранный) — по нему обработчик говорит, что сделал.
+    """
+    from jarvis import memory_policy
+
+    merged: list = []
+
+    def _apply(facts):
+        cleaned, pairs = memory_policy.dedupe_keys(facts or {})
+        merged.extend(pairs)
+        return cleaned
+
+    if not profile.mutate("facts", _apply):
+        return []
+    for _keep, dropped in merged:
+        _notify_index("forget_fact", dropped)
+    return merged
 
 
 def get_fact(key: str, default=None):

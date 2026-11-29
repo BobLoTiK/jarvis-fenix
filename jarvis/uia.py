@@ -24,6 +24,7 @@ import logging
 import re
 import threading
 import time
+from dataclasses import dataclass
 
 log = logging.getLogger("jarvis.uia")
 
@@ -123,9 +124,92 @@ def find_window(title_part: str, timeout: float = 2.0):
     return None
 
 
+# =================================================================
+# Нативное определение окна (без UIA)
+# =================================================================
+#
+# `uia.GetForegroundControl()` спрашивает провайдера фокусированного
+# элемента. На Electron-окне (DeepSeek Harness) это ожидание измерено
+# в 61 секунду — и платила его КАЖДАЯ команда, читающая активное окно:
+# «какие вкладки открыты» уходила в 2 минуты. GetForegroundWindow
+# отдаёт HWND мгновенно, а ControlFromHandle строит окно за ~0.1 с.
+#
+# Поэтому окно в фокусе определяем нативно, а к UIA идём уже с HWND.
+# На не-Windows все три функции возвращают 0/"" — UIA и так Windows-only.
+
+_win32 = None
+
+
+def _win32_module():
+    global _win32
+    if _win32 is None:
+        import ctypes
+        _win32 = ctypes.windll.user32
+    return _win32
+
+
+def native_foreground_handle() -> int:
+    """HWND окна в фокусе. 0 — не получилось (не Windows, нет окна)."""
+    try:
+        return int(_win32_module().GetForegroundWindow() or 0)
+    except Exception:
+        log.debug("native_foreground_handle не сработал", exc_info=True)
+        return 0
+
+
+def native_window_title(hwnd: int) -> str:
+    """Заголовок окна по HWND без UIA. "" — не получилось."""
+    if not hwnd:
+        return ""
+    try:
+        import ctypes
+        buffer = ctypes.create_unicode_buffer(512)
+        length = _win32_module().GetWindowTextW(hwnd, buffer, 512)
+        return buffer.value[:max(0, length)].strip()
+    except Exception:
+        log.debug("native_window_title не сработал", exc_info=True)
+        return ""
+
+
+def native_window_process(hwnd: int) -> str:
+    """Имя .exe процесса окна по HWND без UIA. "" — не получилось."""
+    if not hwnd:
+        return ""
+    try:
+        import ctypes
+        import psutil
+    except ImportError:
+        return ""
+    try:
+        pid = ctypes.c_ulong()
+        _win32_module().GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        if not pid.value:
+            return ""
+        return (psutil.Process(pid.value).name() or "").lower()
+    except Exception:
+        log.debug("native_window_process не сработал", exc_info=True)
+        return ""
+
+
 def get_active_window():
-    """Возвращает активное окно или None."""
+    """Возвращает активное окно или None.
+
+    Сначала нативно: HWND в фокусе → окно UIA. Так команда не ждёт
+    провайдера фокусированного элемента (замерено 61 с на Electron).
+    `GetForegroundControl` остаётся запасным путём, если HWND нет.
+    """
     uia = _ensure_init()
+    hwnd = native_foreground_handle()
+    if hwnd:
+        try:
+            with _lock:
+                control = uia.ControlFromHandle(hwnd)
+            if control is not None:
+                return control
+        except AttributeError:
+            log.debug("uiautomation без ControlFromHandle — старый путь")
+        except Exception:
+            log.debug("ControlFromHandle не сработал", exc_info=True)
     try:
         with _lock:
             return uia.GetForegroundControl()
@@ -135,7 +219,15 @@ def get_active_window():
 
 
 def get_active_window_title() -> str:
-    """Заголовок активного окна."""
+    """Заголовок активного окна.
+
+    Нативный GetWindowText первым: тот же текст, но без UIA. UIA — только
+    если нативный заголовок пуст (например, окно без заголовка).
+    """
+    hwnd = native_foreground_handle()
+    title = native_window_title(hwnd)
+    if title:
+        return title
     w = get_active_window()
     if w is None:
         return ""
@@ -282,20 +374,17 @@ _BROWSER_PROCESSES = {
 
 
 def list_windows() -> list[str]:
-    """Список заголовков всех видимых окон. Для отладки."""
-    uia = _ensure_init()
-    result = []
-    with _lock:
-        try:
-            for w in uia.GetRootControl().GetChildren():
-                try:
-                    name = (w.Name or "").strip()
-                    if name:
-                        result.append(name)
-                except Exception:
-                    continue
-        except Exception:
-            log.exception("list_windows упал")
+    """Список заголовков всех видимых окон. Для отладки.
+
+    Нативно: EnumWindows + GetWindowText. Чтение `.Name` у всех контролов
+    верхнего уровня на этой машине занимало 61 с — из-за одного окна, чей
+    провайдер не отвечал. Заголовки окон Win32 отдают мгновенно.
+    """
+    result: list[str] = []
+    for hwnd, _pid in native_windows():
+        title = native_window_title(hwnd)
+        if title and title not in result:
+            result.append(title)
     return result
 
 
@@ -353,13 +442,22 @@ def _window_process_name(window) -> str:
 def active_browser_process(timeout: float = 0.6) -> str | None:
     """Имя процесса браузера, в котором сидит пользователь.
 
-    Порядок: окно в фокусе (если это браузер) → самое верхнее окно
-    запущенного браузера → None. Нужно, чтобы «открой ютуб» открывалось
-    в браузере пользователя, а не в браузере по умолчанию (№1).
+    Порядок: окно в фокусе → окно, которое UIA считает активным → самое
+    верхнее окно запущенного браузера → None. Нужно, чтобы «открой ютуб»
+    открывалось в браузере пользователя, а не в браузере по умолчанию (№1).
 
-    `timeout` маленький: если ни одного окна браузера не видно, ждать
-    нечего, а вызывается это на каждой команде открытия сайта.
+    Первый шаг нативный (HWND + psutil): `GetForegroundControl` на этой
+    машине ждал провайдера фокусированного Electron-окна 61 секунду, и
+    столько же стоила каждая команда «открой сайт».
+
+    `timeout` маленький: если ни одного окна браузера не видно, ждать нечего.
     """
+    foreground = native_foreground_handle()
+    if foreground:
+        name = native_window_process(foreground)
+        if name in _BROWSER_PROCESSES:
+            return name
+
     try:
         active = get_active_window()
         if active is not None:
@@ -377,76 +475,153 @@ def active_browser_process(timeout: float = 0.6) -> str | None:
     return name if name in _BROWSER_PROCESSES else None
 
 
+def native_windows() -> list[tuple[int, int]]:
+    """[(hwnd, pid)] видимых окон верхнего уровня — без UIA.
+
+    Обход через UIA (`GetRootControl().GetChildren()` + `.Name`) на этой
+    машине упирался в окно, чей провайдер отвечает 61 секунду: поиск
+    браузера ждал его на каждой команде. EnumWindows отдаёт список
+    мгновенно, а UIA нужен уже только для найденного окна.
+    """
+    windows: list[tuple[int, int]] = []
+    try:
+        import ctypes
+        user32 = _win32_module()
+        proc_type = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+        def _callback(hwnd, _lparam):
+            try:
+                if not user32.IsWindowVisible(hwnd):
+                    return True
+                pid = ctypes.c_ulong()
+                user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+                if pid.value:
+                    windows.append((int(hwnd), int(pid.value)))
+            except Exception:
+                log.debug("native_windows: окно пропущено", exc_info=True)
+            return True
+
+        callback = proc_type(_callback)
+        user32.EnumWindows(callback, 0)
+    except Exception:
+        log.debug("native_windows не сработал", exc_info=True)
+    return windows
+
+
+@dataclass(frozen=True)
+class WindowRef:
+    """Видимое окно без UIA: HWND, PID и заголовок.
+
+    Нужно там, где от окна требуется только «чей это процесс». UIA-контрол
+    строить не надо: для Firefox это стоит ~61 с, а свойство ProcessId
+    доступно и так — через GetWindowThreadProcessId.
+    """
+
+    hwnd: int
+    process_id: int
+    title: str = ""
+
+    @property
+    def ProcessId(self) -> int:  # noqa: N802 — совместимость с UIA-контролом
+        return self.process_id
+
+    @property
+    def Name(self) -> str:  # noqa: N802 — совместимость с UIA-контролом
+        return self.title
+
+
 def _find_window_by_process(process_names: set[str], timeout: float = 2.0):
-    """Ищет видимое окно, чей PID принадлежит процессу из process_names."""
+    """Ищет видимое окно (WindowRef), чей процесс есть в process_names.
+
+    Только нативно: перебор UIA-окон и чтение `.Name`/`.ProcessId` у чужих
+    контролов на этой машине ждали провайдера до 61 секунды.
+    """
     try:
         import psutil
     except ImportError:
         return None
 
-    # Собираем PID-ы процессов с нужными именами.
-    pids = set()
-    for proc in psutil.process_iter(["name", "pid"]):
-        try:
-            if (proc.info.get("name") or "").lower() in process_names:
-                pids.add(proc.info["pid"])
-        except Exception:
-            continue
-
-    if not pids:
-        return None
-
-    # UIA нужен ТОЛЬКО когда есть процессы — иначе не инициализируем.
-    uia = _ensure_init()
-
-    with _lock:
-        deadline = time.time() + timeout
-        while time.time() < deadline:
+    wanted = {name.lower() for name in process_names}
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        for hwnd, pid in native_windows():
             try:
-                for w in uia.GetRootControl().GetChildren():
-                    try:
-                        if not w.Name:
-                            continue
-                        pid = w.ProcessId
-                        if pid in pids:
-                            return w
-                    except Exception:
-                        continue
+                name = (psutil.Process(pid).name() or "").lower()
             except Exception:
-                log.exception("_find_window_by_process: обход упал")
-                return None
-            time.sleep(0.1)
+                continue
+            if name not in wanted:
+                continue
+            # Пустой заголовок — служебное окно, пользователю оно не нужно.
+            title = native_window_title(hwnd)
+            if not title:
+                continue
+            return WindowRef(hwnd=hwnd, process_id=pid, title=title)
+        time.sleep(0.1)
     return None
 
 
-def find_browser_window():
-    """Находит окно ЛЮБОГО запущенного браузера.
+_CHROMIUM_PROCESSES = frozenset(
+    {
+        "chrome.exe",
+        "msedge.exe",
+        "brave.exe",
+        "yandex.exe",
+        "chromium.exe",
+        "vivaldi.exe",
+        "opera.exe",
+    }
+)
 
-    Возвращает uiautomation.WindowControl или None.
-    Порядок: сначала активное окно (если это браузер) → потом по процессам.
+
+def _browser_handle_and_process() -> tuple[int, str]:
+    """(HWND, процесс) видимого окна браузера в z-порядке. (0, "") — нет.
+
+    Сначала окно в фокусе, потом остальные: пользователь обычно смотрит
+    в переднее окно. Всё нативно, без UIA — поэтому мгновенно.
     """
-    # 1. Активное окно — а вдруг это уже браузер?
-    #    Оборачиваем в try: UIA может не работать, а процессы — видны.
-    try:
-        active = get_active_window()
-        if active is not None:
-            try:
-                active_pid = active.ProcessId
-                import psutil
-                try:
-                    pname = psutil.Process(active_pid).name().lower()
-                    if pname in _BROWSER_PROCESSES:
-                        return active
-                except Exception:
-                    pass
-            except Exception:
-                pass
-    except Exception:
-        # UIA не работает — не страшно, идём к процессам.
-        pass
+    foreground = native_foreground_handle()
+    if foreground:
+        process = native_window_process(foreground)
+        if process in _BROWSER_PROCESSES:
+            return foreground, process
 
-    # 2. Ищем по процессам.
-    return _find_window_by_process(set(_BROWSER_PROCESSES.keys()))
+    try:
+        import psutil
+    except ImportError:
+        return 0, ""
+    for hwnd, pid in native_windows():
+        try:
+            process = (psutil.Process(pid).name() or "").lower()
+        except Exception:
+            continue
+        if process in _BROWSER_PROCESSES and native_window_title(hwnd):
+            return hwnd, process
+    return 0, ""
+
+
+def find_browser_window():
+    """Находит окно Chromium-браузера и возвращает его UIA-контрол.
+
+    Возвращает uiautomation.WindowControl или None. Окно любых других
+    браузеров (Firefox) намеренно не оборачивается: построение UIA-контрола
+    для него стоит ~61 с (провайдер), а вкладки Firefox через UIA всё равно
+    не читаются. Заголовок и процесс доступны нативно —
+    `read_browser_tab_title()` и `active_browser_process()`.
+    """
+    hwnd, process = _browser_handle_and_process()
+    if not hwnd:
+        return None
+    if process not in _CHROMIUM_PROCESSES:
+        log.debug("find_browser_window: %s без UIA-вкладок", process)
+        return None
+    uia = _ensure_init()
+    try:
+        with _lock:
+            return uia.ControlFromHandle(hwnd)
+    except Exception:
+        log.debug("find_browser_window: ControlFromHandle не сработал",
+                  exc_info=True)
+        return None
 
 
 def _get_browser_window():
@@ -458,9 +633,15 @@ def read_browser_url() -> str:
     """Читает URL активной вкладки. Пусто, если не браузер.
 
     На Chromium-браузерах адресная строка — EditControl с именем
-    «Адресная строка и строка поиска» или пустым.
+    «Адресная строка и строка поиска» или пустым. У остальных браузеров
+    адресную строку через UIA не достать (Firefox — 61 с ожидания и
+    пустой результат), поэтому для них сразу честное "".
     """
-    # Сначала окно — если браузера нет, UIA не нужен.
+    _hwnd, process = _browser_handle_and_process()
+    if not process or process not in _CHROMIUM_PROCESSES:
+        return ""
+
+    # Сначала окно — если контрол не построился, UIA дальше не нужен.
     w = _get_browser_window()
     if w is None:
         return ""
@@ -503,19 +684,34 @@ def read_browser_url() -> str:
 
 
 def read_browser_tab_title() -> str:
-    """Заголовок активной вкладки (без имени браузера)."""
-    w = _get_browser_window()
-    if w is None:
+    """Заголовок активной вкладки (без имени браузера).
+
+    Нативно: заголовок окна браузера через GetWindowText. UIA нужна только
+    если нативный заголовок пуст — и тогда уже с найденным контролом.
+    """
+    hwnd, process = _browser_handle_and_process()
+    title = native_window_title(hwnd)
+    if not title:
+        w = _get_browser_window()
+        if w is None:
+            return ""
+        try:
+            title = (w.Name or "").strip()
+        except Exception:
+            return ""
+    if not title:
         return ""
-    try:
-        title = (w.Name or "").strip()
-        # Формат: «Имя страницы — Chrome» → «Имя страницы»
-        for sep in (" - ", " — ", " | "):
+    if process not in _CHROMIUM_PROCESSES:
+        # У Firefox в заголовке «страница — Mozilla Firefox».
+        for sep in (" — ", " - ", " | "):
             if sep in title:
                 return title.split(sep)[0].strip()
         return title
-    except Exception:
-        return ""
+    # Формат Chromium: «Имя страницы - Chrome» → «Имя страницы»
+    for sep in (" - ", " — ", " | "):
+        if sep in title:
+            return title.split(sep)[0].strip()
+    return title
 
 
 def read_browser_tabs() -> list[str]:
@@ -524,11 +720,14 @@ def read_browser_tabs() -> list[str]:
     Работает для Chromium-браузеров (Chrome, Edge, Яндекс):
         - Ищем ToolBarControl с именем 'Вкладки'.
         - Внутри него — TabItemControl с именами.
+    Для остальных браузеров (Firefox) вкладки через UIA не читаются —
+    отвечаем хотя бы активной, но без многосекундного ожидания.
     """
     # Сначала окно — если браузера нет, UIA не нужен.
     w = _get_browser_window()
     if w is None:
-        return []
+        title = read_browser_tab_title()
+        return [title] if title else []
 
     uia = _ensure_init()
 
