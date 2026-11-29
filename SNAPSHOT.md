@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=217ad1a7f535c7e6` · режим `lean` · файлов `431` · строк `81635` · источник `3779 КБ`
+`sha256=aab005839ef288eb` · режим `lean` · файлов `432` · строк `81750` · источник `3784 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -681,7 +681,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (311 стр)
+│   ├── HANDOFF_VALIDATION.md  (313 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
@@ -1003,6 +1003,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_fast_registry.py  (77 стр)
 │   ├── test_git_hygiene.py  (348 стр)
 │   ├── test_goals.py  (352 стр)
+│   ├── test_goals_pipeline.py  (109 стр)
 │   ├── test_gui_audio.py  (335 стр)
 │   ├── test_gui_chat.py  (289 стр)
 │   ├── test_gui_cloud.py  (225 стр)
@@ -1052,7 +1053,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_profile.py  (100 стр)
 │   ├── test_profile_describe.py  (56 стр)
 │   ├── test_prosody.py  (83 стр)
-│   ├── test_recognition_quality.py  (362 стр)
+│   ├── test_recognition_quality.py  (366 стр)
 │   ├── test_registry.py  (131 стр)
 │   ├── test_release_assets.py  (82 стр)
 │   ├── test_release_install_guards.py  (124 стр)
@@ -4778,6 +4779,19 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_memory_answer_without_goals_has_no_goals_tail(store)
 ```
 
+**`tests/test_goals_pipeline.py`**
+
+```
+  # Цели через настоящий конвейер: реестр быстрых обработчиков, не вызов функции.
+  def handler(monkeypatch)
+  def test_goal_add_and_list_through_pipeline(handler)
+  def test_goal_add_with_verb(handler)
+  def test_goal_close_through_pipeline(handler)
+  def test_goal_remove_through_pipeline(handler)
+  def test_plain_task_command_is_not_a_goal(handler)
+  def test_goal_without_text_asks(handler)
+```
+
 **`tests/test_gui_audio.py`**
 
 ```
@@ -7252,6 +7266,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_fast_registry.py` | 77 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
 | `tests/test_git_hygiene.py` | 348 | code | Exercise real temporary Git indexes/hooks; never commit or alter the u |
 | `tests/test_goals.py` | 352 | code | Цели: хранение в профиле и голосовые команды. |
+| `tests/test_goals_pipeline.py` | 109 | code | Цели через настоящий конвейер: реестр быстрых обработчиков, не вызов ф |
 | `tests/test_gui_audio.py` | 335 | code | Native sound settings + real worker boundaries; no microphone or actua |
 | `tests/test_gui_chat.py` | 289 | code | Imported Flet controls + real GUI worker threads; no window, ASR or au |
 | `tests/test_gui_cloud.py` | 225 | code | Вкладка «Облако»: черновик, сохранение, ключ и проверка — без сети и D |
@@ -7301,7 +7316,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_profile.py` | 100 | code | Профили: защита активного профиля и границы удаления. |
 | `tests/test_profile_describe.py` | 56 | code | «Что ты обо мне знаешь»: короткий список — плоско, длинный — по группа |
 | `tests/test_prosody.py` | 83 | code | Тесты jarvis.prosody — эмоции из голоса (эвристика). |
-| `tests/test_recognition_quality.py` | 362 | code | Recognition policy and integration tested without a microphone or mode |
+| `tests/test_recognition_quality.py` | 366 | code | Recognition policy and integration tested without a microphone or mode |
 | `tests/test_registry.py` | 131 | code | Тесты типизированных реестров: изоляция, приоритеты, запрет дубликатов |
 | `tests/test_release_assets.py` | 82 | code | Страж: имена вложений релиза не разъезжаются с тем, что ждёт обновлято |
 | `tests/test_release_install_guards.py` | 124 | code | Стражи установщика: пины, файлы данных и понятные падения Silero. |
@@ -54373,6 +54388,110 @@ def test_memory_answer_without_goals_has_no_goals_tail(store):
     assert "Цели" not in text
 ```
 
+### `tests/test_goals_pipeline.py`
+
+```python
+"""Цели через настоящий конвейер: реестр быстрых обработчиков, не вызов функции. ... [10 строк]"""
+
+import copy
+from collections import deque
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+import pytest
+
+from jarvis import first_run, learning, memory, mood, profile, timers
+from jarvis.intents.fast import build_registry
+from jarvis.intents.handler import IntentHandler
+from jarvis.intents.stages import build_pipeline
+
+
+@pytest.fixture()
+def handler(monkeypatch):
+    store = {}
+
+    def _get(key, default=None):
+        return store[key] if key in store else default
+
+    def _mutate(key, func):
+        try:
+            store[key] = func(copy.deepcopy(store.get(key)))
+        except KeyError:
+            return False
+        return True
+
+    monkeypatch.setattr(profile, "get", _get)
+    monkeypatch.setattr(profile, "mutate", _mutate)
+    monkeypatch.setattr(first_run, "is_first_run", lambda: False)
+    monkeypatch.setattr(memory, "append", Mock())
+    monkeypatch.setattr(memory, "handle_memory_command", lambda *a: (None, False))
+    monkeypatch.setattr(mood, "apply_from_text", Mock())
+    monkeypatch.setattr(learning, "find_correction", Mock(return_value=None))
+    monkeypatch.setattr(learning, "add_correction", Mock())
+
+    h = IntentHandler.__new__(IntentHandler)
+    h.config = {}
+    h.apps = []
+    h.brain = SimpleNamespace(available=False, parse=Mock(return_value={"action": "none"}))
+    h.mode = "commands"
+    h.dialog = deque(maxlen=100)
+    h._recent_phrases = deque(maxlen=10)
+    h._pending_password = h._pending_question = None
+    h._installed = {}
+    h._steam_games = []
+    h._reset_requested = False
+    h._last_cmd = h._raw_cmd = h._last_reply = ""
+    h._llm_context = 20
+    h.custom = []
+    h.active_packs = []
+    h.jarvis = None
+    h.gui = None
+    h.listener = None
+    h.last_file = ""
+    h._last_debug = ""
+    h._config_custom_original = {}
+    h._fast_handlers_cache = build_registry(h)
+    h._pipeline = build_pipeline(h)
+    h.store = store
+    return h
+
+
+def test_goal_add_and_list_through_pipeline(handler):
+    assert handler.handle("цель — доделать отчет").text == "Записал цель 1: доделать отчет."
+    assert handler.handle("какие цели").text == "Цели: 1) доделать отчет."
+    assert [g["text"] for g in handler.store["goals"]] == ["доделать отчет"]
+
+
+def test_goal_add_with_verb(handler):
+    assert "доделать отчет" in handler.handle("добавь цель доделать отчет").text
+
+
+def test_goal_close_through_pipeline(handler):
+    handler.handle("цель доделать отчет")
+    assert handler.handle("закрой цель 1").text == (
+        "Цель 1 закрыта: доделать отчет. Открытых целей не осталось."
+    )
+
+
+def test_goal_remove_through_pipeline(handler):
+    handler.handle("цель доделать отчет")
+    assert handler.handle("удали цель 1").text == (
+        "Убрал цель: доделать отчет. Осталось открытых: 0."
+    )
+
+
+def test_plain_task_command_is_not_a_goal(handler):
+    """«Добавь в список …» — задача, а не цель: ключ goals не появляется."""
+    with patch("jarvis.tasks.add", lambda text: {"text": text}) as add:
+        reply = handler.handle("добавь в список купить хлеб")
+    assert "goals" not in handler.store
+    assert "Добавил" in reply.text or "запис" in reply.text.lower()
+
+
+def test_goal_without_text_asks(handler):
+    assert "Какую цель" in handler.handle("добавь цель").text
+```
+
 ### `tests/test_gui_audio.py`
 
 ```python
@@ -65677,6 +65796,10 @@ def test_thresholds_are_configurable_and_invalid_settings_safe():
         ("открой браузер", "открой блокнот", False),
         ("открой", "открой блокнот", False),
         ("Расскажи о космосе", "Расскажи про космос", True),
+        # Живой случай 30.11.2026 (аудиорегрессия, синтезированная фраза
+        # «На десять нет на пятнадцать минут»): Vosk услышал одно число,
+        # Whisper — два, и gate правильно попросил повторить.
+        ("надеюсь ведь нет на пятнадцать минут", "На 10 нет на 15 минут", False),
     ],
 )
 def test_critical_disagreements(a, b, agrees):
@@ -77810,4 +77933,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 309, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 310, data: 60, doc: 57, pack: 5. Режим `lean`._

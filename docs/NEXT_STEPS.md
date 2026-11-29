@@ -63,7 +63,7 @@ DSH (шина, реестры, память, навыки). Пункты 1, 2, 3
 | 12 | `doctor`-сводка | `jarvis/doctor.py` | `tests/test_doctor.py` (11) + живой прогон: 9 проверок без ошибок |
 | 4 | Политика памяти фактов: категории, нормализация ключей, дубли | `jarvis/memory_policy.py`; запись через `learning.add_fact`, сводка в `fast/memory.py`, проверка в `doctor.py` | `tests/test_memory_policy.py` (35), `tests/test_learning_policy.py` (20) — запись, слияние, чистка, ответы, doctor |
 | — | (найдено при проверке) команды UIA ждали провайдера окна до 2 минут | `jarvis/uia.py`: нативный слой Win32 для окна, заголовка, списка окон | `tests/test_uia_native.py` (12), `tests/test_uia.py`; стресс 102 ситуации 378 с → 3.0 с |
-| 10 | Цели: словесный список в профиле, отдельно от фактов | `jarvis/goals.py`, `jarvis/intents/fast/goals.py` (приоритет 105 — выше задач), хвост в `fast/memory.py` | `tests/test_goals.py` (40): запись, дубли, лимит, закрытие, удаление, фразы, честная ошибка записи |
+| 10 | Цели, переживающие остановку: словесный список в профиле | `jarvis/goals.py`, `jarvis/intents/fast/goals.py` (приоритет 105 — выше задач), хвост в `fast/memory.py`, действия LLM | `tests/test_goals.py` (43) и `tests/test_goals_pipeline.py` (6): запись, дубли, лимит, закрытие, удаление, фразы, LLM-действия, doctor, честная ошибка записи, живой конвейер |
 | — | (проверка звука вживую) аудиорегрессия и озвучка | без правок кода: `scripts/audio_regression.py`, `jarvis/tts.py` | hybrid 24/27, `--asr vosk` 26/27; TTS Piper 40 символов за 4.2 с, `wait_end()` True — причины падений в [HANDOFF_VALIDATION](HANDOFF_VALIDATION.md) |
 
 Границы этих срезов: события `ASR_*`/`TTS_*`/`LISTEN_*` объявлены, но
