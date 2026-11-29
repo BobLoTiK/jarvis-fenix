@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=44e01538079d134e` · режим `lean` · файлов `432` · строк `81786` · источник `3787 КБ`
+`sha256=7c7b48a7a8a98770` · режим `lean` · файлов `433` · строк `81861` · источник `3792 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -999,6 +999,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_engine_probe.py  (100 стр)
 │   ├── test_engines.py  (253 стр)
 │   ├── test_eventbus.py  (317 стр)
+│   ├── test_execute_honesty.py  (75 стр)
 │   ├── test_exit_watchdog.py  (35 стр)
 │   ├── test_fast_registry.py  (77 стр)
 │   ├── test_git_hygiene.py  (348 стр)
@@ -4669,6 +4670,19 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_handle_publishes_error_and_reraises(monkeypatch)
 ```
 
+**`tests/test_execute_honesty.py`**
+
+```
+  # Неудача действия — честный ответ, а не тихий уход в свободный чат.
+  class NoHistory
+    def push(self, payload)
+  def run(action, **intent)
+  def test_failed_action_is_spoken_not_silent(action, intent, patch_target, patch_value, expected)
+  def test_unknown_layout_is_reported()
+  def test_window_action_without_target_asks(action, expected)
+  def test_quiet_media_key_does_not_claim_success()
+```
+
 **`tests/test_exit_watchdog.py`**
 
 ```
@@ -7262,6 +7276,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_engine_probe.py` | 100 | code | Заглушка движка TTS (factory._probe_engine). |
 | `tests/test_engines.py` | 253 | code | Каталог движков: статусы по файлам/пакетам и установка через явный выз |
 | `tests/test_eventbus.py` | 317 | code | Тесты шины событий: асинхронность, изоляция подписчиков, переполнение. |
+| `tests/test_execute_honesty.py` | 75 | code | Неудача действия — честный ответ, а не тихий уход в свободный чат. |
 | `tests/test_exit_watchdog.py` | 35 | code | «Выход» из трея обязан завершать процесс даже при зависшем Flet. |
 | `tests/test_fast_registry.py` | 77 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
 | `tests/test_git_hygiene.py` | 348 | code | Exercise real temporary Git indexes/hooks; never commit or alter the u |
@@ -24914,7 +24929,7 @@ def _do_hotkey(handler, intent, target, query):
 def _do_media_key(handler, intent, target, query):
     ok = actions.media_key(str(intent.get("key", "")),
                            int(intent.get("times", 1) or 1))
-    return "Готово." if ok else None
+    return "Готово." if ok else "Не удалось: медиа-клавиша не сработала."
 
 
 def _do_play_pause(handler, intent, target, query):
@@ -24951,15 +24966,15 @@ def _do_switch_layout(handler, intent, target, query):
     ok = actions.switch_layout()
     if ok:
         history.push({"action": "switch_layout"})
-    return "Переключаю раскладку." if ok else None
+    return "Переключаю раскладку." if ok else "Не удалось переключить раскладку."
 
 
 def _do_set_layout_ru(handler, intent, target, query):
-    return "Русская раскладка." if actions.set_layout_ru() else None
+    return "Русская раскладка." if actions.set_layout_ru() else "Не удалось переключить раскладку."
 
 
 def _do_set_layout_en(handler, intent, target, query):
-    return "Английская раскладка." if actions.set_layout_en() else None
+    return "Английская раскладка." if actions.set_layout_en() else "Не удалось переключить раскладку."
 
 
 def _do_get_layout(handler, intent, target, query):
@@ -24968,7 +24983,7 @@ def _do_get_layout(handler, intent, target, query):
         return "Русская раскладка."
     if layout == "en":
         return "Английская раскладка."
-    return None
+    return "Раскладку не определил."
 
 
 def _do_set_volume(handler, intent, target, query):
@@ -24980,12 +24995,12 @@ def _do_set_volume(handler, intent, target, query):
     ok = actions.set_volume(pct)
     if ok:
         history.push({"action": "set_volume", "prev_value": prev})
-    return f"Громкость: {pct}%." if ok else None
+    return f"Громкость: {pct}%." if ok else "Не удалось изменить громкость."
 
 
 def _do_get_volume(handler, intent, target, query):
     vol = actions.get_volume()
-    return f"Громкость: {vol}%." if vol is not None else None
+    return f"Громкость: {vol}%." if vol is not None else "Громкость недоступна."
 
 
 def _do_set_brightness(handler, intent, target, query):
@@ -24997,12 +25012,12 @@ def _do_set_brightness(handler, intent, target, query):
     ok = actions.set_brightness(pct)
     if ok:
         history.push({"action": "set_brightness", "prev_value": prev})
-    return f"Яркость: {pct}%." if ok else None
+    return f"Яркость: {pct}%." if ok else "Не удалось изменить яркость: монитор не отвечает на управление."
 
 
 def _do_get_brightness(handler, intent, target, query):
     br = actions.get_brightness()
-    return f"Яркость: {br}%." if br is not None else None
+    return f"Яркость: {br}%." if br is not None else "Яркость недоступна: монитор не отвечает на управление."
 
 
 def _do_clipboard_read(handler, intent, target, query):
@@ -25043,21 +25058,21 @@ def _do_minimize_all(handler, intent, target, query):
 
 def _do_minimize_window(handler, intent, target, query):
     if not target:
-        return None
+        return "Какое окно свернуть? Скажи название."
     ok = actions.minimize_window_by_title(target)
     return f"Сворачиваю {target}." if ok else f"Окно {target} не нашёл."
 
 
 def _do_maximize_window(handler, intent, target, query):
     if not target:
-        return None
+        return "Какое окно развернуть? Скажи название."
     ok = actions.maximize_window_by_title(target)
     return f"Разворачиваю {target}." if ok else f"Окно {target} не нашёл."
 
 
 def _do_activate_window(handler, intent, target, query):
     if not target:
-        return None
+        return "На какое окно переключиться? Скажи название."
     ok = actions.activate_window_by_title(target)
     return f"Переключаюсь на {target}." if ok else f"Окно {target} не нашёл."
 
@@ -53572,6 +53587,79 @@ def test_handle_publishes_error_and_reraises(monkeypatch):
     assert "команда" not in str(seen[0].data)
 ```
 
+### `tests/test_execute_honesty.py`
+
+```python
+"""Неудача действия — честный ответ, а не тихий уход в свободный чат. ... [7 строк]"""
+
+from unittest.mock import patch
+
+import pytest
+
+from jarvis.intents import execute as ex
+
+
+class NoHistory:
+    """history в этих отказах не должен вызываться — пусть падает, если вызван."""
+
+    def push(self, payload):
+        raise AssertionError(f"история не должна писаться при отказе: {payload!r}")
+
+
+def run(action, **intent):
+    return ex.execute_intent(None, {"action": action, **intent})
+
+
+@pytest.mark.parametrize(
+    "action,intent,patch_target,patch_value,expected",
+    [
+        ("set_volume", {"percent": 40}, "actions.set_volume", False,
+         "Не удалось изменить громкость."),
+        ("get_volume", {}, "actions.get_volume", None, "Громкость недоступна."),
+        ("set_brightness", {"percent": 70}, "actions.set_brightness", False,
+         "Не удалось изменить яркость: монитор не отвечает на управление."),
+        ("get_brightness", {}, "actions.get_brightness", None,
+         "Яркость недоступна: монитор не отвечает на управление."),
+        ("media_key", {"key": "next"}, "actions.media_key", False,
+         "Не удалось: медиа-клавиша не сработала."),
+        ("switch_layout", {}, "actions.switch_layout", False,
+         "Не удалось переключить раскладку."),
+        ("set_layout_ru", {}, "actions.set_layout_ru", False,
+         "Не удалось переключить раскладку."),
+        ("set_layout_en", {}, "actions.set_layout_en", False,
+         "Не удалось переключить раскладку."),
+    ],
+)
+def test_failed_action_is_spoken_not_silent(action, intent, patch_target, patch_value, expected):
+    module, attr = patch_target.split(".")
+    with patch(f"jarvis.{module}.{attr}", return_value=patch_value):
+        reply = ex.execute_intent(NoHistory(), {"action": action, **intent})
+    assert reply == expected
+
+
+def test_unknown_layout_is_reported():
+    with patch("jarvis.actions.get_layout", return_value=None):
+        assert run("get_layout") == "Раскладку не определил."
+
+
+@pytest.mark.parametrize(
+    "action,expected",
+    [
+        ("minimize_window", "Какое окно свернуть? Скажи название."),
+        ("maximize_window", "Какое окно развернуть? Скажи название."),
+        ("activate_window", "На какое окно переключиться? Скажи название."),
+    ],
+)
+def test_window_action_without_target_asks(action, expected):
+    reply = ex.execute_intent(NoHistory(), {"action": action, "target": ""})
+    assert reply == expected
+
+
+def test_quiet_media_key_does_not_claim_success():
+    with patch("jarvis.actions.media_key", return_value=False):
+        assert run("media_key", key="play") != "Готово."
+```
+
 ### `tests/test_exit_watchdog.py`
 
 ```python
@@ -77934,4 +78022,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 310, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 311, data: 60, doc: 57, pack: 5. Режим `lean`._

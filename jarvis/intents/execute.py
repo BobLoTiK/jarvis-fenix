@@ -292,7 +292,7 @@ def _do_hotkey(handler, intent, target, query):
 def _do_media_key(handler, intent, target, query):
     ok = actions.media_key(str(intent.get("key", "")),
                            int(intent.get("times", 1) or 1))
-    return "Готово." if ok else None
+    return "Готово." if ok else "Не удалось: медиа-клавиша не сработала."
 
 
 def _do_play_pause(handler, intent, target, query):
@@ -329,15 +329,15 @@ def _do_switch_layout(handler, intent, target, query):
     ok = actions.switch_layout()
     if ok:
         history.push({"action": "switch_layout"})
-    return "Переключаю раскладку." if ok else None
+    return "Переключаю раскладку." if ok else "Не удалось переключить раскладку."
 
 
 def _do_set_layout_ru(handler, intent, target, query):
-    return "Русская раскладка." if actions.set_layout_ru() else None
+    return "Русская раскладка." if actions.set_layout_ru() else "Не удалось переключить раскладку."
 
 
 def _do_set_layout_en(handler, intent, target, query):
-    return "Английская раскладка." if actions.set_layout_en() else None
+    return "Английская раскладка." if actions.set_layout_en() else "Не удалось переключить раскладку."
 
 
 def _do_get_layout(handler, intent, target, query):
@@ -346,7 +346,7 @@ def _do_get_layout(handler, intent, target, query):
         return "Русская раскладка."
     if layout == "en":
         return "Английская раскладка."
-    return None
+    return "Раскладку не определил."
 
 
 def _do_set_volume(handler, intent, target, query):
@@ -358,12 +358,12 @@ def _do_set_volume(handler, intent, target, query):
     ok = actions.set_volume(pct)
     if ok:
         history.push({"action": "set_volume", "prev_value": prev})
-    return f"Громкость: {pct}%." if ok else None
+    return f"Громкость: {pct}%." if ok else "Не удалось изменить громкость."
 
 
 def _do_get_volume(handler, intent, target, query):
     vol = actions.get_volume()
-    return f"Громкость: {vol}%." if vol is not None else None
+    return f"Громкость: {vol}%." if vol is not None else "Громкость недоступна."
 
 
 def _do_set_brightness(handler, intent, target, query):
@@ -375,12 +375,12 @@ def _do_set_brightness(handler, intent, target, query):
     ok = actions.set_brightness(pct)
     if ok:
         history.push({"action": "set_brightness", "prev_value": prev})
-    return f"Яркость: {pct}%." if ok else None
+    return f"Яркость: {pct}%." if ok else "Не удалось изменить яркость: монитор не отвечает на управление."
 
 
 def _do_get_brightness(handler, intent, target, query):
     br = actions.get_brightness()
-    return f"Яркость: {br}%." if br is not None else None
+    return f"Яркость: {br}%." if br is not None else "Яркость недоступна: монитор не отвечает на управление."
 
 
 def _do_clipboard_read(handler, intent, target, query):
@@ -421,21 +421,21 @@ def _do_minimize_all(handler, intent, target, query):
 
 def _do_minimize_window(handler, intent, target, query):
     if not target:
-        return None
+        return "Какое окно свернуть? Скажи название."
     ok = actions.minimize_window_by_title(target)
     return f"Сворачиваю {target}." if ok else f"Окно {target} не нашёл."
 
 
 def _do_maximize_window(handler, intent, target, query):
     if not target:
-        return None
+        return "Какое окно развернуть? Скажи название."
     ok = actions.maximize_window_by_title(target)
     return f"Разворачиваю {target}." if ok else f"Окно {target} не нашёл."
 
 
 def _do_activate_window(handler, intent, target, query):
     if not target:
-        return None
+        return "На какое окно переключиться? Скажи название."
     ok = actions.activate_window_by_title(target)
     return f"Переключаюсь на {target}." if ok else f"Окно {target} не нашёл."
 
