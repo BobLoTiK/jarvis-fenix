@@ -21,6 +21,7 @@ from jarvis.intents.fast.open import open_fast, open_profile_fast
 from jarvis.intents.fast.voices import voices_fast
 from jarvis.intents.fast.packs import packs_fast
 from jarvis.intents.fast.timers import timers_fast
+from jarvis.intents.fast.goals import goals_fast
 from jarvis.intents.fast.tasks import tasks_fast
 from jarvis.intents.fast.persona import persona_fast
 from jarvis.intents.fast.profile import profile_fast
@@ -49,6 +50,9 @@ _HANDLERS = (
     ("voices", 80, voices_fast),
     ("packs", 90, packs_fast),
     ("timers", 100, timers_fast),
+    # Цели выше задач: «добавь цель доделать отчёт» не должно стать
+    # задачей списка «добавь цель доделать отчёт».
+    ("goals", 105, goals_fast),
     ("tasks", 110, tasks_fast),
     ("persona", 120, persona_fast),
     ("profile", 130, profile_fast),

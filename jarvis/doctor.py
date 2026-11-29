@@ -192,7 +192,7 @@ def check_memory() -> Result:
         return _result("memory", FAIL, f"факты не читаются: {exc}")
 
     result = memory_policy.review(facts)
-    detail = f"{result.total} фактов"
+    detail = f"{result.total} фактов" + _goals_note()
     if result.has_duplicates:
         pairs = "; ".join(f"«{a}» и «{b}»" for a, b in result.duplicates[:2])
         return _result(
@@ -201,6 +201,19 @@ def check_memory() -> Result:
             f"{detail}, похожие ключи: {pairs} — есть команда «почисти память фактов»",
         )
     return _result("memory", OK, detail)
+
+
+def _goals_note() -> str:
+    """Сколько целей в профиле: это тоже память, но не факты о человеке."""
+    try:
+        from jarvis import goals
+
+        total = len(goals.all_goals())
+        if not total:
+            return ""
+        return f", целей открыто {len(goals.open_goals())} из {total}"
+    except Exception:  # noqa: BLE001 — диагностика не падает
+        return ", цели не читаются"
 
 
 @checks.register("events", priority=80)

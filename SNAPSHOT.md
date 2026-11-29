@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=3ea05970bbeb2ea5` · режим `lean` · файлов `427` · строк `80620` · источник `3734 КБ`
+`sha256=217ad1a7f535c7e6` · режим `lean` · файлов `431` · строк `81635` · источник `3779 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -99,6 +99,14 @@ venv, каталог пользователя, конфиг (без значен
 фактов» и хвост ответа «какая память»; `doctor` предупреждает о похожих
 ключах. Отбор фактов для промпта остался в `memory_context`: «на всякий
 случай» личные данные не отправляются.
+
+Цели — отдельный от фактов словесный список в профиле (ключ `goals`):
+`jarvis/goals.py` и `jarvis/intents/fast/goals.py`. «Цель — доделать отчёт»,
+«какие цели», «закрой цель 2», «удали цель 2». Запись атомарная, одинаковые
+открытые не дублируются, лимит 30, закрытая цель остаётся с датой; ошибка
+записи не выдаётся за успех. Номер — позиция в открытом списке (сдвигается
+после закрытия), сроков и напоминаний по цели нет. Проверено тестами на
+подменённом профиле, живых целей пользователя команды не трогали.
 
 Локальный стык API есть в исходниках: `jarvis/api_server.py` (только
 `127.0.0.1`, флаг `api_enabled` по умолчанию **выключен**, порт `api_port`,
@@ -627,7 +635,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── release.yml  (334 стр)
 │   │   ├── test.yml  (71 стр)
 ├── AGENTS.md  (95 стр)
-├── ARCHITECTURE.md  (1474 стр)
+├── ARCHITECTURE.md  (1507 стр)
 ├── assets/
 │   ├── nonverbal/
 │   │   ├── README.md  (40 стр)
@@ -673,11 +681,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (265 стр)
+│   ├── HANDOFF_VALIDATION.md  (311 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (595 стр)
+│   ├── NEXT_STEPS.md  (598 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -694,7 +702,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1323 стр)
+│   ├── USER_GUIDE.md  (1349 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -739,7 +747,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── audio_metrics.py  (191 стр)
 │   ├── audio_output.py  (160 стр)
 │   ├── barge.py  (56 стр)
-│   ├── brain.py  (1040 стр)
+│   ├── brain.py  (1061 стр)
 │   ├── cache_maintenance.py  (76 стр)
 │   ├── celebrations.py  (165 стр)
 │   ├── cloud_llm.py  (367 стр)
@@ -749,7 +757,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── config.py  (351 стр)
 │   ├── config_manager.py  (156 стр)
 │   ├── decision.py  (307 стр)
-│   ├── doctor.py  (309 стр)
+│   ├── doctor.py  (322 стр)
 │   ├── echo.py  (512 стр)
 │   ├── echo_loopback.py  (178 стр)
 │   ├── echo_trace.py  (229 стр)
@@ -757,6 +765,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── eventbus.py  (342 стр)
 │   ├── files.py  (109 стр)
 │   ├── first_run.py  (26 стр)
+│   ├── goals.py  (194 стр)
 │   ├── gui.py  (2739 стр)
 │   ├── gui_audio.py  (438 стр)
 │   ├── gui_cloud.py  (541 стр)
@@ -782,19 +791,20 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── __init__.py  (10 стр)
 │   │   ├── clarification.py  (262 стр)
 │   │   ├── context.py  (19 стр)
-│   │   ├── execute.py  (1065 стр)
+│   │   ├── execute.py  (1110 стр)
 │   │   ├── fast/
-│   │   │   ├── __init__.py  (91 стр)
+│   │   │   ├── __init__.py  (95 стр)
 │   │   │   ├── correction.py  (28 стр)
 │   │   │   ├── custom.py  (148 стр)
 │   │   │   ├── debug.py  (48 стр)
+│   │   │   ├── goals.py  (128 стр)
 │   │   │   ├── history.py  (73 стр)
-│   │   │   ├── memory.py  (83 стр)
+│   │   │   ├── memory.py  (100 стр)
 │   │   │   ├── music.py  (38 стр)
 │   │   │   ├── open.py  (61 стр)
 │   │   │   ├── packs.py  (26 стр)
 │   │   │   ├── persona.py  (77 стр)
-│   │   │   ├── profile.py  (191 стр)
+│   │   │   ├── profile.py  (196 стр)
 │   │   │   ├── screenshot.py  (26 стр)
 │   │   │   ├── small_talk.py  (74 стр)
 │   │   │   ├── system.py  (133 стр)
@@ -839,7 +849,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── matching.py  (118 стр)
 │   ├── memory.py  (147 стр)
 │   ├── memory_context.py  (124 стр)
-│   ├── memory_policy.py  (338 стр)
+│   ├── memory_policy.py  (364 стр)
 │   ├── model.py  (175 стр)
 │   ├── modes.py  (51 стр)
 │   ├── mood.py  (388 стр)
@@ -894,8 +904,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── system.json  (17 стр)
 │   ├── work.json  (11 стр)
 ├── phoenix_app.py  (11 стр)
-├── PLAN.md  (130 стр)
-├── PROJECT.md  (597 стр)
+├── PLAN.md  (133 стр)
+├── PROJECT.md  (605 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
 ├── README.md  (332 стр)
@@ -956,7 +966,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── uia_manual.py  (61 стр)
 │   │   ├── vad_debug.py  (61 стр)
 │   │   ├── vad_live.py  (41 стр)
-│   ├── README.md  (664 стр)
+│   ├── README.md  (665 стр)
 │   ├── stress_intents.py  (552 стр)
 │   ├── test_actions_brightness.py  (61 стр)
 │   ├── test_aec_backend.py  (57 стр)
@@ -990,8 +1000,9 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_engines.py  (253 стр)
 │   ├── test_eventbus.py  (317 стр)
 │   ├── test_exit_watchdog.py  (35 стр)
-│   ├── test_fast_registry.py  (70 стр)
+│   ├── test_fast_registry.py  (77 стр)
 │   ├── test_git_hygiene.py  (348 стр)
+│   ├── test_goals.py  (352 стр)
 │   ├── test_gui_audio.py  (335 стр)
 │   ├── test_gui_chat.py  (289 стр)
 │   ├── test_gui_cloud.py  (225 стр)
@@ -1022,7 +1033,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_llm_failures.py  (106 стр)
 │   ├── test_loopguard.py  (145 стр)
 │   ├── test_main_wiring.py  (202 стр)
-│   ├── test_memory_policy.py  (227 стр)
+│   ├── test_memory_policy.py  (254 стр)
 │   ├── test_memory_scope.py  (132 стр)
 │   ├── test_metrics_report.py  (84 стр)
 │   ├── test_mic_watchdog.py  (36 стр)
@@ -1039,6 +1050,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_piper_pipeline.py  (75 стр)
 │   ├── test_plugins.py  (307 стр)
 │   ├── test_profile.py  (100 стр)
+│   ├── test_profile_describe.py  (56 стр)
 │   ├── test_prosody.py  (83 стр)
 │   ├── test_recognition_quality.py  (362 стр)
 │   ├── test_registry.py  (131 стр)
@@ -1592,6 +1604,23 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def is_first_run()
   def greeting()
   def mark_done()
+```
+
+**`jarvis/goals.py`**
+
+```
+  # Цели пользователя: короткий список того, что он решил сделать.
+  MAX_GOALS = ...
+  MAX_TEXT = ...
+  _ORDER_WORDS = ...
+  def all_goals()
+  def open_goals(goals: list[dict] | None=None)
+  def add(text: str)
+  def close(number: int)
+  def remove(number: int)
+  def parse_number(token: str, total: int=0)
+  def format_list(goals: list[dict] | None=None, limit: int=10)
+  def format_short(goals: list[dict] | None=None)
 ```
 
 **`jarvis/gui.py`**
@@ -2195,6 +2224,17 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def debug_fast(handler, cmd: str)
 ```
 
+**`jarvis/intents/fast/goals.py`**
+
+```
+  # Голосовые команды целей: добавить, показать, закрыть, убрать.
+  _GOAL_WORD = ...
+  _CLOSE_VERBS = ...
+  _REMOVE_VERBS = ...
+  _ADD_VERBS = ...
+  def goals_fast(handler, cmd: str)
+```
+
 **`jarvis/intents/fast/history.py`**
 
 ```
@@ -2705,6 +2745,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
     def has_duplicates(self)
   def review(facts: Dict[str, str])
   def format_review(result: Review, *, short: bool=False)
+  def format_facts(facts: Dict[str, str], *, per_category: int=6)
   def dedupe_keys(facts: Dict[str, str])
 ```
 
@@ -4644,6 +4685,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_every_entry_is_callable_and_bound()
   def test_specific_open_profile_stays_above_generic_open()
   def test_history_sits_below_profile_and_above_memory()
+  def test_goals_sit_above_tasks()
   def test_registry_is_stable_across_calls()
   def test_repeated_fill_does_not_duplicate()
 ```
@@ -4682,6 +4724,58 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_windows_checkout_line_endings_with_lf_hook(repo)
   def test_mixed_svg_lf_and_windows_crlf_checkout(repo)
   def test_snapshot_text_and_size_are_eol_independent(repo)
+```
+
+**`tests/test_goals.py`**
+
+```
+  # Цели: хранение в профиле и голосовые команды.
+  def store(monkeypatch)
+  class FakeHandler
+  def say(cmd)
+  def test_add_persists_goal(store)
+  def test_add_strips_junk_and_truncates(store)
+  def test_add_empty_is_rejected(store)
+  def test_duplicate_open_goal_is_not_stored_twice(store)
+  def test_closed_goal_can_be_added_again(store)
+  def test_close_marks_time_and_keeps_goal(store)
+  def test_close_missing_number_is_honest(store)
+  def test_remove_drops_goal_entirely(store)
+  def test_remove_missing_number_is_honest(store)
+  def test_store_failure_is_not_success(store, monkeypatch)
+  def test_limit_blocks_new_goals(store)
+  def test_broken_entries_are_ignored(store)
+  def test_all_goals_survives_non_list(store)
+  def test_parse_number_digits_and_words(store)
+  def test_format_list_numbers_open_goals(store)
+  def test_format_list_mentions_closed_count(store)
+  def test_format_list_empty(store)
+  def test_format_list_hides_long_tail(store)
+  def test_format_short_counts(store)
+  def test_voice_add_goal(store)
+  def test_voice_add_without_separator(store)
+  def test_voice_add_duplicate(store)
+  def test_voice_add_without_text_asks(store)
+  def test_voice_list_goals(store)
+  def test_voice_list_alternatives(store)
+  def test_voice_close_by_number(store)
+  def test_voice_close_last(store)
+  def test_voice_close_by_text(store)
+  def test_voice_close_unknown_number(store)
+  def test_voice_close_by_unknown_text(store)
+  def test_voice_remove(store)
+  def test_voice_remove_without_number_asks(store)
+  def test_voice_save_error_is_honest(store, monkeypatch)
+  def test_llm_add_goal(store)
+  def test_llm_add_goal_without_text_asks(store)
+  def test_llm_list_goals(store)
+  def test_llm_close_goal_by_number(store)
+  def test_llm_remove_goal_by_number(store)
+  def test_llm_actions_are_registered()
+  def test_doctor_reports_goals_count(store)
+  def test_doctor_silent_without_goals(store)
+  def test_memory_answer_mentions_goals(store)
+  def test_memory_answer_without_goals_has_no_goals_tail(store)
 ```
 
 **`tests/test_gui_audio.py`**
@@ -5558,6 +5652,10 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_format_review_empty()
   def test_format_review_short_mentions_duplicates()
   def test_format_review_full_lists_categories()
+  def test_format_facts_groups_by_category()
+  def test_format_facts_keeps_values_visible()
+  def test_format_facts_empty_is_empty_string()
+  def test_format_facts_hides_long_category_tail()
 ```
 
 **`tests/test_memory_scope.py`**
@@ -5911,6 +6009,21 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_delete_missing_profile_returns_false(sandbox)
   def test_delete_cannot_escape_profiles_dir(sandbox, tmp_path)
   def test_profile_dir_uses_sanitized_name(sandbox)
+```
+
+**`tests/test_profile_describe.py`**
+
+```
+  # «Что ты обо мне знаешь»: короткий список — плоско, длинный — по группам.
+  class FakeProfile
+    def __init__(self, facts=None, name=None, city=None)
+    def all_facts(self)
+    def get(self, key, default=None)
+  def test_short_list_stays_flat()
+  def test_five_facts_still_flat()
+  def test_long_list_is_grouped()
+  def test_no_facts_but_name()
+  def test_nothing_known_is_honest()
 ```
 
 **`tests/test_prosody.py`**
@@ -6929,7 +7042,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/audio_metrics.py` | 191 | code | Метрики TTS-конвейера: только длительности и ресурсы, без текста. |
 | `jarvis/audio_output.py` | 160 | code | Shared cancellable PCM output for Speaker and the three WAV-based TTS  |
 | `jarvis/barge.py` | 56 | code | Очерёдность разговора при перебивании: чей это голос и можно ли вклини |
-| `jarvis/brain.py` | 1040 | code | LLM-фолбэк: локальная нейронка (Ollama) разбирает команду в структурны |
+| `jarvis/brain.py` | 1061 | code | LLM-фолбэк: локальная нейронка (Ollama) разбирает команду в структурны |
 | `jarvis/cache_maintenance.py` | 76 | code | Чистка устаревшего байткода после обновления файлов приложения. |
 | `jarvis/celebrations.py` | 165 | code | Праздничные триггеры — поздравление с ДР + двойной салют. |
 | `jarvis/cloud_llm.py` | 367 | code | Облачная LLM по HTTP: OpenAI-совместимые API и Anthropic. |
@@ -6939,7 +7052,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/config.py` | 351 | code | Загрузка конфигурации и объект Config в памяти. |
 | `jarvis/config_manager.py` | 156 | code | Единый менеджер записи в config.json. |
 | `jarvis/decision.py` | 307 | code | Решение по распознанной фразе: чёткая команда, нечёткая или не команда |
-| `jarvis/doctor.py` | 309 | code | Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. |
+| `jarvis/doctor.py` | 322 | code | Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. |
 | `jarvis/echo.py` | 512 | code | Opt-in Piper AEC prototype. No devices, drivers or downloads. |
 | `jarvis/echo_loopback.py` | 178 | code | Эталонный сигнал для AEC, когда звук идёт не через наш PCM (этап 4). |
 | `jarvis/echo_trace.py` | 229 | code | Explicitly opted-in, bounded local AEC trace; never uploads audio. |
@@ -6947,6 +7060,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/eventbus.py` | 342 | code | Шина событий Феникса — асинхронная, с ограниченной очередью. |
 | `jarvis/files.py` | 109 | code | Файлы и папки: открыть, посмотреть содержимое, создать. |
 | `jarvis/first_run.py` | 26 | code | Первый запуск — знакомство через LLM-диалог. |
+| `jarvis/goals.py` | 194 | code | Цели пользователя: короткий список того, что он решил сделать. |
 | `jarvis/gui.py` | 2739 | code | GUI Феникса — интерактивное окно на Flet 1.0.3. |
 | `jarvis/gui_audio.py` | 438 | code | Native sound settings. Diagnostics use the existing listener/Speaker,  |
 | `jarvis/gui_cloud.py` | 541 | code | Вкладка «Облако»: провайдер, ключ, приватность и проверка ключа. |
@@ -6971,18 +7085,19 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/__init__.py` | 10 | code | Разбор команд Феникса — пакет. |
 | `jarvis/intents/clarification.py` | 262 | code | Bounded, session-only slot filling shared by GUI and voice. |
 | `jarvis/intents/context.py` | 19 | code | Контекст, который передаётся между стадиями pipeline. |
-| `jarvis/intents/execute.py` | 1065 | code | Dispatch: action → функция-обработчик. |
-| `jarvis/intents/fast/__init__.py` | 91 | code | Реестр быстрых обработчиков. |
+| `jarvis/intents/execute.py` | 1110 | code | Dispatch: action → функция-обработчик. |
+| `jarvis/intents/fast/__init__.py` | 95 | code | Реестр быстрых обработчиков. |
 | `jarvis/intents/fast/correction.py` | 28 | code | Коррекция: «это не то, я сказал логи». |
 | `jarvis/intents/fast/custom.py` | 148 | code | Пользовательские команды: из config.json и из паков. |
 | `jarvis/intents/fast/debug.py` | 48 | code | Диагностика: «что ты слышал», «почему не понял». |
+| `jarvis/intents/fast/goals.py` | 128 | code | Голосовые команды целей: добавить, показать, закрыть, убрать. |
 | `jarvis/intents/fast/history.py` | 73 | code | Голосовые команды поиска по своей истории разговоров. |
-| `jarvis/intents/fast/memory.py` | 83 | code | Управление памятью диалога. |
+| `jarvis/intents/fast/memory.py` | 100 | code | Управление памятью диалога. |
 | `jarvis/intents/fast/music.py` | 38 | code | Музыка — ДО open_fast. |
 | `jarvis/intents/fast/open.py` | 61 | code | Открытие приложений / сайтов / папок / профиля — без LLM. |
 | `jarvis/intents/fast/packs.py` | 26 | code | Паки команд — обёртка с side-effect. |
 | `jarvis/intents/fast/persona.py` | 77 | code | Команды персоны: стиль общения, описание, сброс онбординга. |
-| `jarvis/intents/fast/profile.py` | 191 | code | Профиль: смена, список, факты «запомни: X — Y». |
+| `jarvis/intents/fast/profile.py` | 196 | code | Профиль: смена, список, факты «запомни: X — Y». |
 | `jarvis/intents/fast/screenshot.py` | 26 | code | Скриншот: «сделай скриншот», «открой скриншот». |
 | `jarvis/intents/fast/small_talk.py` | 74 | code | Мелкий разговор: время, дата, «кто ты», праздники. |
 | `jarvis/intents/fast/system.py` | 133 | code | Системные команды: раскладка, громкость, яркость. |
@@ -7025,7 +7140,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/matching.py` | 118 | code | Нечёткое сопоставление речи с названиями: транслитерация + difflib. |
 | `jarvis/memory.py` | 147 | code | Память диалога — на профиль. |
 | `jarvis/memory_context.py` | 124 | code | Query-scoped personal memory. Absence/uncertainty never means 'send ev |
-| `jarvis/memory_policy.py` | 338 | code | Политика памяти фактов: категории, нормализация ключей, дубли. |
+| `jarvis/memory_policy.py` | 364 | code | Политика памяти фактов: категории, нормализация ключей, дубли. |
 | `jarvis/model.py` | 175 | code | Скачивание и распаковка модели Vosk для русского языка (~45 МБ). |
 | `jarvis/modes.py` | 51 | code | Режимы работы Феникса: commands, llm, combo. |
 | `jarvis/mood.py` | 388 | code | Mood — эмоциональное состояние ассистента. |
@@ -7134,8 +7249,9 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_engines.py` | 253 | code | Каталог движков: статусы по файлам/пакетам и установка через явный выз |
 | `tests/test_eventbus.py` | 317 | code | Тесты шины событий: асинхронность, изоляция подписчиков, переполнение. |
 | `tests/test_exit_watchdog.py` | 35 | code | «Выход» из трея обязан завершать процесс даже при зависшем Flet. |
-| `tests/test_fast_registry.py` | 70 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
+| `tests/test_fast_registry.py` | 77 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
 | `tests/test_git_hygiene.py` | 348 | code | Exercise real temporary Git indexes/hooks; never commit or alter the u |
+| `tests/test_goals.py` | 352 | code | Цели: хранение в профиле и голосовые команды. |
 | `tests/test_gui_audio.py` | 335 | code | Native sound settings + real worker boundaries; no microphone or actua |
 | `tests/test_gui_chat.py` | 289 | code | Imported Flet controls + real GUI worker threads; no window, ASR or au |
 | `tests/test_gui_cloud.py` | 225 | code | Вкладка «Облако»: черновик, сохранение, ключ и проверка — без сети и D |
@@ -7166,7 +7282,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_llm_failures.py` | 106 | code | Честные ошибки LLM: человек понимает, что чинить. |
 | `tests/test_loopguard.py` | 145 | code | Тесты стража повторяющихся шагов и его врезки в составные команды. |
 | `tests/test_main_wiring.py` | 202 | code | config → живое ядро: подписчик make_config_listener. |
-| `tests/test_memory_policy.py` | 227 | code | Тесты политики памяти фактов: ключи, категории, дубли, сводка. |
+| `tests/test_memory_policy.py` | 254 | code | Тесты политики памяти фактов: ключи, категории, дубли, сводка. |
 | `tests/test_memory_scope.py` | 132 | code | Personalization should serve a question, not choose its topic. |
 | `tests/test_metrics_report.py` | 84 | code | Сводка tts_metrics: разбор строк и проценты, без запуска приложения. |
 | `tests/test_mic_watchdog.py` | 36 | code | Execute the real watchdog method without importing Windows/audio backe |
@@ -7183,6 +7299,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_piper_pipeline.py` | 75 | code | Piper-стрим: синтез идёт внахлёст с проигрыванием, отмена честная. |
 | `tests/test_plugins.py` | 307 | code | Плагины: манифест, согласие, lifecycle, таймаут, падение и стадия pipe |
 | `tests/test_profile.py` | 100 | code | Профили: защита активного профиля и границы удаления. |
+| `tests/test_profile_describe.py` | 56 | code | «Что ты обо мне знаешь»: короткий список — плоско, длинный — по группа |
 | `tests/test_prosody.py` | 83 | code | Тесты jarvis.prosody — эмоции из голоса (эвристика). |
 | `tests/test_recognition_quality.py` | 362 | code | Recognition policy and integration tested without a microphone or mode |
 | `tests/test_registry.py` | 131 | code | Тесты типизированных реестров: изоляция, приоритеты, запрет дубликатов |
@@ -10048,6 +10165,10 @@ uia_click_button (target — часть имени кнопки)
 uia_active_window (описать активное окно)
 uia_menu (target — путь меню, например «Файл > Сохранить»)
 search_history (query — тема; поиск по прошлым разговорам)
+add_goal (goal — текст цели, например «доделать отчёт»)
+list_goals (открытые цели)
+close_goal (number — номер открытой цели)
+remove_goal (number — номер открытой цели)
 set_profile (key: name|default_city, value — сохранить в профиль)
 get_profile (key: name|default_city — прочитать из профиля)
 answer (reply)
@@ -10154,6 +10275,10 @@ none
 нажми сохранить -> {"action":"uia_click_button","target":"сохранить"}
 что открыто -> {"action":"uia_active_window"}
 что мы обсуждали про драйверы -> {"action":"search_history","query":"драйверы"}
+запиши цель доделать отчёт -> {"action":"add_goal","goal":"доделать отчёт"}
+какие цели -> {"action":"list_goals"}
+закрой цель два -> {"action":"close_goal","number":2}
+удали цель три -> {"action":"remove_goal","number":3}
 включи музыку -> {"steps":[{"action":"open_app","target":"яндекс музыка","minimized":true},{"action":"wait","seconds":6},{"action":"media_key","key":"play"}]}
 расскажи шутку -> {"action":"answer","reply":"Почему медведь не ездит на машине? Потому что нет прав."}
 как дела -> {"action":"answer","reply":"Отлично, сэр. Готов к работе."}
@@ -10222,6 +10347,7 @@ uia_read_window / uia_read_url / uia_read_tab / uia_list_tabs
 uia_close_tab (target) / uia_switch_tab (target)
 uia_click_button (target) / uia_active_window / uia_menu (target)
 search_history (query — тема; поиск по сохранённым разговорам)
+add_goal (goal — текст цели) / list_goals / close_goal (number) / remove_goal (number)
 set_profile (key: name|default_city, value) / get_profile (key: name|default_city)
 answer (reply)
 none
@@ -10253,6 +10379,8 @@ none
 нажми кнопку ок -> uia_click_button target=ок
 что открыто -> uia_active_window
 что мы обсуждали про хостинг -> search_history query=хостинг
+запиши цель доделать отчёт -> add_goal goal=доделать отчёт
+какие цели -> list_goals
 
 === ПРАВИЛА ===
 Не путай погоду и курс.
@@ -10291,7 +10419,9 @@ get_profile (key: name|default_city — прочитать из профиля),
 uia_read_window, uia_read_url, uia_read_tab, uia_list_tabs,
 uia_close_tab (target), uia_switch_tab (target),
 uia_click_button (target), uia_active_window, uia_menu (target),
-search_history (query — тема; поиск по сохранённым разговорам).
+search_history (query — тема; поиск по сохранённым разговорам),
+add_goal (goal — текст цели), list_goals, close_goal (number),
+remove_goal (number).
 
 === ПРОФИЛЬ ===
 Пользователь просит запомнить/поменять → set_profile.
@@ -10321,6 +10451,9 @@ search_history (query — тема; поиск по сохранённым ра�
     «нажми кнопку ок» → {"action":"uia_click_button","target":"ок"}
     «нажми сохранить» → {"action":"uia_click_button","target":"сохранить"}
     «что мы обсуждали про хостинг» → {"action":"search_history","query":"хостинг"}
+    «запиши цель доделать отчёт» → {"action":"add_goal","goal":"доделать отчёт"}
+    «какие цели» → {"action":"list_goals"}
+    «закрой цель два» → {"action":"close_goal","number":2}
     «что открыто» → {"action":"uia_active_window"}
 
 === ДИАЛОГ ===
@@ -10942,6 +11075,11 @@ ACTIONS = {
     "uia_menu",              # клик по меню (target = «Файл > Сохранить»)
     # === Память разговоров ===
     "search_history",        # поиск по сохранённым разговорам (query)
+    # === Цели (словесный список, не задачи) ===
+    "add_goal",              # записать цель (goal)
+    "list_goals",            # открытые цели
+    "close_goal",            # закрыть цель (number)
+    "remove_goal",           # убрать цель (number)
 }
 ```
 
@@ -13061,7 +13199,7 @@ def check_memory() -> Result:
         return _result("memory", FAIL, f"факты не читаются: {exc}")
 
     result = memory_policy.review(facts)
-    detail = f"{result.total} фактов"
+    detail = f"{result.total} фактов" + _goals_note()
     if result.has_duplicates:
         pairs = "; ".join(f"«{a}» и «{b}»" for a, b in result.duplicates[:2])
         return _result(
@@ -13070,6 +13208,19 @@ def check_memory() -> Result:
             f"{detail}, похожие ключи: {pairs} — есть команда «почисти память фактов»",
         )
     return _result("memory", OK, detail)
+
+
+def _goals_note() -> str:
+    """Сколько целей в профиле: это тоже память, но не факты о человеке."""
+    try:
+        from jarvis import goals
+
+        total = len(goals.all_goals())
+        if not total:
+            return ""
+        return f", целей открыто {len(goals.open_goals())} из {total}"
+    except Exception:  # noqa: BLE001 — диагностика не падает
+        return ", цели не читаются"
 
 
 @checks.register("events", priority=80)
@@ -15040,6 +15191,184 @@ def greeting() -> str:
 def mark_done() -> None:
     persona.mark_onboarded()
     log.info("First run: знакомство завершено")
+```
+
+### `jarvis/goals.py`
+
+```python
+"""Цели пользователя: короткий список того, что он решил сделать. ... [11 строк]"""
+
+import logging
+import re
+import time
+
+log = logging.getLogger("jarvis.goals")
+
+MAX_GOALS = 30
+"""Больше не храним: голосовой список из тридцати пунктов уже не список."""
+
+MAX_TEXT = 200
+"""Длина одной цели. Длиннее — уже не «пункт», а заметка."""
+
+_ORDER_WORDS = {
+    "перв": 1,
+    "втор": 2,
+    "трет": 3,
+    "четверт": 4,
+    "пят": 5,
+    "шест": 6,
+    "седьм": 7,
+    "восьм": 8,
+    "девят": 9,
+    "десят": 10,
+}
+
+
+def _norm(text: str) -> str:
+    """Сравнительный вид цели: регистр, ё и лишняя пунктуация не важны."""
+    text = (text or "").strip().lower().replace("ё", "е")
+    text = re.sub(r"[\s,;:—–-]+", " ", text)
+    return text.strip(" .!?…")
+
+
+def _clean(text: str) -> str:
+    """Вид для хранения: без мусорной пунктуации по краям, длина ограничена."""
+    return (text or "").strip().strip(" ").strip(" .,!?…—–-")[:MAX_TEXT]
+
+
+def _as_float(value) -> float:
+    try:
+        return float(value or 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def all_goals() -> list[dict]:
+    """Все цели из профиля, включая закрытые. Битые записи отбрасываются."""
+    from jarvis import profile
+
+    raw = profile.get("goals")
+    if not isinstance(raw, list):
+        return []
+    goals = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        text = _clean(str(item.get("text") or ""))
+        if not text:
+            continue
+        goals.append({
+            "text": text,
+            "created": _as_float(item.get("created")),
+            "closed": _as_float(item.get("closed")),
+        })
+    return goals[:MAX_GOALS]
+
+
+def open_goals(goals: list[dict] | None = None) -> list[dict]:
+    """Только незакрытые цели, в порядке добавления."""
+    items = all_goals() if goals is None else goals
+    return [goal for goal in items if not goal["closed"]]
+
+
+def _save(goals: list[dict]) -> bool:
+    """Атомарная запись через профиль. False — не подтверждаем успех."""
+    from jarvis import profile
+
+    return profile.mutate("goals", lambda _old: goals)
+
+
+def add(text: str) -> tuple[dict | None, str]:
+    """Добавляет цель. Возвращает (цель, причина), причина — для ответа. ... [3 строк]"""
+    clean = _clean(text)
+    if not clean:
+        return None, "empty"
+    goals = all_goals()
+    if any(not goal["closed"] and _norm(goal["text"]) == _norm(clean) for goal in goals):
+        # Не плодим одинаковые открытые цели: «цель доделать отчёт» дважды —
+        # это одна цель, а не две.
+        existing = next(
+            goal for goal in goals
+            if not goal["closed"] and _norm(goal["text"]) == _norm(clean)
+        )
+        return existing, "duplicate"
+    if len(open_goals(goals)) >= MAX_GOALS:
+        return None, "limit"
+    goal = {"text": clean, "created": time.time(), "closed": 0.0}
+    goals.append(goal)
+    if not _save(goals):
+        return None, "error"
+    return goal, "added"
+
+
+def close(number: int) -> tuple[dict | None, str]:
+    """Закрывает цель по номеру в открытом списке. ... [4 строк]"""
+    goals = all_goals()
+    opened = open_goals(goals)
+    if not 1 <= number <= len(opened):
+        return None, "missing"
+    target = opened[number - 1]
+    for goal in goals:
+        if goal is target:
+            goal["closed"] = time.time()
+    if not _save(goals):
+        return None, "error"
+    return target, "closed"
+
+
+def remove(number: int) -> tuple[dict | None, str]:
+    """Удаляет цель по номеру в открытом списке, не закрывая её. ... [3 строк]"""
+    goals = all_goals()
+    opened = open_goals(goals)
+    if not 1 <= number <= len(opened):
+        return None, "missing"
+    target = opened[number - 1]
+    rest = [goal for goal in goals if goal is not target]
+    if not _save(rest):
+        return None, "error"
+    return target, "removed"
+
+
+def parse_number(token: str, total: int = 0) -> int | None:
+    """Номер цели из «2», «вторую», «последнюю». None — не разобрали."""
+    token = _norm(token)
+    if not token:
+        return None
+    if token.isdigit():
+        return int(token)
+    if token.startswith(("последн", "крайн")):
+        return total or None
+    for stem, value in _ORDER_WORDS.items():
+        if token.startswith(stem):
+            return value
+    return None
+
+
+def format_list(goals: list[dict] | None = None, limit: int = 10) -> str:
+    """Ответ на «какие цели»: открытые с номерами и счёт закрытых."""
+    items = all_goals() if goals is None else goals
+    opened = open_goals(items)
+    closed = len(items) - len(opened)
+    if not opened:
+        if closed:
+            return f"Открытых целей нет. Закрыто: {closed}."
+        return "Открытых целей нет. Скажи: «цель — доделать отчёт»."
+    shown = opened[:limit]
+    parts = "; ".join(f"{i}) {goal['text']}" for i, goal in enumerate(shown, 1))
+    tail = ""
+    if len(opened) > len(shown):
+        tail = f" … и ещё {len(opened) - len(shown)}."
+    suffix = f" Закрыто: {closed}." if closed else ""
+    return f"Цели: {parts}.{tail}{suffix}"
+
+
+def format_short(goals: list[dict] | None = None) -> str:
+    """Хвост для сводки: «цели: 2 из 3 открыты»."""
+    items = all_goals() if goals is None else goals
+    opened = open_goals(items)
+    if not items:
+        return "Целей нет."
+    return f"Цели: открыто {len(opened)} из {len(items)}."
 ```
 
 ### `jarvis/gui.py`
@@ -24856,6 +25185,46 @@ def _do_remove_task(handler, intent, target, query):
     return f"Убрал: {task['text']}." if task else f"Задачу «{q}» не нашёл."
 
 
+def _do_add_goal(handler, intent, target, query):
+    """Цель из свободного чата: тот же текст ответа, что у голосовой фразы."""
+    from jarvis.intents.fast.goals import _add
+
+    text = str(intent.get("goal") or intent.get("text") or target or query or "").strip()
+    if not text:
+        return "Какую цель записать? Скажи: «цель — доделать отчёт»."
+    return _add(text)
+
+
+def _do_list_goals(handler, intent, target, query):
+    from jarvis import goals
+
+    return goals.format_list()
+
+
+def _do_close_goal(handler, intent, target, query):
+    from jarvis.intents.fast.goals import goals_fast
+
+    number = intent.get("number")
+    if str(number or "").strip().isdigit():
+        return goals_fast(handler, f"закрой цель {int(number)}")
+    text = str(intent.get("goal") or target or query or "").strip()
+    if not text:
+        return "Какую цель закрыть? Скажи номер: «закрой цель 2»."
+    return goals_fast(handler, f"закрой цель {text}")
+
+
+def _do_remove_goal(handler, intent, target, query):
+    from jarvis.intents.fast.goals import goals_fast
+
+    number = intent.get("number")
+    if str(number or "").strip().isdigit():
+        return goals_fast(handler, f"удали цель {int(number)}")
+    text = str(intent.get("goal") or target or query or "").strip()
+    if not text:
+        return "Какую цель убрать? Скажи номер: «удали цель 2»."
+    return goals_fast(handler, f"удали цель {text}")
+
+
 def _do_clear_tasks(handler, intent, target, query):
     n = tasks.clear_all()
     return f"Очищено задач: {n}." if n else "Список и так пуст."
@@ -25321,6 +25690,11 @@ _DISPATCH = {
     "done_task":          _do_done_task,
     "remove_task":        _do_remove_task,
     "clear_tasks":        _do_clear_tasks,
+    # Цели — словесный список, не задачи: свой ключ профиля и свой словарь.
+    "add_goal":           _do_add_goal,
+    "list_goals":         _do_list_goals,
+    "close_goal":         _do_close_goal,
+    "remove_goal":        _do_remove_goal,
     "open_config":        _do_open_config,
     "open_log":           _do_open_log,
     "open_profile":       _do_open_profile,
@@ -25357,6 +25731,7 @@ from jarvis.intents.fast.open import open_fast, open_profile_fast
 from jarvis.intents.fast.voices import voices_fast
 from jarvis.intents.fast.packs import packs_fast
 from jarvis.intents.fast.timers import timers_fast
+from jarvis.intents.fast.goals import goals_fast
 from jarvis.intents.fast.tasks import tasks_fast
 from jarvis.intents.fast.persona import persona_fast
 from jarvis.intents.fast.profile import profile_fast
@@ -25385,6 +25760,9 @@ _HANDLERS = (
     ("voices", 80, voices_fast),
     ("packs", 90, packs_fast),
     ("timers", 100, timers_fast),
+    # Цели выше задач: «добавь цель доделать отчёт» не должно стать
+    # задачей списка «добавь цель доделать отчёт».
+    ("goals", 105, goals_fast),
     ("tasks", 110, tasks_fast),
     ("persona", 120, persona_fast),
     ("profile", 130, profile_fast),
@@ -25646,6 +26024,133 @@ def debug_fast(handler, cmd: str) -> str | None:
     return None
 ```
 
+### `jarvis/intents/fast/goals.py`
+
+```python
+"""Голосовые команды целей: добавить, показать, закрыть, убрать. ... [6 строк]"""
+
+import re
+
+from jarvis import goals
+
+_GOAL_WORD = re.compile(r"\bцел(?:ь|и|ью)\b")
+
+_CLOSE_VERBS = re.compile(
+    r"^(?:закрой|закрыть|отметь|пометь|выполнил|выполнила|сделал|сделала|готово)\s+(.+)$"
+)
+_REMOVE_VERBS = re.compile(r"^(?:удали|убери|сними)\s+(.+)$")
+_ADD_VERBS = re.compile(
+    r"^(?:(?:добавь|запиши|поставь|внеси|новая|новую|моя)\s+)?цел(?:ь|и|ью)"
+    r"\s*(?:[:\-—–]\s*)?(.*)$"
+)
+
+
+def _payload(match) -> str:
+    return (match.group(1) or "").strip(" .,!?:;—–-")
+
+
+def _slot(token: str) -> str:
+    """«цель 2» и «последнюю цель» → то, что относится к номеру/тексту."""
+    token = token.strip(" ,.!?:;—–-")
+    token = re.sub(r"^цел(?:ь|и|ью)\b\s*", "", token)
+    token = re.sub(r"\s+цел(?:ь|и|ью)$", "", token)
+    return token.strip(" ,.!?:;—–-")
+
+
+def goals_fast(handler, cmd: str) -> str | None:
+    if re.search(r"(какие|мои)\s+цел", cmd) \
+            or re.search(r"список\s+цел", cmd) \
+            or re.search(r"что\s+у\s+меня\s+в\s+целях", cmd) \
+            or cmd == "цели":
+        return goals.format_list()
+
+    # «цель 2 выполнена» — форма с глаголом в конце.
+    m = re.match(r"^цел(?:ь|и)\s+(.+?)\s+(?:выполнена|выполнено|закрыта|сделана|готова)$", cmd)
+    if m:
+        return _close(_payload(m))
+
+    m = _CLOSE_VERBS.match(cmd)
+    if m:
+        raw = m.group(1)
+        if _GOAL_WORD.search(raw):
+            return _close(_slot(raw))
+
+    m = _REMOVE_VERBS.match(cmd)
+    if m:
+        raw = m.group(1)
+        if _GOAL_WORD.search(raw):
+            return _remove(_slot(raw))
+
+    m = _ADD_VERBS.match(cmd)
+    if m:
+        text = _payload(m)
+        if text:
+            return _add(text)
+        return "Какую цель записать? Скажи: «цель — доделать отчёт»."
+
+    if re.match(r"^(?:добавь|запиши|поставь|внеси|новая|новую)\s+цел(?:ь|и|ью)$", cmd):
+        return "Какую цель записать? Скажи: «цель — доделать отчёт»."
+
+    return None
+
+
+def _add(text: str) -> str:
+    goal, reason = goals.add(text)
+    if reason == "added":
+        number = len(goals.open_goals())
+        return f"Записал цель {number}: {goal['text']}."
+    if reason == "duplicate":
+        return f"Эта цель уже есть: {goal['text']}."
+    if reason == "limit":
+        return (f"Целей уже {goals.MAX_GOALS} — больше не храню. "
+                "Закрой или убери что-нибудь.")
+    if reason == "error":
+        return "Не удалось сохранить цель. Изменение не подтверждено."
+    return "Не расслышал цель. Повтори, пожалуйста."
+
+
+def _close(token: str) -> str:
+    total = len(goals.open_goals())
+    number = goals.parse_number(token, total)
+    if number is None:
+        return _close_by_text(token)
+    goal, reason = goals.close(number)
+    if reason == "closed":
+        left = len(goals.open_goals())
+        tail = f" Осталось открытых: {left}." if left else " Открытых целей не осталось."
+        return f"Цель {number} закрыта: {goal['text']}.{tail}"
+    if reason == "error":
+        return "Не удалось сохранить изменения целей. Закрытие не подтверждено."
+    return f"Цели {number} в открытом списке нет. Открытых: {total}."
+
+
+def _close_by_text(text: str) -> str:
+    wanted = text.strip(" ,.:!?")
+    if not wanted:
+        return "Какую цель закрыть? Скажи номер: «закрой цель 2»."
+    for number, goal in enumerate(goals.open_goals(), 1):
+        if goal["text"].lower().startswith(wanted.lower()):
+            closed, reason = goals.close(number)
+            if reason == "closed":
+                return f"Цель {number} закрыта: {closed['text']}."
+            return "Не удалось сохранить изменения целей. Закрытие не подтверждено."
+    return f"Цель «{wanted}» не нашла."
+
+
+def _remove(token: str) -> str:
+    total = len(goals.open_goals())
+    number = goals.parse_number(token, total)
+    if number is None:
+        return "Какую цель убрать? Скажи номер: «удали цель 2»."
+    goal, reason = goals.remove(number)
+    if reason == "removed":
+        left = len(goals.open_goals())
+        return f"Убрал цель: {goal['text']}. Осталось открытых: {left}."
+    if reason == "error":
+        return "Не удалось сохранить изменения целей. Удаление не подтверждено."
+    return f"Цели {number} в открытом списке нет. Открытых: {total}."
+```
+
 ### `jarvis/intents/fast/history.py`
 
 ```python
@@ -25765,9 +26270,21 @@ def memory_fast(handler, cmd: str) -> str | None:
         mm = handler.config.get("memory_max", 100)
         lc = handler.config.get("llm_context_messages", 20)
         return (f"Память: {mm} сообщений, контекст LLM — {lc}."
-                + _rag_status() + _facts_status())
+                + _rag_status() + _facts_status() + _goals_status())
 
     return None
+
+
+def _goals_status() -> str:
+    """Хвост к ответу «какая память»: сколько целей открыто. ... [5 строк]"""
+    try:
+        from jarvis import goals
+        if not goals.all_goals():
+            return ""
+        return " " + goals.format_short()
+    except Exception:
+        log.exception("Не удалось посчитать цели")
+        return ""
 
 
 def _facts_status() -> str:
@@ -26173,8 +26690,13 @@ def _describe_known(profile_module) -> str:
     if city:
         parts.append(f"твой город — {city}")
     if facts:
-        facts_str = "; ".join(f"{k} — {v}" for k, v in facts.items())
-        parts.append(f"Знаю: {facts_str}")
+        if len(facts) <= 5:
+            facts_str = "; ".join(f"{k} — {v}" for k, v in facts.items())
+            parts.append(f"Знаю: {facts_str}")
+        else:
+            # Длинный список голосом не разобрать: группируем по категориям.
+            from jarvis import memory_policy
+            parts.append(f"Знаю. {memory_policy.format_facts(facts)}")
     if not parts:
         return "Пока ничего о тебе не знаю."
     return ". ".join(parts) + "."
@@ -31605,6 +32127,26 @@ def format_review(result: Review, *, short: bool = False) -> str:
     return head + " Дублей нет."
 
 
+def format_facts(facts: Dict[str, str], *, per_category: int = 6) -> str:
+    """Факты по категориям — для «что ты обо мне знаешь» при длинном списке. ... [5 строк]"""
+    facts = facts or {}
+    if not facts:
+        return ""
+    buckets: Dict[str, List[str]] = {}
+    for key, value in facts.items():
+        category = categorize(str(key), str(value))
+        buckets.setdefault(category, []).append(f"{key} — {value}")
+
+    ordered = sorted(buckets.items(), key=lambda item: (-len(item[1]), item[0]))
+    parts = []
+    for category, items in ordered:
+        shown = items[:per_category]
+        tail = f" … и ещё {len(items) - len(shown)}" if len(items) > len(shown) else ""
+        label = CATEGORY_LABELS.get(category, category)
+        parts.append(f"{label}: " + "; ".join(shown) + tail)
+    return ". ".join(parts)
+
+
 def dedupe_keys(facts: Dict[str, str]) -> Tuple[Dict[str, str], List[Tuple[str, str]]]:
     """Схлопывает ключи-синонимы: остаётся один ключ, значения сливаются. ... [5 строк]"""
     facts = dict(facts or {})
@@ -31636,6 +32178,7 @@ __all__ = [
     "apply_write",
     "categorize",
     "dedupe_keys",
+    "format_facts",
     "format_review",
     "lemmas",
     "normalize_key",
@@ -53068,6 +53611,7 @@ EXPECTED_ORDER = (
     "voices",
     "packs",
     "timers",
+    "goals",
     "tasks",
     "persona",
     "profile",
@@ -53102,6 +53646,12 @@ def test_history_sits_below_profile_and_above_memory():
     """«Что ты знаешь обо мне» — профиль; «что мы обсуждали» — история."""
     names = [name for name, _fn in fast.build_registry(object())]
     assert names.index("profile") < names.index("history") < names.index("memory")
+
+
+def test_goals_sit_above_tasks():
+    """«Добавь цель …» — цель, а не задача списка: глагол один и тот же."""
+    names = [name for name, _fn in fast.build_registry(object())]
+    assert names.index("goals") < names.index("tasks")
 
 
 def test_registry_is_stable_across_calls():
@@ -53468,6 +54018,359 @@ def test_snapshot_text_and_size_are_eol_independent(repo):
     asset.write_bytes(b'<svg>\n<!-- actual change -->\n</svg>\n')
     snapshot(repo)
     assert (repo / "SNAPSHOT.md").read_text(encoding="utf-8") != before
+```
+
+### `tests/test_goals.py`
+
+```python
+"""Цели: хранение в профиле и голосовые команды. ... [4 строк]"""
+
+import copy
+
+import pytest
+
+from jarvis import goals, profile
+from jarvis.intents.fast.goals import goals_fast
+
+
+@pytest.fixture()
+def store(monkeypatch):
+    """Профиль в памяти: ключа goals может не быть вовсе."""
+    data = {}
+    writes = []
+
+    def _get(key, default=None):
+        return data[key] if key in data else default
+
+    def _mutate(key, func):
+        writes.append(key)
+        try:
+            data[key] = func(copy.deepcopy(data.get(key)))
+        except KeyError:
+            return False
+        return True
+
+    monkeypatch.setattr(profile, "get", _get)
+    monkeypatch.setattr(profile, "mutate", _mutate)
+    return data, writes
+
+
+class FakeHandler:
+    """goals_fast не использует handler: параметр нужен для сигнатуры."""
+
+    config = {}
+
+
+def say(cmd):
+    return goals_fast(FakeHandler(), cmd)
+
+
+# ----------------------------------------------------------------------
+# Хранение
+# ----------------------------------------------------------------------
+
+def test_add_persists_goal(store):
+    data, writes = store
+    goal, reason = goals.add("доделать отчёт")
+
+    assert reason == "added"
+    assert goal["text"] == "доделать отчёт"
+    assert [g["text"] for g in data["goals"]] == ["доделать отчёт"]
+    assert writes == ["goals"]
+
+
+def test_add_strips_junk_and_truncates(store):
+    goal, reason = goals.add("  доделать отчёт!!!  ")
+    assert reason == "added"
+    assert goal["text"] == "доделать отчёт"
+
+
+def test_add_empty_is_rejected(store):
+    data, writes = store
+    assert goals.add("   ") == (None, "empty")
+    assert "goals" not in data
+    assert writes == []
+
+
+def test_duplicate_open_goal_is_not_stored_twice(store):
+    data, _ = store
+    goals.add("доделать отчёт")
+    goal, reason = goals.add("Доделать отчёт.")
+
+    assert reason == "duplicate"
+    assert goal["text"] == "доделать отчёт"
+    assert len(data["goals"]) == 1
+
+
+def test_closed_goal_can_be_added_again(store):
+    """Закрытая цель не мешает завести такую же новую: работа повторяется."""
+    goals.add("доделать отчёт")
+    goals.close(1)
+    _goal, reason = goals.add("доделать отчёт")
+    assert reason == "added"
+
+
+def test_close_marks_time_and_keeps_goal(store):
+    data, _ = store
+    goals.add("доделать отчёт")
+    closed, reason = goals.close(1)
+
+    assert reason == "closed"
+    assert closed["closed"] > 0
+    assert len(data["goals"]) == 1
+    assert goals.open_goals() == []
+
+
+def test_close_missing_number_is_honest(store):
+    assert goals.close(3) == (None, "missing")
+
+
+def test_remove_drops_goal_entirely(store):
+    data, _ = store
+    goals.add("доделать отчёт")
+    removed, reason = goals.remove(1)
+
+    assert reason == "removed"
+    assert removed["text"] == "доделать отчёт"
+    assert data["goals"] == []
+
+
+def test_remove_missing_number_is_honest(store):
+    assert goals.remove(1) == (None, "missing")
+
+
+def test_store_failure_is_not_success(store, monkeypatch):
+    monkeypatch.setattr(profile, "mutate", lambda key, func: False)
+    assert goals.add("доделать отчёт") == (None, "error")
+    assert goals.close(1) == (None, "missing")
+
+
+def test_limit_blocks_new_goals(store):
+    for i in range(goals.MAX_GOALS):
+        assert goals.add(f"цель {i}")[1] == "added"
+    assert goals.add("лишняя") == (None, "limit")
+
+
+def test_broken_entries_are_ignored(store):
+    data, _ = store
+    data["goals"] = ["строка", {"text": ""}, {"text": "  "}, {"текст": "нет текста"},
+                     {"text": "настоящая"}]
+    assert [g["text"] for g in goals.all_goals()] == ["настоящая"]
+
+
+def test_all_goals_survives_non_list(store):
+    data, _ = store
+    data["goals"] = {"text": "не список"}
+    assert goals.all_goals() == []
+
+
+def test_parse_number_digits_and_words(store):
+    assert goals.parse_number("2") == 2
+    assert goals.parse_number("вторую") == 2
+    assert goals.parse_number("третьей") == 3
+    assert goals.parse_number("последнюю", 4) == 4
+    assert goals.parse_number("отчёт") is None
+
+
+def test_format_list_numbers_open_goals(store):
+    goals.add("доделать отчёт")
+    goals.add("позвонить маме")
+    text = goals.format_list()
+
+    assert text.startswith("Цели: 1) доделать отчёт; 2) позвонить маме.")
+    assert "Закрыто" not in text
+
+
+def test_format_list_mentions_closed_count(store):
+    goals.add("доделать отчёт")
+    goals.add("позвонить маме")
+    goals.close(1)
+    text = goals.format_list()
+
+    assert text.startswith("Цели: 1) позвонить маме.")
+    assert "Закрыто: 1." in text
+
+
+def test_format_list_empty(store):
+    assert "нет" in goals.format_list().lower()
+
+
+def test_format_list_hides_long_tail(store):
+    for i in range(12):
+        goals.add(f"дело {i}")
+    text = goals.format_list()
+    assert "ещё 2" in text
+
+
+def test_format_short_counts(store):
+    goals.add("доделать отчёт")
+    goals.add("позвонить маме")
+    goals.close(1)
+    assert "открыто 1 из 2" in goals.format_short()
+
+
+# ----------------------------------------------------------------------
+# Голосовые команды
+# ----------------------------------------------------------------------
+
+def test_voice_add_goal(store):
+    assert say("цель — доделать отчёт") == "Записал цель 1: доделать отчёт."
+
+
+def test_voice_add_without_separator(store):
+    assert "доделать отчёт" in say("добавь цель доделать отчёт")
+
+
+def test_voice_add_duplicate(store):
+    say("цель доделать отчёт")
+    assert say("новая цель доделать отчёт") == "Эта цель уже есть: доделать отчёт."
+
+
+def test_voice_add_without_text_asks(store):
+    assert "Какую цель" in say("добавь цель")
+
+
+def test_voice_list_goals(store):
+    say("цель доделать отчёт")
+    assert say("какие цели") == "Цели: 1) доделать отчёт."
+
+
+def test_voice_list_alternatives(store):
+    say("цель доделать отчёт")
+    for phrase in ("мои цели", "список целей", "что у меня в целях", "цели"):
+        assert "доделать отчёт" in say(phrase), phrase
+
+
+def test_voice_close_by_number(store):
+    say("цель доделать отчёт")
+    say("цель позвонить маме")
+    assert say("закрой цель 1") == (
+        "Цель 1 закрыта: доделать отчёт. Осталось открытых: 1."
+    )
+
+
+def test_voice_close_last(store):
+    say("цель доделать отчёт")
+    assert "Цель 1 закрыта" in say("закрой последнюю цель")
+
+
+def test_voice_close_by_text(store):
+    say("цель доделать отчёт")
+    assert say("цель 1 выполнена") == "Цель 1 закрыта: доделать отчёт. Открытых целей не осталось."
+
+
+def test_voice_close_unknown_number(store):
+    say("цель доделать отчёт")
+    assert say("закрой цель 5") == "Цели 5 в открытом списке нет. Открытых: 1."
+
+
+def test_voice_close_by_unknown_text(store):
+    say("цель доделать отчёт")
+    assert "не нашла" in say("закрой цель помыть посуду")
+
+
+def test_voice_remove(store):
+    say("цель доделать отчёт")
+    assert say("удали цель 1") == "Убрал цель: доделать отчёт. Осталось открытых: 0."
+
+
+def test_voice_remove_without_number_asks(store):
+    say("цель доделать отчёт")
+    assert "Какую цель" in say("удали цель")
+
+
+def test_voice_save_error_is_honest(store, monkeypatch):
+    monkeypatch.setattr(goals, "_save", lambda goals_list: False)
+    assert "не подтверждено" in say("цель доделать отчёт")
+
+
+# ----------------------------------------------------------------------
+# Действия LLM (brain → execute): те же тексты, что у голосовых фраз
+# ----------------------------------------------------------------------
+
+def test_llm_add_goal(store):
+    from jarvis.intents.execute import _do_add_goal
+
+    assert _do_add_goal(None, {"goal": "доделать отчёт"}, "", "") == (
+        "Записал цель 1: доделать отчёт."
+    )
+
+
+def test_llm_add_goal_without_text_asks(store):
+    from jarvis.intents.execute import _do_add_goal
+
+    assert "Какую цель" in _do_add_goal(None, {}, "", "")
+
+
+def test_llm_list_goals(store):
+    from jarvis.intents.execute import _do_list_goals
+
+    goals.add("доделать отчёт")
+    assert _do_list_goals(None, {}, "", "") == "Цели: 1) доделать отчёт."
+
+
+def test_llm_close_goal_by_number(store):
+    from jarvis.intents.execute import _do_close_goal
+
+    goals.add("доделать отчёт")
+    assert _do_close_goal(None, {"number": 1}, "", "") == (
+        "Цель 1 закрыта: доделать отчёт. Открытых целей не осталось."
+    )
+
+
+def test_llm_remove_goal_by_number(store):
+    from jarvis.intents.execute import _do_remove_goal
+
+    goals.add("доделать отчёт")
+    assert _do_remove_goal(None, {"number": "1"}, "", "") == (
+        "Убрал цель: доделать отчёт. Осталось открытых: 0."
+    )
+
+
+def test_llm_actions_are_registered():
+    from jarvis import brain
+    from jarvis.intents import execute
+
+    for action in ("add_goal", "list_goals", "close_goal", "remove_goal"):
+        assert action in brain.ACTIONS
+        assert action in execute._DISPATCH
+
+
+# ----------------------------------------------------------------------
+# doctor и «какая память»
+# ----------------------------------------------------------------------
+
+def test_doctor_reports_goals_count(store):
+    from jarvis import doctor
+
+    goals.add("доделать отчёт")
+    goals.add("позвонить маме")
+    goals.close(1)
+
+    result = doctor.check_memory()
+    assert result.status == doctor.OK
+    assert "целей открыто 1 из 2" in result.detail
+
+
+def test_doctor_silent_without_goals(store):
+    from jarvis import doctor
+
+    assert "целей" not in doctor.check_memory().detail
+
+
+def test_memory_answer_mentions_goals(store):
+    from jarvis.intents.fast.memory import memory_fast
+
+    goals.add("доделать отчёт")
+    text = memory_fast(FakeHandler(), "какая память")
+    assert "Цели: открыто 1 из 1." in text
+
+
+def test_memory_answer_without_goals_has_no_goals_tail(store):
+    from jarvis.intents.fast.memory import memory_fast
+
+    text = memory_fast(FakeHandler(), "какая память")
+    assert "Цели" not in text
 ```
 
 ### `tests/test_gui_audio.py`
@@ -61161,6 +62064,33 @@ def test_format_review_full_lists_categories():
     assert "Помню 3 фактов" in text
     assert "о тебе" in text
     assert "предпочтения" in text
+
+
+def test_format_facts_groups_by_category():
+    facts = {"имя": "Максим", "город": "Казань", "любимая игра": "Дота",
+             "видеокарта": "RTX 3060", "собака": "Рекс"}
+    text = policy.format_facts(facts)
+
+    assert "о тебе и близких: имя — Максим" in text
+    assert "места: город — Казань" in text
+    assert "предпочтения: любимая игра — Дота" in text
+    # Категории отделены точкой: голосом слышна граница.
+    assert ". " in text
+
+
+def test_format_facts_keeps_values_visible():
+    text = policy.format_facts({"город": "Казань"})
+    assert text == "места: город — Казань"
+
+
+def test_format_facts_empty_is_empty_string():
+    assert policy.format_facts({}) == ""
+
+
+def test_format_facts_hides_long_category_tail():
+    facts = {f"друг{i}": f"человек{i}" for i in range(9)}
+    text = policy.format_facts(facts, per_category=3)
+    assert "и ещё 6" in text
 ```
 
 ### `tests/test_memory_scope.py`
@@ -64433,6 +65363,62 @@ def test_profile_dir_uses_sanitized_name(sandbox):
     path = profile.profile_dir()
 
     assert path.name == profile._sanitize("Максим") == "maksim"
+```
+
+### `tests/test_profile_describe.py`
+
+```python
+"""«Что ты обо мне знаешь»: короткий список — плоско, длинный — по группам. ... [5 строк]"""
+
+from jarvis.intents.fast.profile import _describe_known
+
+
+class FakeProfile:
+    def __init__(self, facts=None, name=None, city=None):
+        self._facts = facts or {}
+        self._name = name
+        self._city = city
+
+    def all_facts(self):
+        return self._facts
+
+    def get(self, key, default=None):
+        if key == "name":
+            return self._name
+        if key == "default_city":
+            return self._city
+        return default
+
+
+def test_short_list_stays_flat():
+    text = _describe_known(FakeProfile({"город": "Казань"}))
+    assert text == "Знаю: город — Казань."
+
+
+def test_five_facts_still_flat():
+    facts = {f"ключ{i}": f"значение{i}" for i in range(5)}
+    text = _describe_known(FakeProfile(facts))
+    assert text.startswith("Знаю: ")
+    assert ":" not in text[len("Знаю: "):].replace(" — ", "")
+
+
+def test_long_list_is_grouped():
+    facts = {"имя": "Максим", "город": "Казань", "работа": "программист",
+             "любимая еда": "пицца", "видеокарта": "RTX 3060", "собака": "Рекс"}
+    text = _describe_known(FakeProfile(facts))
+
+    assert text.startswith("Знаю. ")
+    assert "о тебе и близких: имя — Максим" in text
+    assert "места: город — Казань" in text
+
+
+def test_no_facts_but_name():
+    text = _describe_known(FakeProfile({}, name="Максим"))
+    assert text == "Тебя зовут Максим."
+
+
+def test_nothing_known_is_honest():
+    assert _describe_known(FakeProfile({})) == "Пока ничего о тебе не знаю."
 ```
 
 ### `tests/test_prosody.py`
@@ -76151,7 +77137,7 @@ certifi>=2024.8.30
 
 - Тесты Феникса
   - Текущее состояние — Windows, выпуск 2.2.0 (13.11.2026)
-    - Известное ограничение среды: `uia_tabs` и `uia_tabs2`
+    - `uia_tabs` и `uia_tabs2`: было ограничение, стала исправленная причина
   - Экспериментальный AEC Piper — текущая проверка
   - Пакет надёжности запуска Windows — предыдущая проверка
   - Общий bootstrap Python + Ollama
@@ -76212,7 +77198,7 @@ certifi>=2024.8.30
   - Проверки и передача
   - Поиск по прошлым диалогам и память
 
-#### `ARCHITECTURE.md` — 67 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `ARCHITECTURE.md` — 68 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - 🏗 Архитектура «Феникс»
   - 📑 Содержание
@@ -76234,6 +77220,7 @@ certifi>=2024.8.30
   - 📡 Шина событий
   - 🩺 Сводка готовности
   - 🧾 Политика памяти фактов
+  - 🎯 Цели
   - 👤 Универсальный профиль (`set_profile` / `get_profile`)
   - 🎙 Распознавание: эскалация на второй движок (этап 3)
   - 🔊 Эхо и перебивание (этап 4)
@@ -76253,7 +77240,6 @@ certifi>=2024.8.30
     - Трей
     - Темы GUI
     - Подписки GUI
-    - Вкладка «Микрофон»
 
 #### `CI.md` — 16 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -76532,7 +77518,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 17 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 18 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -76542,6 +77528,7 @@ certifi>=2024.8.30
     - Прогон 30.11.2026: шина событий, реестры, поиск, doctor
     - Известное ограничение среды: стресс-тест, `uia_tabs` и `uia_tabs2` — причина найдена
     - Прогон 30.11.2026 (продолжение): политика памяти и нативный UIA
+    - Прогон 30.11.2026 (ночь): звук вживую и цели
     - Что не проверено вживую
   - Что это за комплект (прежний, до выпуска 2.2.0)
   - Прежняя переносимая проверка (Linux)
@@ -76700,7 +77687,7 @@ certifi>=2024.8.30
   - Ручная приёмка Windows
   - Границы проверки
 
-#### `docs/USER_GUIDE.md` — 57 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/USER_GUIDE.md` — 58 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Руководство пользователя · Феникс
   - Навигация
@@ -76728,6 +77715,7 @@ certifi>=2024.8.30
   - 📦 Паки команд
   - 👥 Мультипрофиль
   - 💭 Память диалога
+  - 🎯 Цели
   - ↩️ Отмена действий
   - 🔒 Пароль на опасные
   - 🔢 Числа и чтение текста
@@ -76741,7 +77729,6 @@ certifi>=2024.8.30
   - 🎨 Темы GUI
   - 🎉 Поздравление с ДР
   - 📝 Логи
-  - 🌤 Погода и курс валют
 
 #### `docs/WHISPER_STARTUP_DLL_FIX.md` — 6 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -76823,4 +77810,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 305, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 309, data: 60, doc: 57, pack: 5. Режим `lean`._

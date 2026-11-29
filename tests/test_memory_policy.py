@@ -225,3 +225,30 @@ def test_format_review_full_lists_categories():
     assert "Помню 3 фактов" in text
     assert "о тебе" in text
     assert "предпочтения" in text
+
+
+def test_format_facts_groups_by_category():
+    facts = {"имя": "Максим", "город": "Казань", "любимая игра": "Дота",
+             "видеокарта": "RTX 3060", "собака": "Рекс"}
+    text = policy.format_facts(facts)
+
+    assert "о тебе и близких: имя — Максим" in text
+    assert "места: город — Казань" in text
+    assert "предпочтения: любимая игра — Дота" in text
+    # Категории отделены точкой: голосом слышна граница.
+    assert ". " in text
+
+
+def test_format_facts_keeps_values_visible():
+    text = policy.format_facts({"город": "Казань"})
+    assert text == "места: город — Казань"
+
+
+def test_format_facts_empty_is_empty_string():
+    assert policy.format_facts({}) == ""
+
+
+def test_format_facts_hides_long_category_tail():
+    facts = {f"друг{i}": f"человек{i}" for i in range(9)}
+    text = policy.format_facts(facts, per_category=3)
+    assert "и ещё 6" in text

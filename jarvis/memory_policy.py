@@ -293,6 +293,31 @@ def format_review(result: Review, *, short: bool = False) -> str:
     return head + " Дублей нет."
 
 
+def format_facts(facts: Dict[str, str], *, per_category: int = 6) -> str:
+    """Факты по категориям — для «что ты обо мне знаешь» при длинном списке.
+
+    Плоский перечень из десяти фактов голосом не разобрать: слушатель теряет,
+    где кончилось одно и началось другое. Группировка даёт паузы и смысл.
+    Внутри категории порядок — как в профиле (то есть как записывали).
+    """
+    facts = facts or {}
+    if not facts:
+        return ""
+    buckets: Dict[str, List[str]] = {}
+    for key, value in facts.items():
+        category = categorize(str(key), str(value))
+        buckets.setdefault(category, []).append(f"{key} — {value}")
+
+    ordered = sorted(buckets.items(), key=lambda item: (-len(item[1]), item[0]))
+    parts = []
+    for category, items in ordered:
+        shown = items[:per_category]
+        tail = f" … и ещё {len(items) - len(shown)}" if len(items) > len(shown) else ""
+        label = CATEGORY_LABELS.get(category, category)
+        parts.append(f"{label}: " + "; ".join(shown) + tail)
+    return ". ".join(parts)
+
+
 def dedupe_keys(facts: Dict[str, str]) -> Tuple[Dict[str, str], List[Tuple[str, str]]]:
     """Схлопывает ключи-синонимы: остаётся один ключ, значения сливаются.
 
@@ -329,6 +354,7 @@ __all__ = [
     "apply_write",
     "categorize",
     "dedupe_keys",
+    "format_facts",
     "format_review",
     "lemmas",
     "normalize_key",

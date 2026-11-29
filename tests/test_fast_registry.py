@@ -21,6 +21,7 @@ EXPECTED_ORDER = (
     "voices",
     "packs",
     "timers",
+    "goals",
     "tasks",
     "persona",
     "profile",
@@ -55,6 +56,12 @@ def test_history_sits_below_profile_and_above_memory():
     """«Что ты знаешь обо мне» — профиль; «что мы обсуждали» — история."""
     names = [name for name, _fn in fast.build_registry(object())]
     assert names.index("profile") < names.index("history") < names.index("memory")
+
+
+def test_goals_sit_above_tasks():
+    """«Добавь цель …» — цель, а не задача списка: глагол один и тот же."""
+    names = [name for name, _fn in fast.build_registry(object())]
+    assert names.index("goals") < names.index("tasks")
 
 
 def test_registry_is_stable_across_calls():

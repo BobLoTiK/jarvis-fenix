@@ -124,6 +124,10 @@ uia_click_button (target — часть имени кнопки)
 uia_active_window (описать активное окно)
 uia_menu (target — путь меню, например «Файл > Сохранить»)
 search_history (query — тема; поиск по прошлым разговорам)
+add_goal (goal — текст цели, например «доделать отчёт»)
+list_goals (открытые цели)
+close_goal (number — номер открытой цели)
+remove_goal (number — номер открытой цели)
 set_profile (key: name|default_city, value — сохранить в профиль)
 get_profile (key: name|default_city — прочитать из профиля)
 answer (reply)
@@ -230,6 +234,10 @@ none
 нажми сохранить -> {"action":"uia_click_button","target":"сохранить"}
 что открыто -> {"action":"uia_active_window"}
 что мы обсуждали про драйверы -> {"action":"search_history","query":"драйверы"}
+запиши цель доделать отчёт -> {"action":"add_goal","goal":"доделать отчёт"}
+какие цели -> {"action":"list_goals"}
+закрой цель два -> {"action":"close_goal","number":2}
+удали цель три -> {"action":"remove_goal","number":3}
 включи музыку -> {"steps":[{"action":"open_app","target":"яндекс музыка","minimized":true},{"action":"wait","seconds":6},{"action":"media_key","key":"play"}]}
 расскажи шутку -> {"action":"answer","reply":"Почему медведь не ездит на машине? Потому что нет прав."}
 как дела -> {"action":"answer","reply":"Отлично, сэр. Готов к работе."}
@@ -298,6 +306,7 @@ uia_read_window / uia_read_url / uia_read_tab / uia_list_tabs
 uia_close_tab (target) / uia_switch_tab (target)
 uia_click_button (target) / uia_active_window / uia_menu (target)
 search_history (query — тема; поиск по сохранённым разговорам)
+add_goal (goal — текст цели) / list_goals / close_goal (number) / remove_goal (number)
 set_profile (key: name|default_city, value) / get_profile (key: name|default_city)
 answer (reply)
 none
@@ -329,6 +338,8 @@ none
 нажми кнопку ок -> uia_click_button target=ок
 что открыто -> uia_active_window
 что мы обсуждали про хостинг -> search_history query=хостинг
+запиши цель доделать отчёт -> add_goal goal=доделать отчёт
+какие цели -> list_goals
 
 === ПРАВИЛА ===
 Не путай погоду и курс.
@@ -367,7 +378,9 @@ get_profile (key: name|default_city — прочитать из профиля),
 uia_read_window, uia_read_url, uia_read_tab, uia_list_tabs,
 uia_close_tab (target), uia_switch_tab (target),
 uia_click_button (target), uia_active_window, uia_menu (target),
-search_history (query — тема; поиск по сохранённым разговорам).
+search_history (query — тема; поиск по сохранённым разговорам),
+add_goal (goal — текст цели), list_goals, close_goal (number),
+remove_goal (number).
 
 === ПРОФИЛЬ ===
 Пользователь просит запомнить/поменять → set_profile.
@@ -397,6 +410,9 @@ search_history (query — тема; поиск по сохранённым ра�
     «нажми кнопку ок» → {"action":"uia_click_button","target":"ок"}
     «нажми сохранить» → {"action":"uia_click_button","target":"сохранить"}
     «что мы обсуждали про хостинг» → {"action":"search_history","query":"хостинг"}
+    «запиши цель доделать отчёт» → {"action":"add_goal","goal":"доделать отчёт"}
+    «какие цели» → {"action":"list_goals"}
+    «закрой цель два» → {"action":"close_goal","number":2}
     «что открыто» → {"action":"uia_active_window"}
 
 === ДИАЛОГ ===
@@ -1037,4 +1053,9 @@ ACTIONS = {
     "uia_menu",              # клик по меню (target = «Файл > Сохранить»)
     # === Память разговоров ===
     "search_history",        # поиск по сохранённым разговорам (query)
+    # === Цели (словесный список, не задачи) ===
+    "add_goal",              # записать цель (goal)
+    "list_goals",            # открытые цели
+    "close_goal",            # закрыть цель (number)
+    "remove_goal",           # убрать цель (number)
 }

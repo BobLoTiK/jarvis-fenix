@@ -184,8 +184,13 @@ def _describe_known(profile_module) -> str:
     if city:
         parts.append(f"твой город — {city}")
     if facts:
-        facts_str = "; ".join(f"{k} — {v}" for k, v in facts.items())
-        parts.append(f"Знаю: {facts_str}")
+        if len(facts) <= 5:
+            facts_str = "; ".join(f"{k} — {v}" for k, v in facts.items())
+            parts.append(f"Знаю: {facts_str}")
+        else:
+            # Длинный список голосом не разобрать: группируем по категориям.
+            from jarvis import memory_policy
+            parts.append(f"Знаю. {memory_policy.format_facts(facts)}")
     if not parts:
         return "Пока ничего о тебе не знаю."
     return ". ".join(parts) + "."

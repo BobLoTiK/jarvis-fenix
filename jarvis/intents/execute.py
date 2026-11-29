@@ -578,6 +578,46 @@ def _do_remove_task(handler, intent, target, query):
     return f"Убрал: {task['text']}." if task else f"Задачу «{q}» не нашёл."
 
 
+def _do_add_goal(handler, intent, target, query):
+    """Цель из свободного чата: тот же текст ответа, что у голосовой фразы."""
+    from jarvis.intents.fast.goals import _add
+
+    text = str(intent.get("goal") or intent.get("text") or target or query or "").strip()
+    if not text:
+        return "Какую цель записать? Скажи: «цель — доделать отчёт»."
+    return _add(text)
+
+
+def _do_list_goals(handler, intent, target, query):
+    from jarvis import goals
+
+    return goals.format_list()
+
+
+def _do_close_goal(handler, intent, target, query):
+    from jarvis.intents.fast.goals import goals_fast
+
+    number = intent.get("number")
+    if str(number or "").strip().isdigit():
+        return goals_fast(handler, f"закрой цель {int(number)}")
+    text = str(intent.get("goal") or target or query or "").strip()
+    if not text:
+        return "Какую цель закрыть? Скажи номер: «закрой цель 2»."
+    return goals_fast(handler, f"закрой цель {text}")
+
+
+def _do_remove_goal(handler, intent, target, query):
+    from jarvis.intents.fast.goals import goals_fast
+
+    number = intent.get("number")
+    if str(number or "").strip().isdigit():
+        return goals_fast(handler, f"удали цель {int(number)}")
+    text = str(intent.get("goal") or target or query or "").strip()
+    if not text:
+        return "Какую цель убрать? Скажи номер: «удали цель 2»."
+    return goals_fast(handler, f"удали цель {text}")
+
+
 def _do_clear_tasks(handler, intent, target, query):
     n = tasks.clear_all()
     return f"Очищено задач: {n}." if n else "Список и так пуст."
@@ -1043,6 +1083,11 @@ _DISPATCH = {
     "done_task":          _do_done_task,
     "remove_task":        _do_remove_task,
     "clear_tasks":        _do_clear_tasks,
+    # Цели — словесный список, не задачи: свой ключ профиля и свой словарь.
+    "add_goal":           _do_add_goal,
+    "list_goals":         _do_list_goals,
+    "close_goal":         _do_close_goal,
+    "remove_goal":        _do_remove_goal,
     "open_config":        _do_open_config,
     "open_log":           _do_open_log,
     "open_profile":       _do_open_profile,

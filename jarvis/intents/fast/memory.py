@@ -53,9 +53,26 @@ def memory_fast(handler, cmd: str) -> str | None:
         mm = handler.config.get("memory_max", 100)
         lc = handler.config.get("llm_context_messages", 20)
         return (f"Память: {mm} сообщений, контекст LLM — {lc}."
-                + _rag_status() + _facts_status())
+                + _rag_status() + _facts_status() + _goals_status())
 
     return None
+
+
+def _goals_status() -> str:
+    """Хвост к ответу «какая память»: сколько целей открыто.
+
+    Цели — не факты, но тоже память о том, что человек решил сделать, и
+    искать их в ответе «какая память» законно. Молчим, если целей нет:
+    пустая строка лучше, чем «Цели: 0».
+    """
+    try:
+        from jarvis import goals
+        if not goals.all_goals():
+            return ""
+        return " " + goals.format_short()
+    except Exception:
+        log.exception("Не удалось посчитать цели")
+        return ""
 
 
 def _facts_status() -> str:
