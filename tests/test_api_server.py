@@ -98,7 +98,7 @@ def test_health_and_capabilities(server):
     assert health["version"] == "9.9.9"
     status, caps = get(api, "/v1/capabilities")
     assert status == 200
-    assert set(caps["capabilities"]) == {"health", "capabilities", "turn", "pending"}
+    assert set(caps["capabilities"]) == {"health", "capabilities", "turn", "pending", "jobs"}
     assert caps["auth"] == "bearer" and caps["stream"] is False
     assert "профиль не уходит" in caps["privacy"]
 

@@ -20,6 +20,11 @@
     GET  /v1/capabilities  -> {"schema":1,"capabilities":[...],"auth":"bearer",...}
     POST /v1/turn          -> {"session_id":"...","text":"..."}
                            <- {"status":"ok","pending":false,"text":"..."}
+    POST /v1/jobs          -> {"session_id":"...","text":"..."}
+                           <- 202 {"job_id":"...","status":"queued"}
+    GET  /v1/jobs          -> {"jobs":[...],"stats":{...}}
+    GET  /v1/jobs/<id>     -> {"id","status","output","result",...}
+    DELETE /v1/jobs/<id>   -> {"status","cancel_requested":true,...}
 
 Ответ на пароль/вопрос:``{"status":"pending","pending":"question"|"password"}``.
 """
@@ -35,6 +40,8 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from jarvis import background
+
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 SCHEMA = 1
@@ -42,7 +49,7 @@ MAX_BODY_BYTES = 16 * 1024
 MAX_TEXT = 4000
 MAX_SESSION = 128
 TOKEN_NAME = "api_token"
-CAPABILITIES = ("health", "capabilities", "turn", "pending")
+CAPABILITIES = ("health", "capabilities", "turn", "pending", "jobs")
 
 log = logging.getLogger("jarvis.api_server")
 
@@ -199,6 +206,14 @@ class _Handler(BaseHTTPRequestHandler):
             return {}
         return data if isinstance(data, dict) else {}
 
+    def _job_id(self) -> str:
+        """/v1/jobs/<id> -> id (пустая строка, если это не задача)."""
+        path = self.path.split("?", 1)[0]
+        prefix = "/v1/jobs/"
+        if not path.startswith(prefix):
+            return ""
+        return path[len(prefix):][:64]
+
     def _base(self) -> dict:
         return {"schema": SCHEMA, "server": "phoenix"}
 
@@ -208,6 +223,14 @@ class _Handler(BaseHTTPRequestHandler):
         owner = self._owner()
         if not self._authorized():
             return self._send(401, {"error": "нужен заголовок Authorization: Bearer <токен>"})
+        path = self.path.split("?", 1)[0]
+        if path == "/v1/jobs":
+            payload, code = owner.jobs_payload()
+            return self._send(code, payload)
+        job_id = self._job_id()
+        if job_id:
+            payload, code = owner.job_payload(job_id)
+            return self._send(code, payload)
         if self.path == "/v1/health":
             payload = self._base()
             payload.update({"status": "ok", "version": owner.version,
@@ -226,7 +249,8 @@ class _Handler(BaseHTTPRequestHandler):
         owner = self._owner()
         if not self._authorized():
             return self._send(401, {"error": "нужен заголовок Authorization: Bearer <токен>"})
-        if self.path != "/v1/turn":
+        path = self.path.split("?", 1)[0]
+        if path not in ("/v1/turn", "/v1/jobs"):
             return self._send(404, {"error": "not found"})
         data = self._body()
         if not data:
@@ -237,7 +261,19 @@ class _Handler(BaseHTTPRequestHandler):
         text = normalize_text(data.get("text"))
         if not text:
             return self._send(400, {"error": "text обязателен"})
+        if path == "/v1/jobs":
+            return self._send(202, owner.start_job(session, text))
         owner.handle_turn(self, session, text)
+
+    def do_DELETE(self) -> None:
+        owner = self._owner()
+        if not self._authorized():
+            return self._send(401, {"error": "нужен заголовок Authorization: Bearer <токен>"})
+        job_id = self._job_id()
+        if not job_id:
+            return self._send(404, {"error": "not found"})
+        payload, code = owner.cancel_job(job_id)
+        self._send(code, payload)
 
 
 class _Server(ThreadingHTTPServer):
@@ -255,8 +291,10 @@ class ApiServer:
     """Локальный сервер API. Живёт, пока его не остановят или не закроют Феникса."""
 
     def __init__(self, handler, *, port=None, token=None, host=HOST,
-                 version=None, collect=None):
+                 version=None, collect=None, jobs=None):
         self.handler = handler
+        # Свой менеджер можно подменить в тестах; по умолчанию общий.
+        self.jobs = jobs if jobs is not None else background.manager()
         self.host = HOST  # только петля: значение снаружи не принимается
         self.port = normalize_port(port)
         self.token = normalize_token(token)
@@ -321,23 +359,24 @@ class ApiServer:
 
     # --- повороты диалога ------------------------------------------
 
-    def handle_turn(self, http, session: str, text: str) -> None:
-        """Один ход: pending-статус, вызов ядра и безопасный ответ."""
+    def turn_payload(self, session: str, text: str) -> tuple[dict, int]:
+        """Один ход без HTTP: общий путь для /v1/turn и фоновой задачи."""
         pending = _pending_kind(self.handler)
         if pending == "password":
-            return http._send(200, {
+            return {
                 "schema": SCHEMA, "session_id": session, "status": "pending",
                 "pending": "password", "text":
-                    "Пароль через API не вводится — подтвердите действие в окне Феникса."})
+                    "Пароль через API не вводится — подтвердите действие в окне Феникса.",
+            }, 200
         with self._lock:
             started = time.monotonic()
             try:
                 reply = self.handler.handle(text)
             except Exception:
                 log.exception("API: handle упал")
-                return http._send(500, {"schema": SCHEMA, "session_id": session,
-                                        "status": "error",
-                                        "error": "внутренняя ошибка Феникса"})
+                return {"schema": SCHEMA, "session_id": session,
+                        "status": "error",
+                        "error": "внутренняя ошибка Феникса"}, 500
             answer = self._collect(reply)
             if getattr(reply, "is_stream", False) and answer and hasattr(self.handler, "finalize_stream"):
                 try:
@@ -350,6 +389,53 @@ class ApiServer:
         if after:
             payload.update({"status": "pending", "pending": after,
                             "text": _pending_text(self.handler) or answer})
-            return http._send(200, payload)
-        payload.update({"status": "ok", "pending": False, "text": answer})
-        return http._send(200, payload)
+        else:
+            payload.update({"status": "ok", "pending": False, "text": answer})
+        return payload, 200
+
+    def handle_turn(self, http, session: str, text: str) -> None:
+        """Один ход: pending-статус, вызов ядра и безопасный ответ."""
+        payload, code = self.turn_payload(session, text)
+        http._send(code, payload)
+
+    # --- фоновые задачи --------------------------------------------
+
+    def start_job(self, session: str, text: str, name: str = "api-turn") -> dict:
+        """Ставит ход диалога фоновой задачей и сразу возвращает id."""
+        task = self.jobs.submit(name, lambda job: self._run_job(job, session, text))
+        return {"schema": SCHEMA, "job_id": task.id, "status": task.status}
+
+    def _run_job(self, job, session: str, text: str) -> dict:
+        if job.cancelled:
+            job.note("остановлено до начала")
+            return {}
+        job.note("выполняю ход")
+        payload, _code = self.turn_payload(session, text)
+        if job.cancelled:
+            job.note("остановлено: ответ отброшен")
+            return {}
+        job.note(f"готово: {payload.get('status', 'ok')}")
+        return payload
+
+    def jobs_payload(self) -> tuple[dict, int]:
+        tasks = [task.as_dict() for task in self.jobs.list()]
+        return {"schema": SCHEMA, "jobs": tasks, "stats": self.jobs.stats()}, 200
+
+    def job_payload(self, job_id: str) -> tuple[dict, int]:
+        task = self.jobs.get(job_id)
+        if task is None:
+            return {"schema": SCHEMA, "error": "задача не найдена"}, 404
+        payload = {"schema": SCHEMA}
+        payload.update(task.as_dict())
+        return payload, 200
+
+    def cancel_job(self, job_id: str) -> tuple[dict, int]:
+        task = self.jobs.cancel(job_id)
+        if task is None:
+            return {"schema": SCHEMA, "error": "задача не найдена"}, 404
+        return {
+            "schema": SCHEMA, "job_id": task.id, "status": task.status,
+            "cancel_requested": task.cancel_requested,
+            "note": "остановка кооперативная: начатый ход не прерывается, "
+                    "ответ будет отброшен",
+        }, 200

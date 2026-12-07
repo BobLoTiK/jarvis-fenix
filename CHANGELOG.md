@@ -76,6 +76,15 @@
   а секрет не уходит провайдеру. Режимы `redact` (по умолчанию), `warn`,
   `block`; пустой или сломанный сканер — отказ, а не тихий проход.
   Найденное попадает в шину событием `SECURITY_ALERT` без самого текста.
+- `jarvis/background.py` — фоновые задачи: id, вывод порциями, ожидание,
+  остановка. Менеджер потоков с лимитом вывода и хранением последних
+  завершённых задач; `TASK_STARTED`/`TASK_FINISHED`/`TASK_CANCELLED` в шину
+  (только id, имя и статус). Отмена кооперативная: начатый ход не
+  прерывается, результат отменённой задачи отбрасывается.
+- Локальный API: `POST /v1/jobs` (ход фоном), `GET /v1/jobs`,
+  `GET /v1/jobs/<id>`, `DELETE /v1/jobs/<id>`; `capabilities` теперь
+  включает `jobs`. Синхронный `/v1/turn` не изменился: оба пути используют
+  один `turn_payload`.
 - Тесты: `test_eventbus.py`, `test_registry.py`, `test_doctor.py`,
   `test_history_search.py`, `test_loopguard.py`, `test_fast_registry.py`,
   `test_memory_policy.py`, `test_learning_policy.py` (132 теста).
@@ -84,6 +93,9 @@
 - Тесты меток и шлюза: `test_taint.py` (19), `test_boundary.py` (14),
   `test_execute_taint.py` (8), `test_cloud_boundary.py` (5) — секрет не
   доходит до обработчика, провайдера и журнала; сломанный сканер — отказ.
+- Тесты фоновых задач: `test_background.py` (16) и `test_api_jobs.py` (9) —
+  задача завершается и падает без исключений наружу, вывод и хранение
+  ограничены, отмена честная, работают права и валидация API.
 
 ### Изменено
 

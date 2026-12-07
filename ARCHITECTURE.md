@@ -119,6 +119,7 @@ jarvis/
 ├── fact_gate.py      — гейт фактов: что из ответа LLM можно писать в память
 ├── taint.py          — метки данных и политика стоков (секрет не уходит)
 ├── boundary.py       — шлюз на выходе: redact/warn/block, fail-closed
+├── background.py     — фоновые задачи: id, вывод, ожидание, отмена
 ├── goals.py          — цели пользователя в профиле: запись, закрытие, лимит
 ├── doctor.py         — `python -m jarvis.doctor`: сводка готовности, код возврата
 ├── intents/          — пакет (после рефакторинга)
@@ -358,6 +359,28 @@ CloudLLM._post(...)
 Режим шлюза по умолчанию `redact`; `warn` и `block` — параметр
 `BoundaryGuard`. Отличие от OpenJarvis осознанное: отсутствие сканера —
 отказ, а не «работаем без сканеров».
+
+---
+
+## ⏳ Фоновые задачи (background)
+
+> **Долгий ход не держит соединение.** У работы есть id, вывод порциями,
+> ожидание и просьба об остановке.
+
+~~~~
+POST /v1/jobs {session_id, text}
+   └── background.manager().submit("api-turn", fn)
+         ├── Task(id, status, output[], result, error)
+         ├── поток-демон выполняет fn(task) → turn_payload(...)
+         └── события TASK_STARTED / TASK_FINISHED / TASK_CANCELLED
+GET /v1/jobs, GET /v1/jobs/<id>, DELETE /v1/jobs/<id>
+~~~~
+
+Отмена кооперативная: `handler.handle` нельзя безопасно выдернуть на
+середине, поэтому задача помечается `cancelled`, а её результат
+отбрасывается (`_run_job` проверяет `job.cancelled` до и после хода).
+Вывод ограничен `MAX_OUTPUT_LINES`, завершённые задачи — до `MAX_FINISHED`.
+В событиях нет ни текста запроса, ни ответа.
 
 ---
 
@@ -1341,6 +1364,7 @@ actions.spec_from_string(s)
 | `fact_gate` | `fact_gate.py` | Гейт фактов: инъекции и секреты не попадают в память |
 | `taint` | `taint.py` | Метки данных и политика стоков (секрет не уходит) |
 | `boundary` | `boundary.py` | Шлюз на выходе: redact/warn/block, fail-closed |
+| `background` | `background.py` | Фоновые задачи: id, вывод, ожидание, отмена |
 | `first_run` | `jarvis/first_run.py` | greeting, `is_first_run`, `mark_done` |
 | `PROJECT.md` | `PROJECT.md` (корень) | источник правды: инварианты, правила, история ошибок |
 

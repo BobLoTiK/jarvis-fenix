@@ -62,6 +62,9 @@ class EventType(str, Enum):
     LOOP_GUARD_TRIGGERED = "loop_guard_triggered"
     DOCTOR_RUN = "doctor_run"
     SECURITY_ALERT = "security_alert"
+    TASK_STARTED = "task_started"
+    TASK_FINISHED = "task_finished"
+    TASK_CANCELLED = "task_cancelled"
 
 
 @dataclass(frozen=True, slots=True)

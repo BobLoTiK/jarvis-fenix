@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=faab067388273506` · режим `lean` · файлов `442` · строк `83681` · источник `3867 КБ`
+`sha256=1d09eb8de318b893` · режим `lean` · файлов `445` · строк `84466` · источник `3899 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -127,6 +127,15 @@ venv, каталог пользователя, конфиг (без значен
 JSON остаётся валидным. Пустой или сломанный сканер — отказ (fail-closed),
 а не тихий проход: это осознанное отличие от OpenJarvis. Проверено 46
 тестами; живой облачный провайдер не вызывался.
+
+Фоновые задачи есть в исходниках: `jarvis/background.py` — менеджер с id,
+выводом порциями, ожиданием и остановкой. Локальный API получил
+`POST /v1/jobs`, `GET /v1/jobs`, `GET /v1/jobs/<id>` и `DELETE /v1/jobs/<id>`;
+синхронный `/v1/turn` остался прежним и идёт через тот же `turn_payload`.
+Отмена кооперативная: уже начатый ход не прерывается, отменённый результат
+отбрасывается. Вывод задач ограничен, завершённые хранятся до лимита, в шину
+уходят только id, имя и статус. Проверено 25 тестами, включая живой HTTP на
+`127.0.0.1`.
 
 Локальный стык API есть в исходниках: `jarvis/api_server.py` (только
 `127.0.0.1`, флаг `api_enabled` по умолчанию **выключен**, порт `api_port`,
@@ -655,7 +664,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── release.yml  (334 стр)
 │   │   ├── test.yml  (71 стр)
 ├── AGENTS.md  (95 стр)
-├── ARCHITECTURE.md  (1544 стр)
+├── ARCHITECTURE.md  (1568 стр)
 ├── assets/
 │   ├── nonverbal/
 │   │   ├── README.md  (40 стр)
@@ -701,11 +710,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (388 стр)
+│   ├── HANDOFF_VALIDATION.md  (410 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (621 стр)
+│   ├── NEXT_STEPS.md  (628 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -722,7 +731,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1363 стр)
+│   ├── USER_GUIDE.md  (1383 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -740,7 +749,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── __main__.py  (9 стр)
 │   ├── actions.py  (1521 стр)
 │   ├── aec_backend.py  (52 стр)
-│   ├── api_server.py  (355 стр)
+│   ├── api_server.py  (441 стр)
 │   ├── apps.py  (114 стр)
 │   ├── asr_router.py  (271 стр)
 │   ├── assets/
@@ -766,6 +775,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   │   ├── timer-light.svg  (1 стр)
 │   ├── audio_metrics.py  (191 стр)
 │   ├── audio_output.py  (160 стр)
+│   ├── background.py  (237 стр)
 │   ├── barge.py  (56 стр)
 │   ├── boundary.py  (232 стр)
 │   ├── brain.py  (1061 стр)
@@ -783,7 +793,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── echo_loopback.py  (178 стр)
 │   ├── echo_trace.py  (229 стр)
 │   ├── engines.py  (533 стр)
-│   ├── eventbus.py  (343 стр)
+│   ├── eventbus.py  (346 стр)
 │   ├── fact_gate.py  (240 стр)
 │   ├── files.py  (109 стр)
 │   ├── first_run.py  (26 стр)
@@ -927,8 +937,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── system.json  (17 стр)
 │   ├── work.json  (11 стр)
 ├── phoenix_app.py  (11 стр)
-├── PLAN.md  (135 стр)
-├── PROJECT.md  (625 стр)
+├── PLAN.md  (136 стр)
+├── PROJECT.md  (634 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
 ├── README.md  (332 стр)
@@ -993,11 +1003,13 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── stress_intents.py  (552 стр)
 │   ├── test_actions_brightness.py  (61 стр)
 │   ├── test_aec_backend.py  (57 стр)
+│   ├── test_api_jobs.py  (158 стр)
 │   ├── test_api_server.py  (355 стр)
 │   ├── test_asr_router.py  (203 стр)
 │   ├── test_audio_metrics.py  (100 стр)
 │   ├── test_audio_regression.py  (556 стр)
 │   ├── test_audit_regressions.py  (265 стр)
+│   ├── test_background.py  (218 стр)
 │   ├── test_barge_policy.py  (99 стр)
 │   ├── test_bootstrap_ollama_config.py  (126 стр)
 │   ├── test_boundary.py  (149 стр)
@@ -1223,14 +1235,20 @@ Non-verbal/микрофон/установщик по-прежнему треб�
     def log_message(self, fmt, *args)
     def do_GET(self)
     def do_POST(self)
+    def do_DELETE(self)
   class _Server(ThreadingHTTPServer)
   class ApiServer
-    def __init__(self, handler, *, port=None, token=None, host=HOST, version=None, collect=None)
+    def __init__(self, handler, *, port=None, token=None, host=HOST, version=None, collect=None, jobs=None)
     def running(self)
     def url(self)
     def start(self)
     def stop(self)
+    def turn_payload(self, session: str, text: str)
     def handle_turn(self, http, session: str, text: str)
+    def start_job(self, session: str, text: str, name: str='api-turn')
+    def jobs_payload(self)
+    def job_payload(self, job_id: str)
+    def cancel_job(self, job_id: str)
 ```
 
 **`jarvis/apps.py`**
@@ -1294,6 +1312,35 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def mix_reaction(audio, rate, reaction)
   def encode_wav(audio, rate)
   def play_wav(wav_bytes, token, reaction=None, *, echo=None, timeline=None)
+```
+
+**`jarvis/background.py`**
+
+```
+  # Фоновые задачи: id, вывод порциями, ожидание, остановка.
+  STATUS_QUEUED = ...
+  STATUS_RUNNING = ...
+  STATUS_DONE = ...
+  STATUS_FAILED = ...
+  STATUS_CANCELLED = ...
+  ACTIVE = ...
+  MAX_OUTPUT_LINES = ...
+  MAX_FINISHED = ...
+  class Task
+    def active(self)
+    def cancelled(self)
+    def note(self, line: str)
+    def as_dict(self)
+  class TaskManager
+    def __init__(self, max_finished: int=MAX_FINISHED)
+    def submit(self, name: str, fn: Callable[[Task], Any])
+    def get(self, task_id: str)
+    def list(self, active_only: bool=False)
+    def wait(self, task_id: str, timeout: Optional[float]=None)
+    def cancel(self, task_id: str)
+    def stats(self)
+  def manager()
+  def reset()
 ```
 
 **`jarvis/barge.py`**
@@ -4075,6 +4122,30 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_backend_names_are_stable()
 ```
 
+**`tests/test_api_jobs.py`**
+
+```
+  # Фоновые ходы через локальный API: id, опрос, остановка, права.
+  TOKEN = ...
+  class FakeHandler
+    def __init__(self)
+    def handle(self, text)
+  def free_port()
+  def server()
+  def request(api, path, *, method='GET', payload=None, token=TOKEN)
+  def request_error(api, path, *, method='GET', payload=None, token=TOKEN)
+  def wait_job(api, job_id, statuses=('done', 'failed', 'cancelled'), timeout=5.0)
+  def test_capabilities_include_jobs(server)
+  def test_job_starts_and_finishes(server)
+  def test_unknown_job_is_404(server)
+  def test_jobs_list_and_stats(server)
+  def test_cancel_while_running_is_honest(server)
+  def test_cancel_unknown_job_is_404(server)
+  def test_job_requires_token(server)
+  def test_job_validation(server)
+  def test_sync_turn_still_works(server)
+```
+
 **`tests/test_api_server.py`**
 
 ```
@@ -4233,6 +4304,30 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_voice_input_redacts_gui_and_skips_observer()
   def test_gui_input_redacts_history(tmp_path)
   def test_stt_does_not_retain_sensitive_recognition(caplog)
+```
+
+**`tests/test_background.py`**
+
+```
+  # Фоновые задачи: id, вывод, ожидание, отмена и событие в шине.
+  def clean_bus()
+  def wait_status(task, manager, statuses, timeout=2.0)
+  def test_task_runs_to_done_and_keeps_result()
+  def test_task_writes_output_chunks()
+  def test_output_is_bounded()
+  def test_empty_and_none_lines_ignored()
+  def test_failure_is_recorded_not_raised()
+  def test_one_failure_does_not_stop_other_tasks()
+  def test_cancel_before_finish_marks_cancelled()
+  def test_cancel_unknown_task_returns_none()
+  def test_get_unknown_task_returns_none()
+  def test_wait_timeout_returns_active_task()
+  def test_list_and_active_only()
+  def test_finished_tasks_are_pruned()
+  def test_stats_counts_states()
+  def test_started_and_finished_events()
+  def test_cancel_publishes_event()
+  def test_as_dict_is_json_ready()
 ```
 
 **`tests/test_barge_policy.py`**
@@ -7331,11 +7426,12 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/__main__.py` | 9 | code |  |
 | `jarvis/actions.py` | 1521 | code | Действия: запуск приложений, открытие сайтов, скриншоты, медиа, печать |
 | `jarvis/aec_backend.py` | 52 | code | Выбор backend'а AEC: свой (`native`) или WebRTC (`webrtc`). |
-| `jarvis/api_server.py` | 355 | code | Локальный HTTP-стык Феникса: `health` / `capabilities` / `turn`. |
+| `jarvis/api_server.py` | 441 | code | Локальный HTTP-стык Феникса: `health` / `capabilities` / `turn`. |
 | `jarvis/apps.py` | 114 | code | Каталог известных приложений: как их зовут голосом, как открыть и как  |
 | `jarvis/asr_router.py` | 271 | code | Эскалация распознавания: если первому движку не поверили — спросить вт |
 | `jarvis/audio_metrics.py` | 191 | code | Метрики TTS-конвейера: только длительности и ресурсы, без текста. |
 | `jarvis/audio_output.py` | 160 | code | Shared cancellable PCM output for Speaker and the three WAV-based TTS  |
+| `jarvis/background.py` | 237 | code | Фоновые задачи: id, вывод порциями, ожидание, остановка. |
 | `jarvis/barge.py` | 56 | code | Очерёдность разговора при перебивании: чей это голос и можно ли вклини |
 | `jarvis/boundary.py` | 232 | code | BoundaryGuard — единая точка контроля исходящих данных. |
 | `jarvis/brain.py` | 1061 | code | LLM-фолбэк: локальная нейронка (Ollama) разбирает команду в структурны |
@@ -7353,7 +7449,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/echo_loopback.py` | 178 | code | Эталонный сигнал для AEC, когда звук идёт не через наш PCM (этап 4). |
 | `jarvis/echo_trace.py` | 229 | code | Explicitly opted-in, bounded local AEC trace; never uploads audio. |
 | `jarvis/engines.py` | 533 | code | Каталог движков Феникса: что скачано, что включено и чем доустановить. |
-| `jarvis/eventbus.py` | 343 | code | Шина событий Феникса — асинхронная, с ограниченной очередью. |
+| `jarvis/eventbus.py` | 346 | code | Шина событий Феникса — асинхронная, с ограниченной очередью. |
 | `jarvis/fact_gate.py` | 240 | code | Гейт фактов: что из извлечённого моделью можно писать в память Феникса |
 | `jarvis/files.py` | 109 | code | Файлы и папки: открыть, посмотреть содержимое, создать. |
 | `jarvis/first_run.py` | 26 | code | Первый запуск — знакомство через LLM-диалог. |
@@ -7517,11 +7613,13 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/stress_intents.py` | 552 | code | Стресс-тест Феникса: ровно 102 разных ситуаций без микрофона и сети. |
 | `tests/test_actions_brightness.py` | 61 | code | Яркость: опрос DDC/CI не должен подвешивать голосовой ответ. |
 | `tests/test_aec_backend.py` | 57 | code | Выбор backend'а AEC: native по умолчанию, честный отказ от webrtc. |
+| `tests/test_api_jobs.py` | 158 | code | Фоновые ходы через локальный API: id, опрос, остановка, права. |
 | `tests/test_api_server.py` | 355 | code | Локальный стык API: живой HTTP на 127.0.0.1, авторизация, pending, при |
 | `tests/test_asr_router.py` | 203 | code | Эскалация ASR: табличные тесты роутера на фейковых движках, без моделе |
 | `tests/test_audio_metrics.py` | 100 | code | Метрики TTS-конвейера: чистая логика, без аудиоустройств и сети. |
 | `tests/test_audio_regression.py` | 556 | code | Fast contracts only: fake decoders are NOT an audio quality measuremen |
 | `tests/test_audit_regressions.py` | 265 | code | Regression tests for the six audited bugs and related edge cases. |
+| `tests/test_background.py` | 218 | code | Фоновые задачи: id, вывод, ожидание, отмена и событие в шине. |
 | `tests/test_barge_policy.py` | 99 | code | Правило очерёдности разговора: таблица вердиктов и один хук в Listener |
 | `tests/test_bootstrap_ollama_config.py` | 126 | code | Real config JSON and project atomic writer; never uses personal settin |
 | `tests/test_boundary.py` | 149 | code | BoundaryGuard: шлюз на выходе. Сломанный сканер — отказ, а не проход. |
@@ -9142,7 +9240,7 @@ def resolve(config, *, importer=None) -> BackendChoice:
 ### `jarvis/api_server.py`
 
 ```python
-"""Локальный HTTP-стык Феникса: `health` / `capabilities` / `turn`. ... [24 строк]"""
+"""Локальный HTTP-стык Феникса: `health` / `capabilities` / `turn`. ... [29 строк]"""
 
 from __future__ import annotations
 
@@ -9155,6 +9253,8 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from jarvis import background
+
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 SCHEMA = 1
@@ -9162,7 +9262,7 @@ MAX_BODY_BYTES = 16 * 1024
 MAX_TEXT = 4000
 MAX_SESSION = 128
 TOKEN_NAME = "api_token"
-CAPABILITIES = ("health", "capabilities", "turn", "pending")
+CAPABILITIES = ("health", "capabilities", "turn", "pending", "jobs")
 
 log = logging.getLogger("jarvis.api_server")
 
@@ -9319,6 +9419,14 @@ class _Handler(BaseHTTPRequestHandler):
             return {}
         return data if isinstance(data, dict) else {}
 
+    def _job_id(self) -> str:
+        """/v1/jobs/<id> -> id (пустая строка, если это не задача)."""
+        path = self.path.split("?", 1)[0]
+        prefix = "/v1/jobs/"
+        if not path.startswith(prefix):
+            return ""
+        return path[len(prefix):][:64]
+
     def _base(self) -> dict:
         return {"schema": SCHEMA, "server": "phoenix"}
 
@@ -9328,6 +9436,14 @@ class _Handler(BaseHTTPRequestHandler):
         owner = self._owner()
         if not self._authorized():
             return self._send(401, {"error": "нужен заголовок Authorization: Bearer <токен>"})
+        path = self.path.split("?", 1)[0]
+        if path == "/v1/jobs":
+            payload, code = owner.jobs_payload()
+            return self._send(code, payload)
+        job_id = self._job_id()
+        if job_id:
+            payload, code = owner.job_payload(job_id)
+            return self._send(code, payload)
         if self.path == "/v1/health":
             payload = self._base()
             payload.update({"status": "ok", "version": owner.version,
@@ -9346,7 +9462,8 @@ class _Handler(BaseHTTPRequestHandler):
         owner = self._owner()
         if not self._authorized():
             return self._send(401, {"error": "нужен заголовок Authorization: Bearer <токен>"})
-        if self.path != "/v1/turn":
+        path = self.path.split("?", 1)[0]
+        if path not in ("/v1/turn", "/v1/jobs"):
             return self._send(404, {"error": "not found"})
         data = self._body()
         if not data:
@@ -9357,7 +9474,19 @@ class _Handler(BaseHTTPRequestHandler):
         text = normalize_text(data.get("text"))
         if not text:
             return self._send(400, {"error": "text обязателен"})
+        if path == "/v1/jobs":
+            return self._send(202, owner.start_job(session, text))
         owner.handle_turn(self, session, text)
+
+    def do_DELETE(self) -> None:
+        owner = self._owner()
+        if not self._authorized():
+            return self._send(401, {"error": "нужен заголовок Authorization: Bearer <токен>"})
+        job_id = self._job_id()
+        if not job_id:
+            return self._send(404, {"error": "not found"})
+        payload, code = owner.cancel_job(job_id)
+        self._send(code, payload)
 
 
 class _Server(ThreadingHTTPServer):
@@ -9371,8 +9500,10 @@ class ApiServer:
     """Локальный сервер API. Живёт, пока его не остановят или не закроют Феникса."""
 
     def __init__(self, handler, *, port=None, token=None, host=HOST,
-                 version=None, collect=None):
+                 version=None, collect=None, jobs=None):
         self.handler = handler
+        # Свой менеджер можно подменить в тестах; по умолчанию общий.
+        self.jobs = jobs if jobs is not None else background.manager()
         self.host = HOST  # только петля: значение снаружи не принимается
         self.port = normalize_port(port)
         self.token = normalize_token(token)
@@ -9437,23 +9568,24 @@ class ApiServer:
 
     # --- повороты диалога ------------------------------------------
 
-    def handle_turn(self, http, session: str, text: str) -> None:
-        """Один ход: pending-статус, вызов ядра и безопасный ответ."""
+    def turn_payload(self, session: str, text: str) -> tuple[dict, int]:
+        """Один ход без HTTP: общий путь для /v1/turn и фоновой задачи."""
         pending = _pending_kind(self.handler)
         if pending == "password":
-            return http._send(200, {
+            return {
                 "schema": SCHEMA, "session_id": session, "status": "pending",
                 "pending": "password", "text":
-                    "Пароль через API не вводится — подтвердите действие в окне Феникса."})
+                    "Пароль через API не вводится — подтвердите действие в окне Феникса.",
+            }, 200
         with self._lock:
             started = time.monotonic()
             try:
                 reply = self.handler.handle(text)
             except Exception:
                 log.exception("API: handle упал")
-                return http._send(500, {"schema": SCHEMA, "session_id": session,
-                                        "status": "error",
-                                        "error": "внутренняя ошибка Феникса"})
+                return {"schema": SCHEMA, "session_id": session,
+                        "status": "error",
+                        "error": "внутренняя ошибка Феникса"}, 500
             answer = self._collect(reply)
             if getattr(reply, "is_stream", False) and answer and hasattr(self.handler, "finalize_stream"):
                 try:
@@ -9466,9 +9598,56 @@ class ApiServer:
         if after:
             payload.update({"status": "pending", "pending": after,
                             "text": _pending_text(self.handler) or answer})
-            return http._send(200, payload)
-        payload.update({"status": "ok", "pending": False, "text": answer})
-        return http._send(200, payload)
+        else:
+            payload.update({"status": "ok", "pending": False, "text": answer})
+        return payload, 200
+
+    def handle_turn(self, http, session: str, text: str) -> None:
+        """Один ход: pending-статус, вызов ядра и безопасный ответ."""
+        payload, code = self.turn_payload(session, text)
+        http._send(code, payload)
+
+    # --- фоновые задачи --------------------------------------------
+
+    def start_job(self, session: str, text: str, name: str = "api-turn") -> dict:
+        """Ставит ход диалога фоновой задачей и сразу возвращает id."""
+        task = self.jobs.submit(name, lambda job: self._run_job(job, session, text))
+        return {"schema": SCHEMA, "job_id": task.id, "status": task.status}
+
+    def _run_job(self, job, session: str, text: str) -> dict:
+        if job.cancelled:
+            job.note("остановлено до начала")
+            return {}
+        job.note("выполняю ход")
+        payload, _code = self.turn_payload(session, text)
+        if job.cancelled:
+            job.note("остановлено: ответ отброшен")
+            return {}
+        job.note(f"готово: {payload.get('status', 'ok')}")
+        return payload
+
+    def jobs_payload(self) -> tuple[dict, int]:
+        tasks = [task.as_dict() for task in self.jobs.list()]
+        return {"schema": SCHEMA, "jobs": tasks, "stats": self.jobs.stats()}, 200
+
+    def job_payload(self, job_id: str) -> tuple[dict, int]:
+        task = self.jobs.get(job_id)
+        if task is None:
+            return {"schema": SCHEMA, "error": "задача не найдена"}, 404
+        payload = {"schema": SCHEMA}
+        payload.update(task.as_dict())
+        return payload, 200
+
+    def cancel_job(self, job_id: str) -> tuple[dict, int]:
+        task = self.jobs.cancel(job_id)
+        if task is None:
+            return {"schema": SCHEMA, "error": "задача не найдена"}, 404
+        return {
+            "schema": SCHEMA, "job_id": task.id, "status": task.status,
+            "cancel_requested": task.cancel_requested,
+            "note": "остановка кооперативная: начатый ход не прерывается, "
+                    "ответ будет отброшен",
+        }, 200
 ```
 
 ### `jarvis/apps.py`
@@ -10308,6 +10487,231 @@ def _play_windows(audio, rate, token, *, timeline=None):
                 pass
         finally:
             winsound.PlaySound(None, 0)
+```
+
+### `jarvis/background.py`
+
+```python
+"""Фоновые задачи: id, вывод порциями, ожидание, остановка. ... [17 строк]"""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional
+
+from jarvis import eventbus
+
+log = logging.getLogger("jarvis.background")
+
+STATUS_QUEUED = "queued"
+STATUS_RUNNING = "running"
+STATUS_DONE = "done"
+STATUS_FAILED = "failed"
+STATUS_CANCELLED = "cancelled"
+
+ACTIVE = (STATUS_QUEUED, STATUS_RUNNING)
+MAX_OUTPUT_LINES = 200
+MAX_FINISHED = 50
+
+
+@dataclass
+class Task:
+    """Одна фоновая работа. Поля меняются под замком менеджера."""
+
+    id: str
+    name: str
+    status: str = STATUS_QUEUED
+    created_at: float = field(default_factory=time.monotonic)
+    started_at: float = 0.0
+    finished_at: float = 0.0
+    output: List[str] = field(default_factory=list)
+    result: Any = None
+    error: str = ""
+    cancel_requested: bool = False
+
+    @property
+    def active(self) -> bool:
+        return self.status in ACTIVE
+
+    @property
+    def cancelled(self) -> bool:
+        """Для самой задачи: пора ли прекращать работу."""
+        return self.cancel_requested
+
+    def note(self, line: str) -> None:
+        """Добавляет строку вывода (порциями, без бесконечного роста)."""
+        text = str(line or "").strip()
+        if not text:
+            return
+        self.output.append(text[:300])
+        if len(self.output) > MAX_OUTPUT_LINES:
+            del self.output[: len(self.output) - MAX_OUTPUT_LINES]
+
+    def as_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "name": self.name,
+            "status": self.status,
+            "active": self.active,
+            "created_at": round(self.created_at, 3),
+            "started_at": round(self.started_at, 3) if self.started_at else 0.0,
+            "finished_at": round(self.finished_at, 3) if self.finished_at else 0.0,
+            "output": list(self.output),
+            "result": self.result,
+            "error": self.error,
+            "cancel_requested": self.cancel_requested,
+        }
+
+
+class TaskManager:
+    """Запускает функции в потоках и хранит их состояние по id."""
+
+    def __init__(self, max_finished: int = MAX_FINISHED) -> None:
+        self._lock = threading.Lock()
+        self._tasks: Dict[str, Task] = {}
+        self._max_finished = max(1, int(max_finished))
+
+    # --- запуск ----------------------------------------------------
+
+    def submit(self, name: str, fn: Callable[[Task], Any]) -> Task:
+        """Запускает `fn(task)` в демон-потоке. Возвращает задачу сразу."""
+        task = Task(id=uuid.uuid4().hex[:12], name=str(name or "task")[:80])
+        with self._lock:
+            self._tasks[task.id] = task
+            self._prune()
+        thread = threading.Thread(
+            target=self._run, args=(task, fn), name=f"task-{task.name}"[:64], daemon=True)
+        thread.start()
+        eventbus.publish(eventbus.EventType.TASK_STARTED,
+                         {"id": task.id, "name": task.name})
+        return task
+
+    def _run(self, task: Task, fn: Callable[[Task], Any]) -> None:
+        with self._lock:
+            task.status = STATUS_RUNNING
+            task.started_at = time.monotonic()
+        error = ""
+        result = None
+        try:
+            result = fn(task)
+        except Exception as exc:  # задача не должна ронять процесс
+            error = f"{type(exc).__name__}: {exc}"[:300]
+            log.exception("Задача %s (%s) упала", task.id, task.name)
+        with self._lock:
+            task.finished_at = time.monotonic()
+            task.result = result
+            if error:
+                task.error = error
+                task.status = STATUS_FAILED
+            elif task.cancel_requested:
+                task.status = STATUS_CANCELLED
+                task.result = None
+            else:
+                task.status = STATUS_DONE
+            self._prune()
+        eventbus.publish(eventbus.EventType.TASK_FINISHED,
+                         {"id": task.id, "name": task.name, "status": task.status})
+
+    # --- чтение ----------------------------------------------------
+
+    def get(self, task_id: str) -> Optional[Task]:
+        with self._lock:
+            return self._tasks.get(str(task_id or ""))
+
+    def list(self, active_only: bool = False) -> List[Task]:
+        with self._lock:
+            tasks = list(self._tasks.values())
+        if active_only:
+            tasks = [task for task in tasks if task.active]
+        return sorted(tasks, key=lambda item: item.created_at)
+
+    def wait(self, task_id: str, timeout: Optional[float] = None) -> Optional[Task]:
+        """Ждёт завершения до `timeout` секунд. Возвращает задачу (может быть active)."""
+        deadline = None if timeout is None else time.monotonic() + max(0.0, timeout)
+        task = self.get(task_id)
+        while task is not None and task.active:
+            if deadline is not None and time.monotonic() >= deadline:
+                break
+            time.sleep(0.02)
+            task = self.get(task_id)
+        return task
+
+    # --- отмена ----------------------------------------------------
+
+    def cancel(self, task_id: str) -> Optional[Task]:
+        """Просит задачу остановиться. Уже начатую работу не прерывает."""
+        with self._lock:
+            task = self._tasks.get(str(task_id or ""))
+            if task is None:
+                return None
+            if task.active:
+                task.cancel_requested = True
+        if task.active:
+            eventbus.publish(eventbus.EventType.TASK_CANCELLED,
+                             {"id": task.id, "name": task.name})
+        return task
+
+    # --- хранение --------------------------------------------------
+
+    def _prune(self) -> None:
+        """Вызывается под замком: держим только последние завершённые."""
+        finished = [task for task in self._tasks.values() if not task.active]
+        excess = len(finished) - self._max_finished
+        if excess <= 0:
+            return
+        for task in sorted(finished, key=lambda item: item.finished_at)[:excess]:
+            self._tasks.pop(task.id, None)
+
+    def stats(self) -> dict:
+        with self._lock:
+            tasks = list(self._tasks.values())
+        return {
+            "total": len(tasks),
+            "active": sum(1 for task in tasks if task.active),
+            "failed": sum(1 for task in tasks if task.status == STATUS_FAILED),
+        }
+
+
+_manager: Optional[TaskManager] = None
+_manager_lock = threading.Lock()
+
+
+def manager() -> TaskManager:
+    """Общий менеджер процесса."""
+    global _manager
+    if _manager is not None:
+        return _manager
+    with _manager_lock:
+        if _manager is None:
+            _manager = TaskManager()
+        return _manager
+
+
+def reset() -> None:
+    """Сбрасывает общий менеджер — для тестов."""
+    global _manager
+    with _manager_lock:
+        _manager = None
+
+
+__all__ = [
+    "ACTIVE",
+    "MAX_FINISHED",
+    "MAX_OUTPUT_LINES",
+    "STATUS_CANCELLED",
+    "STATUS_DONE",
+    "STATUS_FAILED",
+    "STATUS_QUEUED",
+    "STATUS_RUNNING",
+    "Task",
+    "TaskManager",
+    "manager",
+    "reset",
+]
 ```
 
 ### `jarvis/barge.py`
@@ -15312,6 +15716,9 @@ class EventType(str, Enum):
     LOOP_GUARD_TRIGGERED = "loop_guard_triggered"
     DOCTOR_RUN = "doctor_run"
     SECURITY_ALERT = "security_alert"
+    TASK_STARTED = "task_started"
+    TASK_FINISHED = "task_finished"
+    TASK_CANCELLED = "task_cancelled"
 
 
 @dataclass(frozen=True, slots=True)
@@ -48339,6 +48746,165 @@ def test_backend_names_are_stable():
     assert BackendChoice("native", "webrtc", "").fallback is True
 ```
 
+### `tests/test_api_jobs.py`
+
+```python
+"""Фоновые ходы через локальный API: id, опрос, остановка, права. ... [4 строк]"""
+
+import json
+import socket
+import time
+import urllib.error
+import urllib.request
+
+import pytest
+
+from jarvis import api_server, background
+from jarvis.api_server import ApiServer
+from jarvis.reply import Reply
+
+TOKEN = "test-token-jobs-0123456789"
+
+
+class FakeHandler:
+    def __init__(self):
+        self._pending_password = None
+        self._pending_question = None
+        self.calls = []
+
+    def handle(self, text):
+        self.calls.append(text)
+        if "медленно" in text:
+            time.sleep(0.3)
+        return Reply(f"эхо: {text}")
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+@pytest.fixture
+def server():
+    port = free_port()
+    core = FakeHandler()
+    jobs = background.TaskManager()
+    api = ApiServer(core, port=port, token=TOKEN, version="9.9.9", jobs=jobs)
+    ok, message = api.start()
+    assert ok, message
+    try:
+        yield api, core, jobs
+    finally:
+        api.stop()
+
+
+def request(api, path, *, method="GET", payload=None, token=TOKEN):
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    data = None
+    if payload is not None:
+        data = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(api.url + path, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=10) as response:
+        return response.status, json.loads(response.read().decode("utf-8"))
+
+
+def request_error(api, path, *, method="GET", payload=None, token=TOKEN):
+    with pytest.raises(urllib.error.HTTPError) as caught:
+        request(api, path, method=method, payload=payload, token=token)
+    return caught.value.code, json.loads(caught.value.read().decode("utf-8"))
+
+
+def wait_job(api, job_id, statuses=("done", "failed", "cancelled"), timeout=5.0):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        _, payload = request(api, f"/v1/jobs/{job_id}")
+        if payload.get("status") in statuses:
+            return payload
+        time.sleep(0.02)
+    raise AssertionError(f"задача {job_id} не завершилась за {timeout} с")
+
+
+def test_capabilities_include_jobs(server):
+    api, _core, _jobs = server
+    _, caps = request(api, "/v1/capabilities")
+    assert "jobs" in caps["capabilities"]
+
+
+def test_job_starts_and_finishes(server):
+    api, core, _jobs = server
+    status, started = request(api, "/v1/jobs", method="POST",
+                              payload={"session_id": "s1", "text": "привет"})
+    assert status == 202
+    # Быстрый ход может успеть завершиться до ответа: статус не гарантирован.
+    assert started["job_id"] and started["status"] in ("queued", "running", "done")
+    finished = wait_job(api, started["job_id"])
+    assert finished["status"] == "done"
+    assert finished["result"]["text"] == "эхо: привет"
+    assert core.calls == ["привет"]
+    assert finished["output"]  # вывод порциями, хотя бы одна строка
+
+
+def test_unknown_job_is_404(server):
+    api, _core, _jobs = server
+    code, body = request_error(api, "/v1/jobs/unknown")
+    assert code == 404 and "не найдена" in body["error"]
+
+
+def test_jobs_list_and_stats(server):
+    api, _core, _jobs = server
+    _status, started = request(api, "/v1/jobs", method="POST",
+                               payload={"session_id": "s1", "text": "раз"})
+    wait_job(api, started["job_id"])
+    _, listing = request(api, "/v1/jobs")
+    assert [job["id"] for job in listing["jobs"]] == [started["job_id"]]
+    assert listing["stats"]["total"] == 1
+    assert listing["stats"]["active"] == 0
+
+
+def test_cancel_while_running_is_honest(server):
+    api, _core, _jobs = server
+    _status, started = request(api, "/v1/jobs", method="POST",
+                               payload={"session_id": "s1", "text": "медленно"})
+    code, cancelled = request(api, f"/v1/jobs/{started['job_id']}", method="DELETE")
+    assert code == 200
+    assert cancelled["cancel_requested"] is True
+    assert "кооперативная" in cancelled["note"]
+    finished = wait_job(api, started["job_id"])
+    assert finished["status"] == "cancelled"
+    assert finished["result"] is None
+
+
+def test_cancel_unknown_job_is_404(server):
+    api, _core, _jobs = server
+    code, _body = request_error(api, "/v1/jobs/unknown", method="DELETE")
+    assert code == 404
+
+
+def test_job_requires_token(server):
+    api, _core, _jobs = server
+    code, body = request_error(api, "/v1/jobs", method="POST",
+                               payload={"session_id": "s1", "text": "привет"}, token=None)
+    assert code == 401 and "Authorization" in body["error"]
+
+
+def test_job_validation(server):
+    api, _core, _jobs = server
+    code, body = request_error(api, "/v1/jobs", method="POST", payload={"text": "привет"})
+    assert code == 400 and "session_id" in body["error"]
+    code, body = request_error(api, "/v1/jobs", method="POST",
+                               payload={"session_id": "s1", "text": ""})
+    assert code == 400 and "text" in body["error"]
+
+
+def test_sync_turn_still_works(server):
+    api, _core, _jobs = server
+    status, payload = request(api, "/v1/turn", method="POST",
+                              payload={"session_id": "s1", "text": "привет"})
+    assert status == 200 and payload["text"] == "эхо: привет"
+```
+
 ### `tests/test_api_server.py`
 
 ```python
@@ -48442,7 +49008,7 @@ def test_health_and_capabilities(server):
     assert health["version"] == "9.9.9"
     status, caps = get(api, "/v1/capabilities")
     assert status == 200
-    assert set(caps["capabilities"]) == {"health", "capabilities", "turn", "pending"}
+    assert set(caps["capabilities"]) == {"health", "capabilities", "turn", "pending", "jobs"}
     assert caps["auth"] == "bearer" and caps["stream"] is False
     assert "профиль не уходит" in caps["privacy"]
 
@@ -49841,6 +50407,226 @@ def test_stt_does_not_retain_sensitive_recognition(caplog):
         gen.close()
     assert not listener.recent_phrases
     assert '1234' not in caplog.text
+```
+
+### `tests/test_background.py`
+
+```python
+"""Фоновые задачи: id, вывод, ожидание, отмена и событие в шине. ... [3 строк]"""
+
+import threading
+import time
+
+import pytest
+
+from jarvis import background, eventbus
+
+
+@pytest.fixture(autouse=True)
+def clean_bus():
+    eventbus.reset_bus()
+    yield
+    eventbus.reset_bus()
+
+
+def wait_status(task, manager, statuses, timeout=2.0):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        current = manager.get(task.id)
+        if current.status in statuses:
+            return current
+        time.sleep(0.01)
+    return manager.get(task.id)
+
+
+# --- успешная работа ------------------------------------------------------
+
+def test_task_runs_to_done_and_keeps_result():
+    manager = background.TaskManager()
+    task = manager.submit("проверка", lambda job: "итог")
+    finished = manager.wait(task.id, timeout=2.0)
+    assert finished.status == background.STATUS_DONE
+    assert finished.result == "итог"
+    assert finished.error == ""
+
+
+def test_task_writes_output_chunks():
+    manager = background.TaskManager()
+
+    def work(job):
+        job.note("шаг 1")
+        job.note("шаг 2")
+        return "ok"
+
+    task = manager.submit("вывод", work)
+    finished = manager.wait(task.id, timeout=2.0)
+    assert finished.output == ["шаг 1", "шаг 2"]
+
+
+def test_output_is_bounded():
+    manager = background.TaskManager()
+    task = manager.submit("болтун", lambda job: [job.note(f"строка {i}") for i in range(300)])
+    manager.wait(task.id, timeout=2.0)
+    assert len(task.output) == background.MAX_OUTPUT_LINES
+    assert task.output[-1] == "строка 299"
+
+
+def test_empty_and_none_lines_ignored():
+    manager = background.TaskManager()
+    task = manager.submit("тишина", lambda job: (job.note(""), job.note(None))[0])
+    manager.wait(task.id, timeout=2.0)
+    assert task.output == []
+
+
+# --- ошибки ---------------------------------------------------------------
+
+def test_failure_is_recorded_not_raised():
+    manager = background.TaskManager()
+
+    def boom(job):
+        raise RuntimeError("сломалось")
+
+    task = manager.submit("падение", boom)
+    finished = manager.wait(task.id, timeout=2.0)
+    assert finished.status == background.STATUS_FAILED
+    assert "RuntimeError" in finished.error and "сломалось" in finished.error
+    assert finished.result is None
+
+
+def test_one_failure_does_not_stop_other_tasks():
+    manager = background.TaskManager()
+
+    def boom(job):
+        raise ValueError("x")
+
+    def ok(job):
+        return "живой"
+
+    broken = manager.submit("плохая", boom)
+    good = manager.submit("хорошая", ok)
+    assert manager.wait(broken.id).status == background.STATUS_FAILED
+    assert manager.wait(good.id).status == background.STATUS_DONE
+
+
+# --- отмена ---------------------------------------------------------------
+
+def test_cancel_before_finish_marks_cancelled():
+    manager = background.TaskManager()
+    started = threading.Event()
+
+    def slow(job):
+        started.set()
+        while not job.cancelled:
+            time.sleep(0.005)
+        return "поздний результат"
+
+    task = manager.submit("долгая", slow)
+    assert started.wait(2.0)
+    manager.cancel(task.id)
+    finished = wait_status(task, manager,
+                           {background.STATUS_CANCELLED, background.STATUS_DONE})
+    assert finished.status == background.STATUS_CANCELLED
+    assert finished.result is None
+    assert finished.cancel_requested is True
+
+
+def test_cancel_unknown_task_returns_none():
+    assert background.TaskManager().cancel("нет-такой") is None
+
+
+def test_get_unknown_task_returns_none():
+    assert background.TaskManager().get("нет-такой") is None
+
+
+# --- ожидание и хранение --------------------------------------------------
+
+def test_wait_timeout_returns_active_task():
+    manager = background.TaskManager()
+    release = threading.Event()
+    task = manager.submit("ждём", lambda job: release.wait(2.0) and "ok")
+    try:
+        waited = manager.wait(task.id, timeout=0.05)
+        assert waited.active is True
+        assert waited.status in (background.STATUS_QUEUED, background.STATUS_RUNNING)
+    finally:
+        release.set()
+
+
+def test_list_and_active_only():
+    manager = background.TaskManager()
+    release = threading.Event()
+    running = manager.submit("держим", lambda job: release.wait(2.0))
+    done = manager.submit("быстрая", lambda job: "ok")
+    manager.wait(done.id, timeout=2.0)
+    try:
+        assert {t.id for t in manager.list()} == {running.id, done.id}
+        assert [t.id for t in manager.list(active_only=True)] == [running.id]
+    finally:
+        release.set()
+
+
+def test_finished_tasks_are_pruned():
+    manager = background.TaskManager(max_finished=2)
+    ids = []
+    for index in range(4):
+        task = manager.submit(f"задача {index}", lambda job: "ok")
+        manager.wait(task.id, timeout=2.0)
+        ids.append(task.id)
+    kept = {task.id for task in manager.list()}
+    assert kept == set(ids[-2:])
+    assert manager.get(ids[0]) is None
+
+
+def test_stats_counts_states():
+    manager = background.TaskManager(max_finished=5)
+    done = manager.submit("ok", lambda job: "ok")
+    manager.wait(done.id, timeout=2.0)
+    failed = manager.submit("fail", lambda job: 1 / 0)
+    manager.wait(failed.id, timeout=2.0)
+    stats = manager.stats()
+    assert stats["total"] == 2 and stats["failed"] == 1 and stats["active"] == 0
+
+
+# --- события --------------------------------------------------------------
+
+def test_started_and_finished_events():
+    manager = background.TaskManager()
+    seen = []
+    eventbus.bus().subscribe(eventbus.EventType.TASK_STARTED, seen.append)
+    eventbus.bus().subscribe(eventbus.EventType.TASK_FINISHED, seen.append)
+    task = manager.submit("событийная", lambda job: "ok")
+    manager.wait(task.id, timeout=2.0)
+    eventbus.bus().flush(timeout=1.0)
+    kinds = sorted(event.type.value for event in seen)
+    assert kinds == ["task_finished", "task_started"]
+    assert all(event.data["id"] == task.id for event in seen)
+    # Текста и результата в событии нет: только id, имя и статус.
+    assert all("result" not in event.data for event in seen)
+
+
+def test_cancel_publishes_event():
+    manager = background.TaskManager()
+    seen = []
+    eventbus.bus().subscribe(eventbus.EventType.TASK_CANCELLED, seen.append)
+    release = threading.Event()
+    task = manager.submit("отменяемая", lambda job: release.wait(2.0))
+    try:
+        manager.cancel(task.id)
+        eventbus.bus().flush(timeout=1.0)
+        assert [event.data["id"] for event in seen] == [task.id]
+    finally:
+        release.set()
+
+
+def test_as_dict_is_json_ready():
+    manager = background.TaskManager()
+    task = manager.submit("json", lambda job: job.note("a") or "конец")
+    manager.wait(task.id, timeout=2.0)
+    data = task.as_dict()
+    assert data["status"] == background.STATUS_DONE
+    assert data["output"] == ["a"]
+    assert data["result"] == "конец"
+    assert data["active"] is False
 ```
 
 ### `tests/test_barge_policy.py`
@@ -79310,7 +80096,7 @@ certifi>=2024.8.30
   - Проверки и передача
   - Поиск по прошлым диалогам и память
 
-#### `ARCHITECTURE.md` — 69 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `ARCHITECTURE.md` — 70 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - 🏗 Архитектура «Феникс»
   - 📑 Содержание
@@ -79323,6 +80109,7 @@ certifi>=2024.8.30
   - 🎓 Онбординг (первый запуск)
   - 👁 Observer (фоновое извлечение фактов)
   - 🛡 Контроль исходящих данных (taint + boundary)
+  - ⏳ Фоновые задачи (background)
   - 🧠 Векторная память фактов (RAG)
   - Язык, ASR quality gate и PCM-реакции
     - Решение «чёткая / нечёткая / не команда»
@@ -79351,7 +80138,6 @@ certifi>=2024.8.30
     - Вертикальный режим: полоса у края экрана
     - Режим запуска
     - Трей
-    - Темы GUI
 
 #### `CI.md` — 16 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -79630,7 +80416,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 21 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 22 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -79643,6 +80429,7 @@ certifi>=2024.8.30
     - Прогон 30.11.2026 (ночь): звук вживую и цели
     - Срез 05.12.2026: гейт фактов (№7 очереди §0в)
     - Срез 05.12.2026: метки и шлюз исходящих данных (№6 очереди §0в)
+    - Срез 05.12.2026: фоновые задачи (№9 очереди §0в)
     - Прогон 30.11.2026: живой запуск GUI
     - Что не проверено вживую
   - Что это за комплект (прежний, до выпуска 2.2.0)
@@ -79803,7 +80590,7 @@ certifi>=2024.8.30
   - Ручная приёмка Windows
   - Границы проверки
 
-#### `docs/USER_GUIDE.md` — 59 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/USER_GUIDE.md` — 63 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Руководство пользователя · Феникс
   - Навигация
@@ -79822,6 +80609,10 @@ certifi>=2024.8.30
   - 🖼 GUI (Flet)
     - Вертикальный режим («полоса на краю экрана»)
   - 🌐 Локальный API (для стыков между проектами)
+- запустить: сразу вернёт job_id
+- спросить состояние и вывод порциями
+- посмотреть все задачи
+- попросить остановку (кооперативная)
   - ⬆️ Обновления
   - 🧩 Новые возможности за флагами (по умолчанию выключены)
   - ⚙️ Режимы работы
@@ -79841,10 +80632,6 @@ certifi>=2024.8.30
   - Эксперимент: эхо колонок с Piper
   - ✋ Barge-in (перебивание)
   - 🎤 Микрофон
-    - Чёткие и нечёткие команды (по умолчанию выключено)
-  - 🎧 Автоматическая проверка голоса
-  - 🎨 Темы GUI
-  - 🎉 Поздравление с ДР
 
 #### `docs/WHISPER_STARTUP_DLL_FIX.md` — 6 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -79926,4 +80713,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 320, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 323, data: 60, doc: 57, pack: 5. Режим `lean`._
