@@ -20,6 +20,7 @@ EXPECTED_ORDER = (
     "open",
     "voices",
     "packs",
+    "skills",
     "timers",
     "goals",
     "tasks",

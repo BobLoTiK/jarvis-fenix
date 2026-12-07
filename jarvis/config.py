@@ -34,6 +34,9 @@ DEFAULT_CONFIG = {
     # буфер обмена и системные действия (jarvis/access.py). Выход из гостя
     # требует пароль, если он настроен.
     "access_mode": "normal",
+    # Включённые навыки (папки skills/<имя>/ с manifest.json и SKILL.md).
+    # По умолчанию пусто: чужие команды не подключаются без разрешения.
+    "active_skills": [],
     # TTS backend: "auto" | "piper" | "silero" | "sapi"
     # auto — Silero → Piper → SAPI (первый доступный).
     # ВАЖНО: при смене backend голос тоже надо менять — они не пересекаются.

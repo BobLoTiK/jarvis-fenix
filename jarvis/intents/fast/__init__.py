@@ -20,6 +20,7 @@ from jarvis.intents.fast.uia import uia_fast
 from jarvis.intents.fast.open import open_fast, open_profile_fast
 from jarvis.intents.fast.voices import voices_fast
 from jarvis.intents.fast.packs import packs_fast
+from jarvis.intents.fast.skills import skills_fast
 from jarvis.intents.fast.timers import timers_fast
 from jarvis.intents.fast.goals import goals_fast
 from jarvis.intents.fast.tasks import tasks_fast
@@ -50,6 +51,8 @@ _HANDLERS = (
     ("open", 70, open_fast),
     ("voices", 80, voices_fast),
     ("packs", 90, packs_fast),
+    # Навыки — рядом с паками: папки с манифестом и своими командами.
+    ("skills", 95, skills_fast),
     ("timers", 100, timers_fast),
     # Цели выше задач: «добавь цель доделать отчёт» не должно стать
     # задачей списка «добавь цель доделать отчёт».

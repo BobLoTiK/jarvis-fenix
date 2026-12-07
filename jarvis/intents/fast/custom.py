@@ -52,7 +52,12 @@ def load_custom(config, *, include_packs=True) -> list:
 
 
 def load_packs_as_custom(config) -> list:
-    return _load_entries(packs.load_active(config), config.get("wake_words", []))
+    entries = packs.load_active(config)
+    # Команды включённых навыков живут по тем же правилам, что и паки:
+    # навык добавляет фразы, но не получает обходов опасных проверок.
+    from jarvis import skills
+    entries = entries + skills.commands(config)
+    return _load_entries(entries, config.get("wake_words", []))
 
 
 def reload_custom(handler):

@@ -355,6 +355,8 @@ class IntentHandler:
             from jarvis.intents.fast.custom import reload_custom
             reload_custom(self)
             self.active_packs = list(self.config.get("active_packs", []))
+        elif key == "active_skills":
+            reload_custom(self)
         elif key == "memory_max":
             try:
                 new_max = int(value)

@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=308632473c1ba8d1` · режим `lean` · файлов `448` · строк `84989` · источник `3925 КБ`
+`sha256=8609f0eb276333a0` · режим `lean` · файлов `451` · строк `85850` · источник `3962 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -143,6 +143,15 @@ JSON остаётся валидным. Пустой или сломанный �
 запроса пароля (тот же отказ на любую формулировку — повтор не обходит
 политику), история не пишется, Observer не учится. Пароль нужен только для
 выхода из гостя — и только если он настроен. Проверено 23 тестами.
+
+Навыки живут в `jarvis/skills.py`: папка `skills/<имя>/` с `manifest.json`
+(имя, описание, права, команды) и `SKILL.md`. Права не декоративные: если
+команда навыка требует права, которого нет в манифесте, навык не грузится, а
+причина попадает в журнал и в список «какие навыки»; испорченная папка не
+ломает остальные. Команды включённых навыков (`active_skills`) матчатся тем же
+реестром, что свои команды и паки, — то есть проходят обычные проверки на
+опасность. Полная инструкция не лежит в общем контексте: её отдают по команде
+«что умеет навык X». Проверено 30 тестами.
 
 Локальный стык API есть в исходниках: `jarvis/api_server.py` (только
 `127.0.0.1`, флаг `api_enabled` по умолчанию **выключен**, порт `api_port`,
@@ -671,7 +680,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── release.yml  (334 стр)
 │   │   ├── test.yml  (71 стр)
 ├── AGENTS.md  (95 стр)
-├── ARCHITECTURE.md  (1591 стр)
+├── ARCHITECTURE.md  (1621 стр)
 ├── assets/
 │   ├── nonverbal/
 │   │   ├── README.md  (40 стр)
@@ -717,11 +726,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (433 стр)
+│   ├── HANDOFF_VALIDATION.md  (457 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (636 стр)
+│   ├── NEXT_STEPS.md  (644 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -738,7 +747,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1404 стр)
+│   ├── USER_GUIDE.md  (1437 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -793,7 +802,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── command_builder.py  (152 стр)
 │   ├── commands_io.py  (190 стр)
 │   ├── compiled_runtime.py  (284 стр)
-│   ├── config.py  (356 стр)
+│   ├── config.py  (359 стр)
 │   ├── config_manager.py  (156 стр)
 │   ├── decision.py  (307 стр)
 │   ├── doctor.py  (322 стр)
@@ -833,10 +842,10 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── context.py  (19 стр)
 │   │   ├── execute.py  (1139 стр)
 │   │   ├── fast/
-│   │   │   ├── __init__.py  (99 стр)
+│   │   │   ├── __init__.py  (102 стр)
 │   │   │   ├── access.py  (48 стр)
 │   │   │   ├── correction.py  (28 стр)
-│   │   │   ├── custom.py  (148 стр)
+│   │   │   ├── custom.py  (153 стр)
 │   │   │   ├── debug.py  (48 стр)
 │   │   │   ├── goals.py  (128 стр)
 │   │   │   ├── history.py  (73 стр)
@@ -847,6 +856,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   │   ├── persona.py  (77 стр)
 │   │   │   ├── profile.py  (196 стр)
 │   │   │   ├── screenshot.py  (26 стр)
+│   │   │   ├── skills.py  (85 стр)
 │   │   │   ├── small_talk.py  (74 стр)
 │   │   │   ├── system.py  (133 стр)
 │   │   │   ├── tasks.py  (7 стр)
@@ -855,7 +865,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   │   ├── undo.py  (67 стр)
 │   │   │   ├── voices.py  (10 стр)
 │   │   │   ├── weather.py  (113 стр)
-│   │   ├── handler.py  (388 стр)
+│   │   ├── handler.py  (390 стр)
 │   │   ├── password.py  (230 стр)
 │   │   ├── sites.py  (62 стр)
 │   │   ├── stages/
@@ -909,6 +919,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── reply.py  (26 стр)
 │   ├── safety.py  (213 стр)
 │   ├── secrets_store.py  (168 стр)
+│   ├── skills.py  (351 стр)
 │   ├── steam.py  (67 стр)
 │   ├── stt.py  (1050 стр)
 │   ├── taint.py  (243 стр)
@@ -946,8 +957,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── system.json  (17 стр)
 │   ├── work.json  (11 стр)
 ├── phoenix_app.py  (11 стр)
-├── PLAN.md  (137 стр)
-├── PROJECT.md  (641 стр)
+├── PLAN.md  (138 стр)
+├── PROJECT.md  (650 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
 ├── README.md  (332 стр)
@@ -1050,7 +1061,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_execute_taint.py  (97 стр)
 │   ├── test_exit_watchdog.py  (35 стр)
 │   ├── test_fact_gate.py  (193 стр)
-│   ├── test_fast_registry.py  (78 стр)
+│   ├── test_fast_registry.py  (79 стр)
 │   ├── test_git_hygiene.py  (348 стр)
 │   ├── test_goals.py  (352 стр)
 │   ├── test_goals_pipeline.py  (109 стр)
@@ -1112,6 +1123,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_review_regressions.py  (334 стр)
 │   ├── test_safety.py  (170 стр)
 │   ├── test_sapi_owner.py  (123 стр)
+│   ├── test_skills.py  (306 стр)
 │   ├── test_source_layout.py  (63 стр)
 │   ├── test_speech_gate.py  (86 стр)
 │   ├── test_startup_https.py  (96 стр)
@@ -2480,6 +2492,17 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def screenshot_fast(handler, cmd: str)
 ```
 
+**`jarvis/intents/fast/skills.py`**
+
+```
+  # Навыки голосом: список, включение, выключение и полная инструкция.
+  _ENABLE = ...
+  _DISABLE = ...
+  _FULL = ...
+  _LIST = ...
+  def skills_fast(handler, cmd: str)
+```
+
 **`jarvis/intents/fast/small_talk.py`**
 
 ```
@@ -3251,6 +3274,41 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def has_secret(name: str)
   def secret_fingerprint(name: str)
   def delete_secret(name: str)
+```
+
+**`jarvis/skills.py`**
+
+```
+  # Навыки Феникса: папка с манифестом, инструкцией и правами.
+  BASE_DIR = ...
+  SKILLS_DIR = ...
+  MANIFEST_NAME = ...
+  BODY_NAME = ...
+  MAX_NAME_CHARS = ...
+  MAX_DESCRIPTION_CHARS = ...
+  MAX_BODY_CHARS = ...
+  MAX_COMMANDS = ...
+  _NAME_RE = ...
+  ALLOWED_PERMISSIONS = ...
+  _CLIPBOARD_ACTIONS = ...
+  _NETWORK_ACTIONS = ...
+  _FILES_ACTIONS = ...
+  _MEMORY_ACTIONS = ...
+  def permission_of(action: str)
+  class Skill
+    def as_dict(self)
+  class Registry
+    def get(self, name: str)
+    def names(self)
+  def parse_skill(folder: Path)
+  def discover(root: Optional[Path]=None)
+  def active_names(config)
+  def enabled_skills(config, root: Optional[Path]=None)
+  def commands(config, root: Optional[Path]=None)
+  def set_active(config, name: str, enabled: bool, root: Optional[Path]=None)
+  def brief(config=None, root: Optional[Path]=None)
+  def full(name: str, root: Optional[Path]=None)
+  def describe_all(root: Optional[Path]=None)
 ```
 
 **`jarvis/steam.py`**
@@ -6667,6 +6725,50 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_stop_is_signal_only_and_waits_for_native_owner_ack(monkeypatch)
 ```
 
+**`tests/test_skills.py`**
+
+```
+  # Навыки: манифест, права, постепенное раскрытие и включение команд.
+  class FakeConfig
+    def __init__(self, data=None)
+    def get(self, key, default=None)
+    def set(self, key, value)
+  class FakeHandler
+    def __init__(self, config)
+  def make_skill(root, name, *, description='Полезный навык', permissions=None, commands=None, body='Инструкция навыка.', ma...)
+  def root(tmp_path)
+  def test_valid_skill_is_loaded(root)
+  def test_discover_sorts_and_skips_broken(root)
+  def test_missing_manifest_is_reported(root)
+  def test_missing_instruction_is_reported(root)
+  def test_bad_name_is_reported(root)
+  def test_name_must_match_folder(root)
+  def test_long_description_is_reported(root)
+  def test_unknown_permission_is_reported(root)
+  def test_empty_instruction_is_reported(root)
+  def test_undeclared_permission_blocks_skill(root)
+  def test_legacy_shell_command_requires_system_rights(root)
+  def test_declared_permissions_allow_skill(root)
+  def test_permission_of_known_actions()
+  def test_as_dict_is_json_ready(root)
+  def test_brief_lists_only_enabled(root)
+  def test_brief_is_empty_without_enabled(root)
+  def test_full_returns_body_and_truncates_long_text(root)
+  def test_full_unknown_skill_is_none(root)
+  def test_set_active_adds_and_removes(root)
+  def test_set_active_unknown_skill(root)
+  def test_commands_only_from_enabled(root)
+  def test_custom_commands_include_enabled_skill(root, monkeypatch)
+  def test_custom_commands_do_not_include_disabled_skill(root, monkeypatch)
+  def test_list_command_shows_state(root, monkeypatch)
+  def test_enable_command_updates_config(root, monkeypatch)
+  def test_enable_unknown_skill_lists_available(root, monkeypatch)
+  def test_disable_command(root, monkeypatch)
+  def test_full_command_returns_instructions(root, monkeypatch)
+  def test_full_command_unknown_skill(root, monkeypatch)
+  def test_unrelated_phrase_is_ignored(root, monkeypatch)
+```
+
 **`tests/test_source_layout.py`**
 
 ```
@@ -7520,7 +7622,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/command_builder.py` | 152 | code | Typed custom commands. No execution, model calls or shell parsing in t |
 | `jarvis/commands_io.py` | 190 | code | Импорт и экспорт пользовательских команд: только данные, без исполнени |
 | `jarvis/compiled_runtime.py` | 284 | code | Standalone app startup and explicit offline probes; no venv/pip bootst |
-| `jarvis/config.py` | 356 | code | Загрузка конфигурации и объект Config в памяти. |
+| `jarvis/config.py` | 359 | code | Загрузка конфигурации и объект Config в памяти. |
 | `jarvis/config_manager.py` | 156 | code | Единый менеджер записи в config.json. |
 | `jarvis/decision.py` | 307 | code | Решение по распознанной фразе: чёткая команда, нечёткая или не команда |
 | `jarvis/doctor.py` | 322 | code | Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. |
@@ -7558,10 +7660,10 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/clarification.py` | 262 | code | Bounded, session-only slot filling shared by GUI and voice. |
 | `jarvis/intents/context.py` | 19 | code | Контекст, который передаётся между стадиями pipeline. |
 | `jarvis/intents/execute.py` | 1139 | code | Dispatch: action → функция-обработчик. |
-| `jarvis/intents/fast/__init__.py` | 99 | code | Реестр быстрых обработчиков. |
+| `jarvis/intents/fast/__init__.py` | 102 | code | Реестр быстрых обработчиков. |
 | `jarvis/intents/fast/access.py` | 48 | code | Режим доступа голосом: «гостевой режим», «выйти из гостевого режима». |
 | `jarvis/intents/fast/correction.py` | 28 | code | Коррекция: «это не то, я сказал логи». |
-| `jarvis/intents/fast/custom.py` | 148 | code | Пользовательские команды: из config.json и из паков. |
+| `jarvis/intents/fast/custom.py` | 153 | code | Пользовательские команды: из config.json и из паков. |
 | `jarvis/intents/fast/debug.py` | 48 | code | Диагностика: «что ты слышал», «почему не понял». |
 | `jarvis/intents/fast/goals.py` | 128 | code | Голосовые команды целей: добавить, показать, закрыть, убрать. |
 | `jarvis/intents/fast/history.py` | 73 | code | Голосовые команды поиска по своей истории разговоров. |
@@ -7572,6 +7674,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/fast/persona.py` | 77 | code | Команды персоны: стиль общения, описание, сброс онбординга. |
 | `jarvis/intents/fast/profile.py` | 196 | code | Профиль: смена, список, факты «запомни: X — Y». |
 | `jarvis/intents/fast/screenshot.py` | 26 | code | Скриншот: «сделай скриншот», «открой скриншот». |
+| `jarvis/intents/fast/skills.py` | 85 | code | Навыки голосом: список, включение, выключение и полная инструкция. |
 | `jarvis/intents/fast/small_talk.py` | 74 | code | Мелкий разговор: время, дата, «кто ты», праздники. |
 | `jarvis/intents/fast/system.py` | 133 | code | Системные команды: раскладка, громкость, яркость. |
 | `jarvis/intents/fast/tasks.py` | 7 | code | Задачи — обёртка над `tasks`. |
@@ -7580,7 +7683,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/fast/undo.py` | 67 | code | Отмена последнего действия («не то», «отмени»). |
 | `jarvis/intents/fast/voices.py` | 10 | code | Голоса Piper — обёртка над модулем `voices`. |
 | `jarvis/intents/fast/weather.py` | 113 | code | Простые правила для погоды и курса — без LLM. |
-| `jarvis/intents/handler.py` | 388 | code | IntentHandler — оркестрация. |
+| `jarvis/intents/handler.py` | 390 | code | IntentHandler — оркестрация. |
 | `jarvis/intents/password.py` | 230 | code | Парольные примитивы: jarvis.intents.password (не стадия pipeline). |
 | `jarvis/intents/sites.py` | 62 | code | Сайты для открытия голосом — ленивая загрузка из packs/sites.json. |
 | `jarvis/intents/stages/__init__.py` | 50 | code | Стадии обработки команды. Порядок = приоритет. |
@@ -7632,6 +7735,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/reply.py` | 26 | code | Reply — результат IntentHandler.handle(). |
 | `jarvis/safety.py` | 213 | code | Постфильтр ответов LLM — вторая линия «красной черты». |
 | `jarvis/secrets_store.py` | 168 | code | Секреты Феникса: ключи облачных провайдеров, зашифрованные Windows DPA |
+| `jarvis/skills.py` | 351 | code | Навыки Феникса: папка с манифестом, инструкцией и правами. |
 | `jarvis/steam.py` | 67 | code | Индекс установленных игр Steam: appmanifest -> (название, appid). |
 | `jarvis/stt.py` | 1050 | code | Распознавание речи. |
 | `jarvis/taint.py` | 243 | code | Taint-метки данных и политика стоков для Феникса. |
@@ -7731,7 +7835,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_execute_taint.py` | 97 | code | Стоки действий: секрет в аргументах не доходит до обработчика. |
 | `tests/test_exit_watchdog.py` | 35 | code | «Выход» из трея обязан завершать процесс даже при зависшем Flet. |
 | `tests/test_fact_gate.py` | 193 | code | Тесты гейта фактов: что можно писать в память, а что нельзя. |
-| `tests/test_fast_registry.py` | 78 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
+| `tests/test_fast_registry.py` | 79 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
 | `tests/test_git_hygiene.py` | 348 | code | Exercise real temporary Git indexes/hooks; never commit or alter the u |
 | `tests/test_goals.py` | 352 | code | Цели: хранение в профиле и голосовые команды. |
 | `tests/test_goals_pipeline.py` | 109 | code | Цели через настоящий конвейер: реестр быстрых обработчиков, не вызов ф |
@@ -7793,6 +7897,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_review_regressions.py` | 334 | code | Archive-review regressions: no network, native audio or system automat |
 | `tests/test_safety.py` | 170 | code | Тесты jarvis.safety — постфильтр «красной черты». |
 | `tests/test_sapi_owner.py` | 123 | code | COM ownership and cooperative cancellation without Windows/audio hardw |
+| `tests/test_skills.py` | 306 | code | Навыки: манифест, права, постепенное раскрытие и включение команд. |
 | `tests/test_source_layout.py` | 63 | code | Same-named package files have different roles; test real imports in fr |
 | `tests/test_speech_gate.py` | 86 | code | Тесты jarvis.vad.SpeechHangover — «хвост» тишины после речи. |
 | `tests/test_startup_https.py` | 96 | code | Process-local CA and native-client prep without network/GUI. |
@@ -13434,6 +13539,9 @@ DEFAULT_CONFIG = {
     # буфер обмена и системные действия (jarvis/access.py). Выход из гостя
     # требует пароль, если он настроен.
     "access_mode": "normal",
+    # Включённые навыки (папки skills/<имя>/ с manifest.json и SKILL.md).
+    # По умолчанию пусто: чужие команды не подключаются без разрешения.
+    "active_skills": [],
     # TTS backend: "auto" | "piper" | "silero" | "sapi"
     # auto — Silero → Piper → SAPI (первый доступный).
     # ВАЖНО: при смене backend голос тоже надо менять — они не пересекаются.
@@ -27136,6 +27244,7 @@ from jarvis.intents.fast.uia import uia_fast
 from jarvis.intents.fast.open import open_fast, open_profile_fast
 from jarvis.intents.fast.voices import voices_fast
 from jarvis.intents.fast.packs import packs_fast
+from jarvis.intents.fast.skills import skills_fast
 from jarvis.intents.fast.timers import timers_fast
 from jarvis.intents.fast.goals import goals_fast
 from jarvis.intents.fast.tasks import tasks_fast
@@ -27166,6 +27275,8 @@ _HANDLERS = (
     ("open", 70, open_fast),
     ("voices", 80, voices_fast),
     ("packs", 90, packs_fast),
+    # Навыки — рядом с паками: папки с манифестом и своими командами.
+    ("skills", 95, skills_fast),
     ("timers", 100, timers_fast),
     # Цели выше задач: «добавь цель доделать отчёт» не должно стать
     # задачей списка «добавь цель доделать отчёт».
@@ -27340,7 +27451,12 @@ def load_custom(config, *, include_packs=True) -> list:
 
 
 def load_packs_as_custom(config) -> list:
-    return _load_entries(packs.load_active(config), config.get("wake_words", []))
+    entries = packs.load_active(config)
+    # Команды включённых навыков живут по тем же правилам, что и паки:
+    # навык добавляет фразы, но не получает обходов опасных проверок.
+    from jarvis import skills
+    entries = entries + skills.commands(config)
+    return _load_entries(entries, config.get("wake_words", []))
 
 
 def reload_custom(handler):
@@ -28181,6 +28297,91 @@ def screenshot_fast(handler, cmd: str) -> str | None:
     path = actions.take_screenshot()
     handler.last_file = path
     return f"Скриншот сохранён в папку {path.parent.name}."
+```
+
+### `jarvis/intents/fast/skills.py`
+
+```python
+"""Навыки голосом: список, включение, выключение и полная инструкция. ... [5 строк]"""
+
+import logging
+import re
+
+from jarvis import skills
+
+log = logging.getLogger("jarvis.intents")
+
+_ENABLE = re.compile(r"(включи|загрузи|подключи|активируй)\s+навык\s+(\S+)")
+_DISABLE = re.compile(r"(выключи|отключи|убери|деактивируй)\s+навык\s+(\S+)")
+_FULL = re.compile(
+    r"(?:что\s+умеет|покажи|открой|инструкц\w*\s+(?:по\s+)?)\s+навык\w*\s*(\S+)?"
+    r"|(?:что\s+умеет)\s+(\S+)"
+)
+_LIST = re.compile(r"(какие|список|покажи|есть)\s+навык|навык\w*\s+включен")
+
+
+def _list_reply(config) -> str:
+    registry = skills.discover()
+    if not registry.skills:
+        return skills.describe_all()
+
+    active = set(skills.active_names(config))
+    parts = []
+    for skill in registry.skills:
+        mark = "включён" if skill.name in active else "выключен"
+        parts.append(f"{skill.name} ({mark}): {skill.description}")
+    text = "Навыки: " + "; ".join(parts) + "."
+    if registry.problems:
+        shown = ", ".join(f"{folder} ({reason})"
+                          for folder, reason in registry.problems[:3])
+        text += f" Пропущены: {shown}."
+    return text
+
+
+def skills_fast(handler, cmd: str) -> str | None:
+    config = getattr(handler, "config", None)
+
+    m = _ENABLE.search(cmd)
+    if m:
+        name = m.group(2).rstrip(".,!?")
+        changed, reason = skills.set_active(config, name, True)
+        if not changed:
+            if reason == "навык не найден":
+                return f"Навык «{name}» не найден. {skills.describe_all()}"
+            return f"Навык «{name}» уже включён."
+        from jarvis.intents.fast.custom import reload_custom
+        reload_custom(handler)
+        return f"Навык «{name}» включён: его команды доступны."
+
+    m = _DISABLE.search(cmd)
+    if m:
+        name = m.group(2).rstrip(".,!?")
+        changed, reason = skills.set_active(config, name, False)
+        if not changed:
+            if reason == "навык не найден":
+                return f"Навык «{name}» не найден. {skills.describe_all()}"
+            return f"Навык «{name}» и так выключен."
+        from jarvis.intents.fast.custom import reload_custom
+        reload_custom(handler)
+        return f"Навык «{name}» выключен."
+
+    m = _FULL.search(cmd)
+    if m:
+        name = (m.group(1) or m.group(2) or "").rstrip(".,!?")
+        if not name:
+            return _list_reply(config)
+        body = skills.full(name)
+        if body is None:
+            return f"Навык «{name}» не найден. {skills.describe_all()}"
+        registry = skills.discover()
+        skill = registry.get(name)
+        rights = ", ".join(sorted(skill.permissions)) if skill and skill.permissions else "нет"
+        return f"Навык «{skill.name if skill else name}» (права: {rights}).\n\n{body}"
+
+    if _LIST.search(cmd):
+        return _list_reply(config)
+
+    return None
 ```
 
 ### `jarvis/intents/fast/small_talk.py`
@@ -29098,6 +29299,8 @@ class IntentHandler:
             from jarvis.intents.fast.custom import reload_custom
             reload_custom(self)
             self.active_packs = list(self.config.get("active_packs", []))
+        elif key == "active_skills":
+            reload_custom(self)
         elif key == "memory_max":
             try:
                 new_max = int(value)
@@ -37016,6 +37219,333 @@ def delete_secret(name: str) -> bool:
         return False
     log.info("Секрет %s удалён", name)
     return True
+```
+
+### `jarvis/skills.py`
+
+```python
+"""Навыки Феникса: папка с манифестом, инструкцией и правами. ... [29 строк]"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Iterable, Optional
+
+log = logging.getLogger("jarvis.skills")
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+SKILLS_DIR = BASE_DIR / "skills"
+
+MANIFEST_NAME = "manifest.json"
+BODY_NAME = "SKILL.md"
+
+MAX_NAME_CHARS = 32
+MAX_DESCRIPTION_CHARS = 200
+MAX_BODY_CHARS = 4000
+MAX_COMMANDS = 50
+
+_NAME_RE = re.compile(r"^[a-z][a-z0-9_-]{1,31}$")
+
+ALLOWED_PERMISSIONS = frozenset({"files", "system", "network", "clipboard", "memory"})
+
+# Действия-члены семейств. Всё, что не перечислено, считается системным:
+# лучше потребовать лишнее право, чем пропустить опасное действие.
+_CLIPBOARD_ACTIONS = frozenset({
+    "clipboard_read", "clipboard_copy_last", "clipboard_clear", "copy_selection",
+})
+_NETWORK_ACTIONS = frozenset({"search", "open_site"})
+_FILES_ACTIONS = frozenset({
+    "open_file", "open_folder", "list_folder", "create_file", "screenshot",
+})
+_MEMORY_ACTIONS = frozenset({
+    "add_fact", "remember", "forget", "set_profile", "get_profile", "search_history",
+    "add_goal", "list_goals", "close_goal", "remove_goal",
+})
+
+
+def permission_of(action: str) -> str:
+    """Какое право нужно действию. Неизвестное — `system` (консервативно)."""
+    name = str(action or "").strip().lower()
+    if name in _CLIPBOARD_ACTIONS:
+        return "clipboard"
+    if name in _NETWORK_ACTIONS:
+        return "network"
+    if name in _FILES_ACTIONS:
+        return "files"
+    if name in _MEMORY_ACTIONS:
+        return "memory"
+    return "system"
+
+
+@dataclass
+class Skill:
+    name: str
+    description: str
+    version: int
+    permissions: frozenset
+    commands: list
+    body: str
+    path: Path
+
+    def as_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "description": self.description,
+            "version": self.version,
+            "permissions": sorted(self.permissions),
+            "commands": len(self.commands),
+        }
+
+
+@dataclass
+class Registry:
+    """Результат разбора папки: навыки и причины отказов."""
+
+    skills: list = field(default_factory=list)
+    problems: list = field(default_factory=list)
+
+    def get(self, name: str) -> Optional[Skill]:
+        key = str(name or "").strip().lower()
+        for skill in self.skills:
+            if skill.name == key:
+                return skill
+        return None
+
+    def names(self) -> list:
+        return [skill.name for skill in self.skills]
+
+
+def _read_json(path: Path) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("манифест — не объект")
+    return data
+
+
+def _normalize_permissions(raw) -> frozenset:
+    if raw is None:
+        return frozenset()
+    if not isinstance(raw, list):
+        raise ValueError("permissions — не список")
+    result = set()
+    for item in raw:
+        text = str(item or "").strip().lower()
+        if text not in ALLOWED_PERMISSIONS:
+            raise ValueError(f"неизвестное право: {text or '—'}")
+        result.add(text)
+    return frozenset(result)
+
+
+def _commands_permissions(commands: Iterable) -> set:
+    """Какие права реально нужны командам навыка."""
+    needed = set()
+    for entry in commands:
+        if not isinstance(entry, dict):
+            continue
+        steps = entry.get("steps")
+        if isinstance(steps, list) and steps:
+            for step in steps:
+                if isinstance(step, dict):
+                    needed.add(permission_of(step.get("action")))
+            continue
+        # Старый формат: «action» — строка произвольной оболочки/exe.
+        # Такое действие требует системного права, а не «как получится».
+        needed.add("system")
+    return needed
+
+
+def parse_skill(folder: Path) -> tuple[Optional[Skill], Optional[str]]:
+    """Разбирает одну папку. Возвращает (навык, None) или (None, причина)."""
+    manifest_path = folder / MANIFEST_NAME
+    body_path = folder / BODY_NAME
+    if not folder.is_dir():
+        return None, "не папка"
+    if not manifest_path.is_file():
+        return None, "нет manifest.json"
+    if not body_path.is_file():
+        return None, "нет SKILL.md"
+
+    try:
+        data = _read_json(manifest_path)
+    except Exception as exc:
+        return None, f"манифест не читается: {type(exc).__name__}"
+
+    name = str(data.get("name") or "").strip().lower()
+    if not _NAME_RE.match(name):
+        return None, "имя: латиница, цифры, - и _, 2–32 символа"
+    if name != folder.name.strip().lower():
+        return None, "имя не совпадает с папкой"
+
+    description = str(data.get("description") or "").strip()
+    if not description:
+        return None, "нет description"
+    if len(description) > MAX_DESCRIPTION_CHARS:
+        return None, "description длиннее 200 символов"
+
+    version = data.get("version", 1)
+    if not isinstance(version, int) or version < 1:
+        return None, "version: целое ≥ 1"
+
+    try:
+        permissions = _normalize_permissions(data.get("permissions"))
+    except ValueError as exc:
+        return None, str(exc)
+
+    commands = data.get("commands", [])
+    if not isinstance(commands, list):
+        return None, "commands — не список"
+    if len(commands) > MAX_COMMANDS:
+        return None, "слишком много команд"
+
+    needed = _commands_permissions(commands)
+    missing = needed - set(permissions)
+    if missing:
+        return None, "нет прав: " + ", ".join(sorted(missing))
+
+    try:
+        body = body_path.read_text(encoding="utf-8")
+    except Exception as exc:
+        return None, f"SKILL.md не читается: {type(exc).__name__}"
+    if not body.strip():
+        return None, "SKILL.md пустой"
+
+    return (
+        Skill(
+            name=name,
+            description=description,
+            version=version,
+            permissions=permissions,
+            commands=commands,
+            body=body,
+            path=folder,
+        ),
+        None,
+    )
+
+
+def discover(root: Optional[Path] = None) -> Registry:
+    """Сканирует папку навыков. Никогда не бросает исключений наружу."""
+    base = Path(root) if root is not None else SKILLS_DIR
+    registry = Registry()
+    if not base.is_dir():
+        return registry
+
+    try:
+        folders = sorted((p for p in base.iterdir() if p.is_dir()), key=lambda p: p.name)
+    except Exception as exc:
+        log.exception("skills: папка навыков не читается")
+        registry.problems.append((str(base), f"папка не читается: {type(exc).__name__}"))
+        return registry
+
+    for folder in folders:
+        skill, reason = parse_skill(folder)
+        if skill is None:
+            registry.problems.append((folder.name, reason or "неизвестная причина"))
+            log.warning("skills: %s пропущен — %s", folder.name, reason)
+            continue
+        registry.skills.append(skill)
+    return registry
+
+
+def active_names(config) -> list:
+    if config is None:
+        return []
+    raw = config.get("active_skills", [])
+    if not isinstance(raw, list):
+        return []
+    return [str(item).strip().lower() for item in raw if str(item or "").strip()]
+
+
+def enabled_skills(config, root: Optional[Path] = None) -> list:
+    """Навыки, включённые в конфиге (только реально загрузившиеся)."""
+    registry = discover(root)
+    wanted = set(active_names(config))
+    return [skill for skill in registry.skills if skill.name in wanted]
+
+
+def commands(config, root: Optional[Path] = None) -> list:
+    """Команды включённых навыков в формате реестра своих команд."""
+    result = []
+    for skill in enabled_skills(config, root):
+        result.extend(skill.commands)
+    return result
+
+
+def set_active(config, name: str, enabled: bool, root: Optional[Path] = None) -> tuple[bool, str]:
+    """Включает/выключает навык. Возвращает (изменилось, причина отказа)."""
+    key = str(name or "").strip().lower()
+    registry = discover(root)
+    if registry.get(key) is None:
+        return False, "навык не найден"
+    current = active_names(config)
+    if enabled:
+        if key in current:
+            return False, "уже включён"
+        current.append(key)
+    else:
+        if key not in current:
+            return False, "и так выключен"
+        current = [item for item in current if item != key]
+    config.set("active_skills", sorted(set(current)))
+    return True, ""
+
+
+def brief(config=None, root: Optional[Path] = None) -> str:
+    """Первый уровень раскрытия: только имена и описания включённых навыков."""
+    skills = enabled_skills(config, root) if config is not None else []
+    if not skills:
+        return ""
+    lines = ["Навыки (подробности — спроси «что умеет навык <имя>»):"]
+    for skill in skills:
+        lines.append(f"- {skill.name}: {skill.description}")
+    return "\n".join(lines)
+
+
+def full(name: str, root: Optional[Path] = None) -> Optional[str]:
+    """Второй уровень: полная инструкция навыка, с ограничением длины."""
+    registry = discover(root)
+    skill = registry.get(name)
+    if skill is None:
+        return None
+    body = skill.body.strip()
+    if len(body) > MAX_BODY_CHARS:
+        body = body[:MAX_BODY_CHARS].rstrip() + "\n…(инструкция сокращена)"
+    return body
+
+
+def describe_all(root: Optional[Path] = None) -> str:
+    """Человеческий список: что установлено, что включено."""
+    registry = discover(root)
+    if not registry.skills:
+        problems = ""
+        if registry.problems:
+            problems = " Проблемных папок: " + ", ".join(
+                f"{folder} ({reason})" for folder, reason in registry.problems[:3])
+        return "Навыков нет: папка skills пуста." + problems
+    return "Навыки: " + ", ".join(skill.name for skill in registry.skills) + "."
+
+
+__all__ = [
+    "ALLOWED_PERMISSIONS",
+    "MAX_BODY_CHARS",
+    "Registry",
+    "SKILLS_DIR",
+    "Skill",
+    "active_names",
+    "brief",
+    "commands",
+    "describe_all",
+    "discover",
+    "enabled_skills",
+    "full",
+    "parse_skill",
+    "permission_of",
+    "set_active",
+]
 ```
 
 ### `jarvis/steam.py`
@@ -56538,6 +57068,7 @@ EXPECTED_ORDER = (
     "open",
     "voices",
     "packs",
+    "skills",
     "timers",
     "goals",
     "tasks",
@@ -70361,6 +70892,312 @@ def test_stop_is_signal_only_and_waits_for_native_owner_ack(monkeypatch):
     assert any(name == "stop" for name, _ in native.calls)
 ```
 
+### `tests/test_skills.py`
+
+```python
+"""Навыки: манифест, права, постепенное раскрытие и включение команд. ... [5 строк]"""
+
+import json
+
+import pytest
+
+from jarvis import skills
+from jarvis.intents.fast.custom import load_custom
+from jarvis.intents.fast.skills import skills_fast
+
+
+class FakeConfig:
+    def __init__(self, data=None):
+        self.data = dict({"wake_words": ["феникс"]} if data is None else data)
+
+    def get(self, key, default=None):
+        return self.data.get(key, default)
+
+    def set(self, key, value):
+        self.data[key] = value
+        return True
+
+
+class FakeHandler:
+    def __init__(self, config):
+        self.config = config
+        self.custom = []
+
+
+def make_skill(root, name, *, description="Полезный навык", permissions=None,
+               commands=None, body="Инструкция навыка.", manifest=None):
+    folder = root / name
+    folder.mkdir(parents=True)
+    data = manifest if manifest is not None else {
+        "name": name,
+        "version": 1,
+        "description": description,
+        "permissions": permissions or [],
+        "commands": commands if commands is not None else [],
+    }
+    (folder / "manifest.json").write_text(
+        data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+    if body is not None:
+        (folder / "SKILL.md").write_text(body, encoding="utf-8")
+    return folder
+
+
+@pytest.fixture
+def root(tmp_path):
+    base = tmp_path / "skills"
+    base.mkdir()
+    return base
+
+
+# --- разбор манифеста -----------------------------------------------------
+
+def test_valid_skill_is_loaded(root):
+    make_skill(root, "focus", permissions=["system"], body="# Фокус\nвключи режим")
+    registry = skills.discover(root)
+    assert [skill.name for skill in registry.skills] == ["focus"]
+    assert registry.problems == []
+    assert registry.get("focus").description == "Полезный навык"
+
+
+def test_discover_sorts_and_skips_broken(root):
+    make_skill(root, "beta")
+    make_skill(root, "alpha")
+    (root / "broken").mkdir()
+    (root / "broken" / "manifest.json").write_text("{не json", encoding="utf-8")
+    registry = skills.discover(root)
+    assert [skill.name for skill in registry.skills] == ["alpha", "beta"]
+    assert registry.problems and registry.problems[0][0] == "broken"
+
+
+def test_missing_manifest_is_reported(root):
+    (root / "empty").mkdir()
+    registry = skills.discover(root)
+    assert registry.skills == []
+    assert registry.problems == [("empty", "нет manifest.json")]
+
+
+def test_missing_instruction_is_reported(root):
+    make_skill(root, "nobody", body=None)
+    registry = skills.discover(root)
+    assert registry.skills == []
+    assert registry.problems[0][1] == "нет SKILL.md"
+
+
+def test_bad_name_is_reported(root):
+    make_skill(root, "Плохое Имя")
+    registry = skills.discover(root)
+    assert registry.skills == []
+    assert "имя" in registry.problems[0][1]
+
+
+def test_name_must_match_folder(root):
+    make_skill(root, "one", manifest={
+        "name": "two", "description": "x", "version": 1,
+        "permissions": [], "commands": [],
+    })
+    registry = skills.discover(root)
+    assert registry.skills == []
+    assert "совпадает" in registry.problems[0][1]
+
+
+def test_long_description_is_reported(root):
+    make_skill(root, "long", description="я" * 201)
+    registry = skills.discover(root)
+    assert registry.skills == []
+    assert "длиннее" in registry.problems[0][1]
+
+
+def test_unknown_permission_is_reported(root):
+    make_skill(root, "root", permissions=["admin"])
+    registry = skills.discover(root)
+    assert registry.skills == []
+    assert "неизвестное право" in registry.problems[0][1]
+
+
+def test_empty_instruction_is_reported(root):
+    make_skill(root, "blank", body="   ")
+    registry = skills.discover(root)
+    assert registry.problems[0][1] == "SKILL.md пустой"
+
+
+def test_undeclared_permission_blocks_skill(root):
+    make_skill(root, "files", permissions=["network"], commands=[
+        {"phrases": ["создай файл"], "steps": [{"action": "create_file"}]},
+    ])
+    registry = skills.discover(root)
+    assert registry.skills == []
+    assert "нет прав: files" in registry.problems[0][1]
+
+
+def test_legacy_shell_command_requires_system_rights(root):
+    make_skill(root, "legacy", permissions=["files"], commands=[
+        {"phrases": ["покажи ip"], "action": "cmd /k ipconfig"},
+    ])
+    registry = skills.discover(root)
+    assert "нет прав: system" in registry.problems[0][1]
+
+
+def test_declared_permissions_allow_skill(root):
+    make_skill(root, "files", permissions=["files", "system"], commands=[
+        {"phrases": ["создай файл"], "steps": [{"action": "create_file"}]},
+    ])
+    registry = skills.discover(root)
+    assert [s.name for s in registry.skills] == ["files"]
+
+
+def test_permission_of_known_actions():
+    assert skills.permission_of("create_file") == "files"
+    assert skills.permission_of("search") == "network"
+    assert skills.permission_of("clipboard_read") == "clipboard"
+    assert skills.permission_of("get_profile") == "memory"
+    assert skills.permission_of("shutdown_pc") == "system"
+    # Неизвестное действие трактуется консервативно.
+    assert skills.permission_of("какое-то-новое-действие") == "system"
+
+
+def test_as_dict_is_json_ready(root):
+    make_skill(root, "focus", permissions=["system"], commands=[
+        {"phrases": ["фокус"], "steps": [{"action": "hotkey", "target": "win+d"}]},
+    ])
+    skill = skills.discover(root).skills[0]
+    assert skill.as_dict() == {
+        "name": "focus", "description": "Полезный навык", "version": 1,
+        "permissions": ["system"], "commands": 1,
+    }
+
+
+# --- постепенное раскрытие ------------------------------------------------
+
+def test_brief_lists_only_enabled(root):
+    make_skill(root, "focus", description="Собраться")
+    make_skill(root, "noise", description="Шум")
+    config = FakeConfig({"active_skills": ["focus"]})
+    brief = skills.brief(config, root)
+    assert "focus" in brief and "Собраться" in brief
+    assert "noise" not in brief
+    assert "Инструкция навыка." not in brief
+
+
+def test_brief_is_empty_without_enabled(root):
+    make_skill(root, "focus")
+    assert skills.brief(FakeConfig({"active_skills": []}), root) == ""
+
+
+def test_full_returns_body_and_truncates_long_text(root):
+    make_skill(root, "focus", body="я" * (skills.MAX_BODY_CHARS + 100))
+    body = skills.full("focus", root)
+    assert len(body) < skills.MAX_BODY_CHARS + 100
+    assert body.endswith("(инструкция сокращена)")
+
+
+def test_full_unknown_skill_is_none(root):
+    assert skills.full("нет-такого", root) is None
+
+
+# --- включение и команды --------------------------------------------------
+
+def test_set_active_adds_and_removes(root):
+    make_skill(root, "focus")
+    config = FakeConfig()
+    changed, reason = skills.set_active(config, "focus", True, root)
+    assert changed and reason == ""
+    assert config.get("active_skills") == ["focus"]
+    assert skills.set_active(config, "focus", True, root) == (False, "уже включён")
+    assert skills.set_active(config, "focus", False, root)[0] is True
+    assert config.get("active_skills") == []
+
+
+def test_set_active_unknown_skill(root):
+    make_skill(root, "focus")
+    assert skills.set_active(FakeConfig(), "нет", True, root) == (False, "навык не найден")
+
+
+def test_commands_only_from_enabled(root):
+    make_skill(root, "focus", permissions=["system"], commands=[
+        {"phrases": ["фокус"], "steps": [{"action": "hotkey", "target": "win+d"}]},
+    ])
+    make_skill(root, "other", permissions=["system"], commands=[
+        {"phrases": ["другое"], "steps": [{"action": "hotkey", "target": "win+e"}]},
+    ])
+    assert skills.commands(FakeConfig(), root) == []
+    enabled = FakeConfig({"active_skills": ["focus"]})
+    assert [c["phrases"] for c in skills.commands(enabled, root)] == [["фокус"]]
+
+
+def test_custom_commands_include_enabled_skill(root, monkeypatch):
+    make_skill(root, "focus", permissions=["system"], commands=[
+        {"phrases": ["фокус режим"], "steps": [{"action": "hotkey", "target": "win+d"}]},
+    ])
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    config = FakeConfig({"active_skills": ["focus"]})
+    entries = load_custom(config)
+    assert any(entry[0] == ["фокус режим"] for entry in entries)
+
+
+def test_custom_commands_do_not_include_disabled_skill(root, monkeypatch):
+    make_skill(root, "focus", permissions=["system"], commands=[
+        {"phrases": ["фокус режим"], "steps": [{"action": "hotkey", "target": "win+d"}]},
+    ])
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    assert not any(entry[0] == ["фокус режим"] for entry in load_custom(FakeConfig()))
+
+
+# --- голосовые команды ----------------------------------------------------
+
+def test_list_command_shows_state(root, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    make_skill(root, "focus", description="Собраться")
+    config = FakeConfig({"active_skills": ["focus"]})
+    reply = skills_fast(FakeHandler(config), "какие навыки")
+    assert "focus" in reply and "включён" in reply and "Собраться" in reply
+
+
+def test_enable_command_updates_config(root, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    make_skill(root, "focus")
+    handler = FakeHandler(FakeConfig())
+    reply = skills_fast(handler, "включи навык focus")
+    assert handler.config.get("active_skills") == ["focus"]
+    assert "включён" in reply
+    assert handler.custom is not None
+
+
+def test_enable_unknown_skill_lists_available(root, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    make_skill(root, "focus")
+    handler = FakeHandler(FakeConfig())
+    reply = skills_fast(handler, "включи навык нет")
+    assert "не найден" in reply and "focus" in reply
+
+
+def test_disable_command(root, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    make_skill(root, "focus")
+    handler = FakeHandler(FakeConfig({"active_skills": ["focus"]}))
+    assert "выключен" in skills_fast(handler, "выключи навык focus")
+    assert handler.config.get("active_skills") == []
+    assert "выключен" in skills_fast(handler, "выключи навык focus")  # «и так выключен»
+
+
+def test_full_command_returns_instructions(root, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    make_skill(root, "focus", permissions=["system"], body="# Фокус\nсделай тишину")
+    reply = skills_fast(FakeHandler(FakeConfig()), "что умеет навык focus")
+    assert "сделай тишину" in reply
+    assert "права: system" in reply
+
+
+def test_full_command_unknown_skill(root, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    make_skill(root, "focus")
+    assert "не найден" in skills_fast(FakeHandler(FakeConfig()), "что умеет навык нет")
+
+
+def test_unrelated_phrase_is_ignored(root, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    assert skills_fast(FakeHandler(FakeConfig()), "открой браузер") is None
+```
+
 ### `tests/test_source_layout.py`
 
 ```python
@@ -80601,7 +81438,7 @@ certifi>=2024.8.30
   - Проверки и передача
   - Поиск по прошлым диалогам и память
 
-#### `ARCHITECTURE.md` — 71 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `ARCHITECTURE.md` — 72 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - 🏗 Архитектура «Феникс»
   - 📑 Содержание
@@ -80616,6 +81453,7 @@ certifi>=2024.8.30
   - 🛡 Контроль исходящих данных (taint + boundary)
   - ⏳ Фоновые задачи (background)
   - 🔐 Режимы доступа (access)
+  - 🧩 Навыки (skills)
   - 🧠 Векторная память фактов (RAG)
   - Язык, ASR quality gate и PCM-реакции
     - Решение «чёткая / нечёткая / не команда»
@@ -80642,7 +81480,6 @@ certifi>=2024.8.30
     - Палитра команд и фокус-режим
     - Дизайн-токены и раскладка Главной
     - Вертикальный режим: полоса у края экрана
-    - Режим запуска
 
 #### `CI.md` — 16 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -80921,7 +81758,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 23 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 24 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -80936,6 +81773,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: метки и шлюз исходящих данных (№6 очереди §0в)
     - Срез 05.12.2026: фоновые задачи (№9 очереди §0в)
     - Срез 05.12.2026: режимы доступа (№11 очереди §0в)
+    - Срез 05.12.2026: навыки (№8 очереди §0в)
     - Прогон 30.11.2026: живой запуск GUI
     - Что не проверено вживую
   - Что это за комплект (прежний, до выпуска 2.2.0)
@@ -81096,7 +81934,7 @@ certifi>=2024.8.30
   - Ручная приёмка Windows
   - Границы проверки
 
-#### `docs/USER_GUIDE.md` — 64 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/USER_GUIDE.md` — 65 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Руководство пользователя · Феникс
   - Навигация
@@ -81126,6 +81964,7 @@ certifi>=2024.8.30
   - ☁️ Облачная LLM (необязательно)
   - ⚙️ Вкладка «Движки»
   - 📦 Паки команд
+  - 🧩 Навыки (папка `skills/`)
   - 👥 Мультипрофиль
   - 💭 Память диалога
   - 🎯 Цели
@@ -81137,7 +81976,6 @@ certifi>=2024.8.30
   - 🎭 Звуковые реакции
   - 🎙 Голоса
   - Эксперимент: эхо колонок с Piper
-  - ✋ Barge-in (перебивание)
 
 #### `docs/WHISPER_STARTUP_DLL_FIX.md` — 6 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -81219,4 +82057,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 326, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 329, data: 60, doc: 57, pack: 5. Режим `lean`._
