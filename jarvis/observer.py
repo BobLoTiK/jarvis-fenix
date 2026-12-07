@@ -13,6 +13,8 @@ import threading
 import time
 from collections import deque
 
+from jarvis import fact_gate
+
 log = logging.getLogger("jarvis.observer")
 
 
@@ -59,6 +61,9 @@ class DialogObserver:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+
+        # Отказы гейта фактов по причинам — для диагностики без значений.
+        self.rejected: dict[str, int] = {}
 
         # Дефолт False — как в DEFAULT_CONFIG: наблюдение за диалогом
         # включается только согласием пользователя (чекбокс в GUI).
@@ -168,44 +173,74 @@ class DialogObserver:
 
         name = (data.get("name") or "").strip()
         if name and not self.profile.get("name"):
-            self.profile.set("name", name[:40])
-            applied.append(f"name={name}")
+            verdict = fact_gate.check_name(name)
+            if verdict.ok:
+                self.profile.set("name", verdict.value)
+                applied.append(f"name={verdict.value}")
+            else:
+                self._reject("name", verdict.reason)
 
         city = (data.get("city") or "").strip()
         if city and not self.profile.get("default_city"):
-            self.profile.set("default_city", city[:60])
-            applied.append(f"city={city}")
+            verdict = fact_gate.check_city(city)
+            if verdict.ok:
+                self.profile.set("default_city", verdict.value)
+                applied.append(f"city={verdict.value}")
+            else:
+                self._reject("city", verdict.reason)
 
         age = data.get("age")
-        if isinstance(age, (int, float)) and 5 < age < 130:
-            if not self.profile.get("age"):
-                self.profile.set("age", int(age))
-                applied.append(f"age={int(age)}")
+        # JSON иногда отдаёт 18.0 вместо 18 — приводим, иначе гейт отвергнет.
+        if isinstance(age, float) and age.is_integer():
+            age = int(age)
+        if age is not None:
+            verdict = fact_gate.check_age(age)
+            if not verdict.ok:
+                self._reject("age", verdict.reason)
+            elif not self.profile.get("age"):
+                self.profile.set("age", int(verdict.value))
+                applied.append(f"age={verdict.value}")
 
         style_raw = (data.get("style") or "").strip().lower()
         if style_raw:
-            try:
-                from jarvis import persona
-                style = persona.normalize_style(style_raw)
-                if style:
+            verdict = fact_gate.check_style(style_raw)
+            if not verdict.ok:
+                self._reject("style", verdict.reason)
+            else:
+                try:
+                    from jarvis import persona
+
                     current = persona.get().get("speech_style", "friendly")
                     if current == "friendly":
-                        persona.set_field("speech_style", style)
-                        applied.append(f"style={style}")
-            except Exception:
-                log.exception("Observer: ошибка установки стиля")
+                        persona.set_field("speech_style", verdict.value)
+                        applied.append(f"style={verdict.value}")
+                except Exception:
+                    log.exception("Observer: ошибка установки стиля")
 
         facts = data.get("facts") or {}
         if isinstance(facts, dict):
             for key, value in facts.items():
                 if not isinstance(value, str) or not value.strip():
                     continue
-                key = key.strip().lower()[:40]
-                value = value.strip()[:200]
-                if self.learning.get_fact(key):
+                # Гейт: память уходит в промпт, поэтому текст из модели
+                # проверяется до записи — инструкция или секрет не пройдут.
+                verdict = fact_gate.check_fact(str(key), value)
+                if not verdict.ok:
+                    self._reject("facts", verdict.reason)
                     continue
-                self.learning.add_fact(key, value)
-                applied.append(f"{key}={value}")
+                if self.learning.get_fact(verdict.key):
+                    continue
+                self.learning.add_fact(verdict.key, verdict.value)
+                applied.append(f"{verdict.key}={verdict.value}")
 
         if applied:
             log.info("Observer: применил — %s", ", ".join(applied))
+
+    def _reject(self, field: str, reason: str) -> None:
+        """Считает отказ гейта. Значение не логируется — только поле и причина."""
+        counters = getattr(self, "rejected", None)
+        if counters is None:
+            # экземпляр мог быть собран через __new__ в тестах
+            counters = self.rejected = {}
+        counters[reason] = counters.get(reason, 0) + 1
+        log.info("Observer: отклонено (%s) — %s", field, reason)
