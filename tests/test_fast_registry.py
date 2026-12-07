@@ -23,6 +23,7 @@ EXPECTED_ORDER = (
     "timers",
     "goals",
     "tasks",
+    "access",
     "persona",
     "profile",
     "history",

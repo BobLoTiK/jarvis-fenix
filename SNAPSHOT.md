@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=1d09eb8de318b893` · режим `lean` · файлов `445` · строк `84466` · источник `3899 КБ`
+`sha256=308632473c1ba8d1` · режим `lean` · файлов `448` · строк `84989` · источник `3925 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -136,6 +136,13 @@ JSON остаётся валидным. Пустой или сломанный �
 отбрасывается. Вывод задач ограничен, завершённые хранятся до лимита, в шину
 уходят только id, имя и статус. Проверено 25 тестами, включая живой HTTP на
 `127.0.0.1`.
+
+Режим доступа живёт в `jarvis/access.py`: `access_mode` в конфиге —
+`normal` или `guest`. В гостевом режиме закрыты профиль, история разговоров,
+буфер обмена, конфиг, журналы и личные цели; опасные действия отклоняются до
+запроса пароля (тот же отказ на любую формулировку — повтор не обходит
+политику), история не пишется, Observer не учится. Пароль нужен только для
+выхода из гостя — и только если он настроен. Проверено 23 тестами.
 
 Локальный стык API есть в исходниках: `jarvis/api_server.py` (только
 `127.0.0.1`, флаг `api_enabled` по умолчанию **выключен**, порт `api_port`,
@@ -664,7 +671,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── release.yml  (334 стр)
 │   │   ├── test.yml  (71 стр)
 ├── AGENTS.md  (95 стр)
-├── ARCHITECTURE.md  (1568 стр)
+├── ARCHITECTURE.md  (1591 стр)
 ├── assets/
 │   ├── nonverbal/
 │   │   ├── README.md  (40 стр)
@@ -710,11 +717,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (410 стр)
+│   ├── HANDOFF_VALIDATION.md  (433 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (628 стр)
+│   ├── NEXT_STEPS.md  (636 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -731,7 +738,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1383 стр)
+│   ├── USER_GUIDE.md  (1404 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -747,6 +754,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 ├── jarvis/
 │   ├── __init__.py  (8 стр)
 │   ├── __main__.py  (9 стр)
+│   ├── access.py  (140 стр)
 │   ├── actions.py  (1521 стр)
 │   ├── aec_backend.py  (52 стр)
 │   ├── api_server.py  (441 стр)
@@ -785,7 +793,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── command_builder.py  (152 стр)
 │   ├── commands_io.py  (190 стр)
 │   ├── compiled_runtime.py  (284 стр)
-│   ├── config.py  (351 стр)
+│   ├── config.py  (356 стр)
 │   ├── config_manager.py  (156 стр)
 │   ├── decision.py  (307 стр)
 │   ├── doctor.py  (322 стр)
@@ -823,9 +831,10 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── __init__.py  (10 стр)
 │   │   ├── clarification.py  (262 стр)
 │   │   ├── context.py  (19 стр)
-│   │   ├── execute.py  (1121 стр)
+│   │   ├── execute.py  (1139 стр)
 │   │   ├── fast/
-│   │   │   ├── __init__.py  (95 стр)
+│   │   │   ├── __init__.py  (99 стр)
+│   │   │   ├── access.py  (48 стр)
 │   │   │   ├── correction.py  (28 стр)
 │   │   │   ├── custom.py  (148 стр)
 │   │   │   ├── debug.py  (48 стр)
@@ -846,8 +855,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   │   ├── undo.py  (67 стр)
 │   │   │   ├── voices.py  (10 стр)
 │   │   │   ├── weather.py  (113 стр)
-│   │   ├── handler.py  (386 стр)
-│   │   ├── password.py  (224 стр)
+│   │   ├── handler.py  (388 стр)
+│   │   ├── password.py  (230 стр)
 │   │   ├── sites.py  (62 стр)
 │   │   ├── stages/
 │   │   │   ├── __init__.py  (50 стр)
@@ -886,7 +895,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── modes.py  (51 стр)
 │   ├── mood.py  (388 стр)
 │   ├── nonverbal.py  (93 стр)
-│   ├── observer.py  (246 стр)
+│   ├── observer.py  (249 стр)
 │   ├── packs.py  (117 стр)
 │   ├── paths.py  (272 стр)
 │   ├── peer_client.py  (108 стр)
@@ -937,8 +946,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── system.json  (17 стр)
 │   ├── work.json  (11 стр)
 ├── phoenix_app.py  (11 стр)
-├── PLAN.md  (136 стр)
-├── PROJECT.md  (634 стр)
+├── PLAN.md  (137 стр)
+├── PROJECT.md  (641 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
 ├── README.md  (332 стр)
@@ -1001,6 +1010,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── vad_live.py  (41 стр)
 │   ├── README.md  (665 стр)
 │   ├── stress_intents.py  (552 стр)
+│   ├── test_access.py  (213 стр)
 │   ├── test_actions_brightness.py  (61 стр)
 │   ├── test_aec_backend.py  (57 стр)
 │   ├── test_api_jobs.py  (158 стр)
@@ -1040,7 +1050,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_execute_taint.py  (97 стр)
 │   ├── test_exit_watchdog.py  (35 стр)
 │   ├── test_fact_gate.py  (193 стр)
-│   ├── test_fast_registry.py  (77 стр)
+│   ├── test_fast_registry.py  (78 стр)
 │   ├── test_git_hygiene.py  (348 стр)
 │   ├── test_goals.py  (352 стр)
 │   ├── test_goals_pipeline.py  (109 стр)
@@ -1134,6 +1144,28 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 ```
   # Феникс — локальный голосовой ассистент для Windows.
   APP_NAME = ...
+```
+
+**`jarvis/access.py`**
+
+```
+  # Режимы доступа: обычный и гостевой.
+  MODE_NORMAL = ...
+  MODE_GUEST = ...
+  MODES = ...
+  CONFIG_KEY = ...
+  MODE_HUMAN = ...
+  RESTRICTED_ACTIONS = ...
+  REFUSAL_GUEST = ...
+  REFUSAL_LEAVE_NEEDS_PASSWORD = ...
+  def normalize_mode(value)
+  def mode_of(config)
+  def is_guest(config)
+  def set_mode(config, mode: str)
+  def restricted(action: str)
+  def check(action: str, config)
+  def leave_needs_password(config)
+  def describe(config)
 ```
 
 **`jarvis/actions.py`**
@@ -2338,6 +2370,16 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   # Реестр быстрых обработчиков.
   _HANDLERS = ...
   def build_registry(handler)
+```
+
+**`jarvis/intents/fast/access.py`**
+
+```
+  # Режим доступа голосом: «гостевой режим», «выйти из гостевого режима».
+  _ENTER = ...
+  _EXIT = ...
+  _STATUS = ...
+  def access_fast(handler, cmd: str)
 ```
 
 **`jarvis/intents/fast/correction.py`**
@@ -4094,6 +4136,42 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def restore_settings(handler, snap: dict)
   def cleanup(handler)
   def main()
+```
+
+**`tests/test_access.py`**
+
+```
+  # Режим доступа: отказ явный, одинаковый и не обходится повтором.
+  class FakeConfig
+    def __init__(self, data=None)
+    def get(self, key, default=None)
+    def set(self, key, value)
+  class FakeHandler
+    def __init__(self, config)
+  def clean_bus()
+  def test_default_mode_is_normal()
+  def test_garbage_mode_does_not_lock_the_house()
+  def test_guest_mode_blocks_restricted_actions()
+  def test_guest_mode_allows_ordinary_actions()
+  def test_normal_mode_blocks_nothing()
+  def test_set_mode_writes_config()
+  def test_leave_needs_password_only_when_guest_and_password_set()
+  def test_describe_mentions_mode()
+  def test_enter_guest_by_voice()
+  def test_enter_guest_twice_is_idempotent()
+  def test_leave_guest_without_password_is_free()
+  def test_leave_guest_with_password_asks_it()
+  def test_status_command_always_answers()
+  def test_unrelated_phrase_is_ignored()
+  def test_execute_refuses_restricted_action_in_guest()
+  def test_repeat_gives_the_same_refusal(monkeypatch)
+  def test_execute_allows_action_that_is_not_restricted()
+  def test_danger_gate_refuses_in_guest_without_asking_password()
+  def test_danger_gate_asks_password_in_normal_mode()
+  def test_observer_does_not_buffer_dialog_in_guest()
+  def test_observer_buffers_dialog_in_normal_mode()
+  def test_history_is_not_written_in_guest(monkeypatch)
+  def test_history_is_written_in_normal_mode(monkeypatch)
 ```
 
 **`tests/test_actions_brightness.py`**
@@ -7424,6 +7502,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 |---|---:|---|---|
 | `jarvis/__init__.py` | 8 | code | Феникс — локальный голосовой ассистент для Windows. |
 | `jarvis/__main__.py` | 9 | code |  |
+| `jarvis/access.py` | 140 | code | Режимы доступа: обычный и гостевой. |
 | `jarvis/actions.py` | 1521 | code | Действия: запуск приложений, открытие сайтов, скриншоты, медиа, печать |
 | `jarvis/aec_backend.py` | 52 | code | Выбор backend'а AEC: свой (`native`) или WebRTC (`webrtc`). |
 | `jarvis/api_server.py` | 441 | code | Локальный HTTP-стык Феникса: `health` / `capabilities` / `turn`. |
@@ -7441,7 +7520,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/command_builder.py` | 152 | code | Typed custom commands. No execution, model calls or shell parsing in t |
 | `jarvis/commands_io.py` | 190 | code | Импорт и экспорт пользовательских команд: только данные, без исполнени |
 | `jarvis/compiled_runtime.py` | 284 | code | Standalone app startup and explicit offline probes; no venv/pip bootst |
-| `jarvis/config.py` | 351 | code | Загрузка конфигурации и объект Config в памяти. |
+| `jarvis/config.py` | 356 | code | Загрузка конфигурации и объект Config в памяти. |
 | `jarvis/config_manager.py` | 156 | code | Единый менеджер записи в config.json. |
 | `jarvis/decision.py` | 307 | code | Решение по распознанной фразе: чёткая команда, нечёткая или не команда |
 | `jarvis/doctor.py` | 322 | code | Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. |
@@ -7478,8 +7557,9 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/__init__.py` | 10 | code | Разбор команд Феникса — пакет. |
 | `jarvis/intents/clarification.py` | 262 | code | Bounded, session-only slot filling shared by GUI and voice. |
 | `jarvis/intents/context.py` | 19 | code | Контекст, который передаётся между стадиями pipeline. |
-| `jarvis/intents/execute.py` | 1121 | code | Dispatch: action → функция-обработчик. |
-| `jarvis/intents/fast/__init__.py` | 95 | code | Реестр быстрых обработчиков. |
+| `jarvis/intents/execute.py` | 1139 | code | Dispatch: action → функция-обработчик. |
+| `jarvis/intents/fast/__init__.py` | 99 | code | Реестр быстрых обработчиков. |
+| `jarvis/intents/fast/access.py` | 48 | code | Режим доступа голосом: «гостевой режим», «выйти из гостевого режима». |
 | `jarvis/intents/fast/correction.py` | 28 | code | Коррекция: «это не то, я сказал логи». |
 | `jarvis/intents/fast/custom.py` | 148 | code | Пользовательские команды: из config.json и из паков. |
 | `jarvis/intents/fast/debug.py` | 48 | code | Диагностика: «что ты слышал», «почему не понял». |
@@ -7500,8 +7580,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/fast/undo.py` | 67 | code | Отмена последнего действия («не то», «отмени»). |
 | `jarvis/intents/fast/voices.py` | 10 | code | Голоса Piper — обёртка над модулем `voices`. |
 | `jarvis/intents/fast/weather.py` | 113 | code | Простые правила для погоды и курса — без LLM. |
-| `jarvis/intents/handler.py` | 386 | code | IntentHandler — оркестрация. |
-| `jarvis/intents/password.py` | 224 | code | Парольные примитивы: jarvis.intents.password (не стадия pipeline). |
+| `jarvis/intents/handler.py` | 388 | code | IntentHandler — оркестрация. |
+| `jarvis/intents/password.py` | 230 | code | Парольные примитивы: jarvis.intents.password (не стадия pipeline). |
 | `jarvis/intents/sites.py` | 62 | code | Сайты для открытия голосом — ленивая загрузка из packs/sites.json. |
 | `jarvis/intents/stages/__init__.py` | 50 | code | Стадии обработки команды. Порядок = приоритет. |
 | `jarvis/intents/stages/base.py` | 19 | code | Базовая стадия pipeline. |
@@ -7538,7 +7618,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/modes.py` | 51 | code | Режимы работы Феникса: commands, llm, combo. |
 | `jarvis/mood.py` | 388 | code | Mood — эмоциональное состояние ассистента. |
 | `jarvis/nonverbal.py` | 93 | code | Optional, bounded reaction policy. No LLM tags, text rewriting or extr |
-| `jarvis/observer.py` | 246 | code | Observer — фоновое наблюдение за диалогом. |
+| `jarvis/observer.py` | 249 | code | Observer — фоновое наблюдение за диалогом. |
 | `jarvis/packs.py` | 117 | code | Загрузка и выгрузка паков команд из папки packs/. |
 | `jarvis/paths.py` | 272 | code | Централизованное определение путей Феникса. |
 | `jarvis/peer_client.py` | 108 | code | Клиент к стыку `health` / `capabilities` / `turn` — своему или соседне |
@@ -7611,6 +7691,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/manual/vad_debug.py` | 61 | code | Отладка Silero VAD — прогон на синтетике. |
 | `tests/manual/vad_live.py` | 41 | code | Живой тест VAD: пишет 5 сек с микрофона, показывает prob. |
 | `tests/stress_intents.py` | 552 | code | Стресс-тест Феникса: ровно 102 разных ситуаций без микрофона и сети. |
+| `tests/test_access.py` | 213 | code | Режим доступа: отказ явный, одинаковый и не обходится повтором. |
 | `tests/test_actions_brightness.py` | 61 | code | Яркость: опрос DDC/CI не должен подвешивать голосовой ответ. |
 | `tests/test_aec_backend.py` | 57 | code | Выбор backend'а AEC: native по умолчанию, честный отказ от webrtc. |
 | `tests/test_api_jobs.py` | 158 | code | Фоновые ходы через локальный API: id, опрос, остановка, права. |
@@ -7650,7 +7731,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_execute_taint.py` | 97 | code | Стоки действий: секрет в аргументах не доходит до обработчика. |
 | `tests/test_exit_watchdog.py` | 35 | code | «Выход» из трея обязан завершать процесс даже при зависшем Flet. |
 | `tests/test_fact_gate.py` | 193 | code | Тесты гейта фактов: что можно писать в память, а что нельзя. |
-| `tests/test_fast_registry.py` | 77 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
+| `tests/test_fast_registry.py` | 78 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
 | `tests/test_git_hygiene.py` | 348 | code | Exercise real temporary Git indexes/hooks; never commit or alter the u |
 | `tests/test_goals.py` | 352 | code | Цели: хранение в профиле и голосовые команды. |
 | `tests/test_goals_pipeline.py` | 109 | code | Цели через настоящий конвейер: реестр быстрых обработчиков, не вызов ф |
@@ -7771,6 +7852,134 @@ from jarvis.main import main
 
 if __name__ == "__main__":
     main()
+```
+
+### `jarvis/access.py`
+
+```python
+"""Режимы доступа: обычный и гостевой. ... [17 строк]"""
+
+from __future__ import annotations
+
+import logging
+from typing import Optional
+
+log = logging.getLogger("jarvis.access")
+
+MODE_NORMAL = "normal"
+MODE_GUEST = "guest"
+MODES = (MODE_NORMAL, MODE_GUEST)
+CONFIG_KEY = "access_mode"
+
+MODE_HUMAN = {MODE_NORMAL: "обычный", MODE_GUEST: "гостевой"}
+
+# Действия, которые гостевой режим не выполняет. Список — единственное
+# место решения: он же проверяется в execute_intent, поэтому новые
+# действия не проскочат мимо политики случайно.
+RESTRICTED_ACTIONS = frozenset({
+    # Профиль и личные факты
+    "delete_profile", "set_profile", "get_profile", "open_profile",
+    # Буфер обмена (в нём бывают пароли и переписка)
+    "clipboard_read", "copy_selection", "clipboard_copy_last", "clipboard_clear",
+    # История разговоров
+    "search_history",
+    # Конфиг и журналы
+    "open_config", "open_log",
+    # Личные цели
+    "add_goal", "list_goals", "close_goal", "remove_goal",
+})
+
+REFUSAL_GUEST = (
+    "Не выполняю: включён гостевой режим — личные данные и системные действия "
+    "в нём закрыты. Повтор не поможет: это не недоразумение, а режим."
+)
+REFUSAL_LEAVE_NEEDS_PASSWORD = (
+    "Чтобы выйти из гостевого режима, скажи пароль."
+)
+
+
+def normalize_mode(value) -> str:
+    """Всё, что не guest, — обычный режим: мусор в конфиге не запирает дом."""
+    text = str(value or "").strip().lower()
+    return MODE_GUEST if text in ("guest", "гостевой", "гость", "гостя") else MODE_NORMAL
+
+
+def mode_of(config) -> str:
+    """Текущий режим. Без конфига — обычный (не запираем тесты и CLI)."""
+    if config is None:
+        return MODE_NORMAL
+    try:
+        value = config.get(CONFIG_KEY, MODE_NORMAL)
+    except Exception:
+        log.debug("access: конфиг не ответил на get, считаю обычный режим")
+        return MODE_NORMAL
+    return normalize_mode(value)
+
+
+def is_guest(config) -> bool:
+    return mode_of(config) == MODE_GUEST
+
+
+def set_mode(config, mode: str) -> str:
+    """Пишет режим в конфиг. Возвращает то, что реально записалось."""
+    value = normalize_mode(mode)
+    if config is not None:
+        config.set(CONFIG_KEY, value)
+    log.info("access: режим доступа → %s", value)
+    return value
+
+
+def restricted(action: str) -> bool:
+    return str(action or "") in RESTRICTED_ACTIONS
+
+
+def check(action: str, config) -> Optional[str]:
+    """Отказ для действия в гостевом режиме, иначе None."""
+    if not is_guest(config):
+        return None
+    if not restricted(action):
+        return None
+    log.info("access: действие %r отклонено гостевым режимом", action)
+    return REFUSAL_GUEST
+
+
+def leave_needs_password(config) -> bool:
+    """Нужен ли пароль, чтобы выйти из гостя (он настроен у хозяина?)."""
+    if not is_guest(config):
+        return False
+    if config is None:
+        return False
+    try:
+        return bool(str(config.get("danger_password") or "").strip())
+    except Exception:
+        return False
+
+
+def describe(config) -> str:
+    mode = mode_of(config)
+    if mode == MODE_GUEST:
+        return "Режим доступа: гостевой. Личные данные и системные действия закрыты."
+    return "Режим доступа: обычный. Доступны личные данные и системные действия."
+
+
+__all__ = [
+    "CONFIG_KEY",
+    "MODE_GUEST",
+    "MODE_HUMAN",
+    "MODE_NORMAL",
+    "MODES",
+    "REFUSAL_GUEST",
+    "REFUSAL_LEAVE_NEEDS_PASSWORD",
+    "RESTRICTED_ACTIONS",
+    "check",
+    "describe",
+    "is_guest",
+    "leave_needs_password",
+    "mode_of",
+    "normalize_mode",
+    "restricted",
+    "set_mode",
+]
 ```
 
 ### `jarvis/actions.py`
@@ -13220,6 +13429,11 @@ DEFAULT_CONFIG = {
     # только с его согласия. Чекбокс — вкладка «Настройки» →
     # «Приватность»; ход извлечения — в logs/observer.log.
     "observer_enabled": False,
+    # Режим доступа: "normal" (обычный) или "guest" (гостевой).
+    # В гостевом режиме Феникс отвечает, но не трогает профиль, историю,
+    # буфер обмена и системные действия (jarvis/access.py). Выход из гостя
+    # требует пароль, если он настроен.
+    "access_mode": "normal",
     # TTS backend: "auto" | "piper" | "silero" | "sapi"
     # auto — Silero → Piper → SAPI (первый доступный).
     # ВАЖНО: при смене backend голос тоже надо менять — они не пересекаются.
@@ -25805,7 +26019,7 @@ import logging
 import re
 import time
 
-from jarvis import actions, files, history, taint, uia
+from jarvis import access, actions, files, history, taint, uia
 from jarvis import modes, packs, profile, tasks, timers, voices, weather
 from jarvis import paths as _paths
 from jarvis.text_utils import normalize
@@ -25852,6 +26066,13 @@ def execute_intent(handler, intent: dict) -> str | None:
     if not verdict.allow:
         actions_log.warning("Действие %r отклонено защитой: %s", action, verdict.reason)
         return verdict.message
+
+    # Гостевой режим: личные данные и опасные действия закрыты целиком,
+    # и повторная попытка не меняет ответа (см. jarvis/access.py).
+    refusal = access.check(action or "", getattr(handler, "config", None))
+    if refusal:
+        actions_log.info("Действие %r отклонено режимом доступа", action)
+        return refusal
 
     actions_log.info("Интент: %s (target=%r, query=%r)", action, target, query)
 
@@ -26804,6 +27025,16 @@ def _do_uia_menu(handler, intent, target, query):
     return f"Кликнул: {target}." if ok else f"Меню «{target}» не нашёл."
 
 
+def _do_set_access_mode(handler, intent, target, query):
+    """Переключение режима доступа. Пароль (если нужен) уже проверен."""
+    mode = str(intent.get("mode") or target or query or "").strip()
+    value = access.set_mode(getattr(handler, "config", None), mode)
+    if value == access.MODE_GUEST:
+        return ("Включил гостевой режим: личные данные и системные "
+                "действия закрыты.")
+    return "Вернул обычный режим доступа."
+
+
 # =================================================================
 # Dispatch-таблица
 # =================================================================
@@ -26813,6 +27044,7 @@ _DISPATCH = {
     "reboot_pc": _do_power,
     "cancel_shutdown": _do_cancel_shutdown,
     "search_history":     _do_search_history,
+    "set_access_mode":    _do_set_access_mode,
     "open_app":           _do_open_app,
     "close_app":          _do_close_app,
     "open_file":          _do_open_file,
@@ -26910,6 +27142,7 @@ from jarvis.intents.fast.tasks import tasks_fast
 from jarvis.intents.fast.persona import persona_fast
 from jarvis.intents.fast.profile import profile_fast
 from jarvis.intents.fast.memory import memory_fast
+from jarvis.intents.fast.access import access_fast
 from jarvis.intents.fast.history import history_fast
 from jarvis.intents.fast.system import system_fast
 from jarvis.intents.fast.debug import debug_fast
@@ -26938,6 +27171,9 @@ _HANDLERS = (
     # задачей списка «добавь цель доделать отчёт».
     ("goals", 105, goals_fast),
     ("tasks", 110, tasks_fast),
+    # Режим доступа — рядом с профилем: «гостевой режим» не должен
+    # уходить в свободный чат и не должен спорить с режимами работы.
+    ("access", 115, access_fast),
     ("persona", 120, persona_fast),
     ("profile", 130, profile_fast),
     # Поиск по истории — рядом с памятью, но ниже: «какая память» должно
@@ -26977,6 +27213,50 @@ def build_registry(handler) -> list:
         (name, factory(handler))
         for name, factory in FastHandlerRegistry.items()
     ]
+```
+
+### `jarvis/intents/fast/access.py`
+
+```python
+"""Режим доступа голосом: «гостевой режим», «выйти из гостевого режима». ... [9 строк]"""
+
+import logging
+import re
+
+from jarvis import access
+
+log = logging.getLogger("jarvis.intents")
+
+_ENTER = re.compile(r"гостев\w*\s+(режим|доступ)|режим\s+гост(я|ю)|включи\s+гост")
+_EXIT = re.compile(r"выйти\s+из\s+гостев\w*|снять\s+гостев\w*\s+режим|обычн\w*\s+доступ")
+_STATUS = re.compile(r"какой\s+(режим\s+доступа|доступ)|режим\s+доступа")
+
+
+def access_fast(handler, cmd: str) -> str | None:
+    config = getattr(handler, "config", None)
+
+    # Выход проверяется раньше входа: «выйти из гостевого режима» содержит
+    # слова гостя, но это выход, а не повторный вход.
+    if _EXIT.search(cmd):
+        if not access.is_guest(config):
+            return "Сейчас обычный режим — выходить не из чего."
+        if access.leave_needs_password(config):
+            return handler._ask_password({"action": "set_access_mode",
+                                          "mode": access.MODE_NORMAL})
+        access.set_mode(config, access.MODE_NORMAL)
+        return "Вернул обычный режим доступа."
+
+    if _ENTER.search(cmd):
+        if access.is_guest(config):
+            return "Гостевой режим уже включён."
+        access.set_mode(config, access.MODE_GUEST)
+        return ("Включил гостевой режим: личные данные и системные действия "
+                "закрыты.")
+
+    if _STATUS.search(cmd):
+        return access.describe(config)
+
+    return None
 ```
 
 ### `jarvis/intents/fast/correction.py`
@@ -28487,8 +28767,7 @@ import threading
 import time
 from collections import deque
 
-from jarvis import eventbus as events
-from jarvis import memory, profile
+from jarvis import access, eventbus as events, memory, profile
 from jarvis.intents.fast import build_registry, load_custom
 from jarvis.intents.password import migrate_password_if_needed
 from jarvis.intents.stages import build_pipeline
@@ -28764,6 +29043,9 @@ class IntentHandler:
 
     def _remember(self, message: dict) -> None:
         """Пишет сообщение в историю профиля и сообщает об этом на шину. ... [4 строк]"""
+        # Гостевой режим: личная история не пишется на диск вообще.
+        if access.is_guest(getattr(self, "config", None)):
+            return
         memory.append(message)
         events.publish(
             events.EventType.MEMORY_STORED,
@@ -28858,6 +29140,8 @@ import hashlib
 import hmac
 import logging
 import secrets
+
+from jarvis import access
 
 log = logging.getLogger("jarvis.intents")
 
@@ -29018,6 +29302,10 @@ def danger_gate(handler, intent: dict, pending: dict | None = None) -> str | Non
     """Единая точка решения «пускать или нет». ... [7 строк]"""
     if not is_danger(intent):
         return None
+    # Гостевой режим закрывает опасные действия целиком: пароль у гостя
+    # спрашивать бессмысленно, а «попробуй ещё раз» — это обход политики.
+    if access.is_guest(getattr(handler, "config", None)):
+        return access.REFUSAL_GUEST
     stored = str(handler.config.get("danger_password") or "").strip()
     if stored:
         return handler._ask_password(pending if pending is not None else intent)
@@ -34054,7 +34342,7 @@ import threading
 import time
 from collections import deque
 
-from jarvis import fact_gate
+from jarvis import access, fact_gate
 
 log = logging.getLogger("jarvis.observer")
 
@@ -34140,6 +34428,9 @@ class DialogObserver:
     def observe(self, role: str, text: str) -> None:
         """Добавляет сообщение в буфер."""
         if not self._enabled or not text:
+            return
+        # В гостевом режиме диалог не учит память: это личный сбор данных.
+        if access.is_guest(getattr(self, "config", None)):
             return
         with self._lock:
             self._history.append({"role": role, "text": text})
@@ -48623,6 +48914,219 @@ if __name__ == "__main__":
     main()
 ```
 
+### `tests/test_access.py`
+
+```python
+"""Режим доступа: отказ явный, одинаковый и не обходится повтором. ... [5 строк]"""
+
+import pytest
+
+from jarvis import access, eventbus, memory, observer as observer_module
+from jarvis.intents import execute
+from jarvis.intents import password as password_module
+from jarvis.intents.fast.access import access_fast
+from jarvis.intents.handler import IntentHandler
+
+
+class FakeConfig:
+    def __init__(self, data=None):
+        self.data = dict(data or {})
+
+    def get(self, key, default=None):
+        return self.data.get(key, default)
+
+    def set(self, key, value):
+        self.data[key] = value
+        return True
+
+
+class FakeHandler:
+    def __init__(self, config):
+        self.config = config
+        self.asked = []
+
+    def _ask_password(self, intent):
+        self.asked.append(intent)
+        return "Скажи пароль."
+
+
+@pytest.fixture(autouse=True)
+def clean_bus():
+    eventbus.reset_bus()
+    yield
+    eventbus.reset_bus()
+
+
+# --- политика -------------------------------------------------------------
+
+def test_default_mode_is_normal():
+    assert access.mode_of(FakeConfig()) == access.MODE_NORMAL
+    assert access.mode_of(None) == access.MODE_NORMAL
+
+
+def test_garbage_mode_does_not_lock_the_house():
+    config = FakeConfig({"access_mode": "что-то странное"})
+    assert access.mode_of(config) == access.MODE_NORMAL
+
+
+def test_guest_mode_blocks_restricted_actions():
+    config = FakeConfig({"access_mode": "guest"})
+    assert access.check("get_profile", config) == access.REFUSAL_GUEST
+    assert access.check("search_history", config) == access.REFUSAL_GUEST
+    assert access.check("clipboard_read", config) == access.REFUSAL_GUEST
+
+
+def test_guest_mode_allows_ordinary_actions():
+    config = FakeConfig({"access_mode": "guest"})
+    assert access.check("volume_up", config) is None
+    assert access.check("open_app", config) is None
+
+
+def test_normal_mode_blocks_nothing():
+    config = FakeConfig()
+    assert access.check("get_profile", config) is None
+
+
+def test_set_mode_writes_config():
+    config = FakeConfig()
+    assert access.set_mode(config, "guest") == access.MODE_GUEST
+    assert config.get("access_mode") == access.MODE_GUEST
+    assert access.set_mode(config, "normal") == access.MODE_NORMAL
+
+
+def test_leave_needs_password_only_when_guest_and_password_set():
+    assert access.leave_needs_password(FakeConfig({"danger_password": "***"})) is False
+    assert access.leave_needs_password(
+        FakeConfig({"access_mode": "guest"})) is False
+    assert access.leave_needs_password(
+        FakeConfig({"access_mode": "guest", "danger_password": "***"})) is True
+
+
+def test_describe_mentions_mode():
+    assert "гостевой" in access.describe(FakeConfig({"access_mode": "guest"}))
+    assert "обычный" in access.describe(FakeConfig())
+
+
+# --- быстрые команды ------------------------------------------------------
+
+def test_enter_guest_by_voice():
+    config = FakeConfig()
+    handler = FakeHandler(config)
+    reply = access_fast(handler, "гостевой режим")
+    assert config.get("access_mode") == access.MODE_GUEST
+    assert "гостевой" in reply
+    assert handler.asked == []
+
+
+def test_enter_guest_twice_is_idempotent():
+    config = FakeConfig({"access_mode": "guest"})
+    assert "уже" in access_fast(FakeHandler(config), "режим гостя")
+
+
+def test_leave_guest_without_password_is_free():
+    config = FakeConfig({"access_mode": "guest"})
+    reply = access_fast(FakeHandler(config), "выйти из гостевого режима")
+    assert config.get("access_mode") == access.MODE_NORMAL
+    assert "обычный" in reply.lower()
+
+
+def test_leave_guest_with_password_asks_it():
+    config = FakeConfig({"access_mode": "guest", "danger_password": "***"})
+    handler = FakeHandler(config)
+    reply = access_fast(handler, "обычный доступ")
+    assert reply == "Скажи пароль."
+    assert handler.asked == [{"action": "set_access_mode", "mode": "normal"}]
+    assert config.get("access_mode") == access.MODE_GUEST
+
+
+def test_status_command_always_answers():
+    assert "гостевой" in access_fast(FakeHandler(FakeConfig({"access_mode": "guest"})),
+                                     "какой режим доступа")
+    assert "обычный" in access_fast(FakeHandler(FakeConfig()), "режим доступа")
+
+
+def test_unrelated_phrase_is_ignored():
+    assert access_fast(FakeHandler(FakeConfig()), "включи музыку") is None
+
+
+# --- исполнение -----------------------------------------------------------
+
+def test_execute_refuses_restricted_action_in_guest():
+    handler = FakeHandler(FakeConfig({"access_mode": "guest"}))
+    reply = execute.execute_intent(handler, {"action": "get_profile"})
+    assert reply == access.REFUSAL_GUEST
+
+
+def test_repeat_gives_the_same_refusal(monkeypatch):
+    handler = FakeHandler(FakeConfig({"access_mode": "guest"}))
+    first = execute.execute_intent(handler, {"action": "search_history", "query": "что мы обсуждали"})
+    second = execute.execute_intent(handler, {"action": "search_history", "query": "найди в истории"})
+    assert first == second == access.REFUSAL_GUEST
+    # Повтор не меняет состояние: режим остался гостевым.
+    assert access.mode_of(handler.config) == access.MODE_GUEST
+
+
+def test_execute_allows_action_that_is_not_restricted():
+    handler = FakeHandler(FakeConfig({"access_mode": "guest"}))
+    reply = execute.execute_intent(handler, {"action": "set_access_mode",
+                                             "mode": "normal"})
+    assert handler.config.get("access_mode") == access.MODE_NORMAL
+    assert "обычный" in reply.lower()
+
+
+# --- ворота опасных действий ---------------------------------------------
+
+def test_danger_gate_refuses_in_guest_without_asking_password():
+    config = FakeConfig({"access_mode": "guest", "danger_password": "***"})
+    handler = FakeHandler(config)
+    gate = password_module.danger_gate(handler, {"action": "shutdown_pc"})
+    assert gate == access.REFUSAL_GUEST
+    assert handler.asked == []
+
+
+def test_danger_gate_asks_password_in_normal_mode():
+    config = FakeConfig({"danger_password": "***"})
+    handler = FakeHandler(config)
+    assert password_module.danger_gate(handler, {"action": "shutdown_pc"}) == "Скажи пароль."
+    assert handler.asked
+
+
+# --- личные данные не пишутся --------------------------------------------
+
+def test_observer_does_not_buffer_dialog_in_guest():
+    config = FakeConfig({"access_mode": "guest", "observer_enabled": True})
+    brain = type("Brain", (), {"available": True})()
+    dobj = observer_module.DialogObserver(config, brain, None, None)
+    dobj.observe("user", "меня зовут Максим, я живу в Москве")
+    assert list(dobj._history) == []
+
+
+def test_observer_buffers_dialog_in_normal_mode():
+    config = FakeConfig({"observer_enabled": True})
+    brain = type("Brain", (), {"available": True})()
+    dobj = observer_module.DialogObserver(config, brain, None, None)
+    dobj.observe("user", "меня зовут Максим")
+    assert len(dobj._history) == 1
+
+
+def test_history_is_not_written_in_guest(monkeypatch):
+    written = []
+    monkeypatch.setattr("jarvis.intents.handler.memory.append", lambda msg: written.append(msg))
+    handler = IntentHandler.__new__(IntentHandler)
+    handler.config = FakeConfig({"access_mode": "guest"})
+    handler._remember({"role": "user", "content": "личное"})
+    assert written == []
+
+
+def test_history_is_written_in_normal_mode(monkeypatch):
+    written = []
+    monkeypatch.setattr("jarvis.intents.handler.memory.append", lambda msg: written.append(msg))
+    handler = IntentHandler.__new__(IntentHandler)
+    handler.config = FakeConfig()
+    handler._remember({"role": "user", "content": "обычное"})
+    assert written == [{"role": "user", "content": "обычное"}]
+```
+
 ### `tests/test_actions_brightness.py`
 
 ```python
@@ -56037,6 +56541,7 @@ EXPECTED_ORDER = (
     "timers",
     "goals",
     "tasks",
+    "access",
     "persona",
     "profile",
     "history",
@@ -80096,7 +80601,7 @@ certifi>=2024.8.30
   - Проверки и передача
   - Поиск по прошлым диалогам и память
 
-#### `ARCHITECTURE.md` — 70 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `ARCHITECTURE.md` — 71 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - 🏗 Архитектура «Феникс»
   - 📑 Содержание
@@ -80110,6 +80615,7 @@ certifi>=2024.8.30
   - 👁 Observer (фоновое извлечение фактов)
   - 🛡 Контроль исходящих данных (taint + boundary)
   - ⏳ Фоновые задачи (background)
+  - 🔐 Режимы доступа (access)
   - 🧠 Векторная память фактов (RAG)
   - Язык, ASR quality gate и PCM-реакции
     - Решение «чёткая / нечёткая / не команда»
@@ -80137,7 +80643,6 @@ certifi>=2024.8.30
     - Дизайн-токены и раскладка Главной
     - Вертикальный режим: полоса у края экрана
     - Режим запуска
-    - Трей
 
 #### `CI.md` — 16 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -80416,7 +80921,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 22 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 23 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -80430,6 +80935,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: гейт фактов (№7 очереди §0в)
     - Срез 05.12.2026: метки и шлюз исходящих данных (№6 очереди §0в)
     - Срез 05.12.2026: фоновые задачи (№9 очереди §0в)
+    - Срез 05.12.2026: режимы доступа (№11 очереди §0в)
     - Прогон 30.11.2026: живой запуск GUI
     - Что не проверено вживую
   - Что это за комплект (прежний, до выпуска 2.2.0)
@@ -80590,7 +81096,7 @@ certifi>=2024.8.30
   - Ручная приёмка Windows
   - Границы проверки
 
-#### `docs/USER_GUIDE.md` — 63 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/USER_GUIDE.md` — 64 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Руководство пользователя · Феникс
   - Навигация
@@ -80626,12 +81132,12 @@ certifi>=2024.8.30
   - ↩️ Отмена действий
   - 🔒 Пароль на опасные
     - Секрет в команде не уходит наружу
+    - Гостевой режим
   - 🔢 Числа и чтение текста
   - 🎭 Звуковые реакции
   - 🎙 Голоса
   - Эксперимент: эхо колонок с Piper
   - ✋ Barge-in (перебивание)
-  - 🎤 Микрофон
 
 #### `docs/WHISPER_STARTUP_DLL_FIX.md` — 6 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -80713,4 +81219,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 323, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 326, data: 60, doc: 57, pack: 5. Режим `lean`._

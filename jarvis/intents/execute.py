@@ -26,7 +26,7 @@ import logging
 import re
 import time
 
-from jarvis import actions, files, history, taint, uia
+from jarvis import access, actions, files, history, taint, uia
 from jarvis import modes, packs, profile, tasks, timers, voices, weather
 from jarvis import paths as _paths
 from jarvis.text_utils import normalize
@@ -73,6 +73,13 @@ def execute_intent(handler, intent: dict) -> str | None:
     if not verdict.allow:
         actions_log.warning("Действие %r отклонено защитой: %s", action, verdict.reason)
         return verdict.message
+
+    # Гостевой режим: личные данные и опасные действия закрыты целиком,
+    # и повторная попытка не меняет ответа (см. jarvis/access.py).
+    refusal = access.check(action or "", getattr(handler, "config", None))
+    if refusal:
+        actions_log.info("Действие %r отклонено режимом доступа", action)
+        return refusal
 
     actions_log.info("Интент: %s (target=%r, query=%r)", action, target, query)
 
@@ -1034,6 +1041,16 @@ def _do_uia_menu(handler, intent, target, query):
     return f"Кликнул: {target}." if ok else f"Меню «{target}» не нашёл."
 
 
+def _do_set_access_mode(handler, intent, target, query):
+    """Переключение режима доступа. Пароль (если нужен) уже проверен."""
+    mode = str(intent.get("mode") or target or query or "").strip()
+    value = access.set_mode(getattr(handler, "config", None), mode)
+    if value == access.MODE_GUEST:
+        return ("Включил гостевой режим: личные данные и системные "
+                "действия закрыты.")
+    return "Вернул обычный режим доступа."
+
+
 # =================================================================
 # Dispatch-таблица
 # =================================================================
@@ -1043,6 +1060,7 @@ _DISPATCH = {
     "reboot_pc": _do_power,
     "cancel_shutdown": _do_cancel_shutdown,
     "search_history":     _do_search_history,
+    "set_access_mode":    _do_set_access_mode,
     "open_app":           _do_open_app,
     "close_app":          _do_close_app,
     "open_file":          _do_open_file,

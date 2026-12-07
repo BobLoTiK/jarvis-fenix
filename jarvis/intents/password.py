@@ -14,6 +14,8 @@ import hmac
 import logging
 import secrets
 
+from jarvis import access
+
 log = logging.getLogger("jarvis.intents")
 
 _PASSWORD_PREFIX = "pbkdf2_sha256:"
@@ -202,6 +204,10 @@ def danger_gate(handler, intent: dict, pending: dict | None = None) -> str | Non
     """
     if not is_danger(intent):
         return None
+    # Гостевой режим закрывает опасные действия целиком: пароль у гостя
+    # спрашивать бессмысленно, а «попробуй ещё раз» — это обход политики.
+    if access.is_guest(getattr(handler, "config", None)):
+        return access.REFUSAL_GUEST
     stored = str(handler.config.get("danger_password") or "").strip()
     if stored:
         return handler._ask_password(pending if pending is not None else intent)

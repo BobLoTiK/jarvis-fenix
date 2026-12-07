@@ -26,6 +26,7 @@ from jarvis.intents.fast.tasks import tasks_fast
 from jarvis.intents.fast.persona import persona_fast
 from jarvis.intents.fast.profile import profile_fast
 from jarvis.intents.fast.memory import memory_fast
+from jarvis.intents.fast.access import access_fast
 from jarvis.intents.fast.history import history_fast
 from jarvis.intents.fast.system import system_fast
 from jarvis.intents.fast.debug import debug_fast
@@ -54,6 +55,9 @@ _HANDLERS = (
     # задачей списка «добавь цель доделать отчёт».
     ("goals", 105, goals_fast),
     ("tasks", 110, tasks_fast),
+    # Режим доступа — рядом с профилем: «гостевой режим» не должен
+    # уходить в свободный чат и не должен спорить с режимами работы.
+    ("access", 115, access_fast),
     ("persona", 120, persona_fast),
     ("profile", 130, profile_fast),
     # Поиск по истории — рядом с памятью, но ниже: «какая память» должно

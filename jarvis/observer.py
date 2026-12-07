@@ -13,7 +13,7 @@ import threading
 import time
 from collections import deque
 
-from jarvis import fact_gate
+from jarvis import access, fact_gate
 
 log = logging.getLogger("jarvis.observer")
 
@@ -99,6 +99,9 @@ class DialogObserver:
     def observe(self, role: str, text: str) -> None:
         """Добавляет сообщение в буфер."""
         if not self._enabled or not text:
+            return
+        # В гостевом режиме диалог не учит память: это личный сбор данных.
+        if access.is_guest(getattr(self, "config", None)):
             return
         with self._lock:
             self._history.append({"role": role, "text": text})

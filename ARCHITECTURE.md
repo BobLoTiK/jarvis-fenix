@@ -120,6 +120,7 @@ jarvis/
 ├── taint.py          — метки данных и политика стоков (секрет не уходит)
 ├── boundary.py       — шлюз на выходе: redact/warn/block, fail-closed
 ├── background.py     — фоновые задачи: id, вывод, ожидание, отмена
+├── access.py         — режимы доступа: обычный/гостевой, явный отказ
 ├── goals.py          — цели пользователя в профиле: запись, закрытие, лимит
 ├── doctor.py         — `python -m jarvis.doctor`: сводка готовности, код возврата
 ├── intents/          — пакет (после рефакторинга)
@@ -381,6 +382,27 @@ GET /v1/jobs, GET /v1/jobs/<id>, DELETE /v1/jobs/<id>
 отбрасывается (`_run_job` проверяет `job.cancelled` до и после хода).
 Вывод ограничен `MAX_OUTPUT_LINES`, завершённые задачи — до `MAX_FINISHED`.
 В событиях нет ни текста запроса, ни ответа.
+
+---
+
+## 🔐 Режимы доступа (access)
+
+Обычный и гостевой режим — одна настройка (`access_mode`) и один список
+закрытых действий (`access.RESTRICTED_ACTIONS`). Гостевой режим не про
+секретность модели, а про то, что за компьютером не хозяин.
+
+~~~~
+«гостевой режим» ──► fast.access.access_fast ──► access.set_mode("guest")
+«выйти из гостя» ──► пароль (если настроен) ──► set_access_mode
+guest ──► execute_intent ──► access.check(action) ──► отказ
+guest ──► danger_gate ──► отказ ДО вопроса о пароле
+guest ──► handler._remember / observer.observe ──► ничего не пишется
+~~~~
+
+Отказ (`access.REFUSAL_GUEST`) не зависит от формулировки: повторная
+попытка — тот же текст, состояние режима не меняется. Режимы работы
+(`commands`/`llm`/`combo`) — другое понятие, их трогать не надо: фразы
+«гостевой режим»/«режим доступа» не пересекаются с «режим команд».
 
 ---
 
@@ -1365,6 +1387,7 @@ actions.spec_from_string(s)
 | `taint` | `taint.py` | Метки данных и политика стоков (секрет не уходит) |
 | `boundary` | `boundary.py` | Шлюз на выходе: redact/warn/block, fail-closed |
 | `background` | `background.py` | Фоновые задачи: id, вывод, ожидание, отмена |
+| `access` | `access.py` | Режимы доступа: обычный/гостевой, явный отказ |
 | `first_run` | `jarvis/first_run.py` | greeting, `is_first_run`, `mark_done` |
 | `PROJECT.md` | `PROJECT.md` (корень) | источник правды: инварианты, правила, история ошибок |
 

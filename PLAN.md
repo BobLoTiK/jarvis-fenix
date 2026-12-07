@@ -123,8 +123,9 @@ Piper. 05.12.2026 добавлены гейт фактов (`jarvis/fact_gate.py
 секреты не попадают в память), контроль исходящих данных
 (`jarvis/taint.py` + `jarvis/boundary.py` — метки стоков, шлюз облака
 fail-closed; реальные пути: `execute_intent` и `CloudLLM._post`) и фоновые
-задачи (`jarvis/background.py` + `/v1/jobs` в локальном API). Осталось из
-очереди: манифест навыка и режимы доступа. Статус —
+задачи (`jarvis/background.py` + `/v1/jobs` в локальном API) и режимы
+доступа (`jarvis/access.py` — гостевой режим с явным отказом). Осталось из
+очереди: манифест навыка. Статус —
 [NEXT_STEPS §0в](docs/NEXT_STEPS.md).
 
 ## Завершение каждого шага

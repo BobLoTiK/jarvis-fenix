@@ -11,8 +11,7 @@ import threading
 import time
 from collections import deque
 
-from jarvis import eventbus as events
-from jarvis import memory, profile
+from jarvis import access, eventbus as events, memory, profile
 from jarvis.intents.fast import build_registry, load_custom
 from jarvis.intents.password import migrate_password_if_needed
 from jarvis.intents.stages import build_pipeline
@@ -301,6 +300,9 @@ class IntentHandler:
         Запись и событие вместе: подписчик увидит MEMORY_STORED только для
         того, что действительно легло на диск.
         """
+        # Гостевой режим: личная история не пишется на диск вообще.
+        if access.is_guest(getattr(self, "config", None)):
+            return
         memory.append(message)
         events.publish(
             events.EventType.MEMORY_STORED,
