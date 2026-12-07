@@ -61,6 +61,7 @@ class EventType(str, Enum):
     LISTEN_STOP = "listen_stop"
     LOOP_GUARD_TRIGGERED = "loop_guard_triggered"
     DOCTOR_RUN = "doctor_run"
+    SECURITY_ALERT = "security_alert"
 
 
 @dataclass(frozen=True, slots=True)

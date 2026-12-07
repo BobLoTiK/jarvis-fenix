@@ -12,8 +12,8 @@
 
 | Шаг `check_all.py` | Результат |
 |---|---|
-| `check_syntax.py` | 313 файлов без синтаксических ошибок |
-| `python -m pytest tests/ -q` | рабочая копия 05.12.2026: **2652 passed, 3 skipped**; прогон выпуска 2.2.0: 2348 passed, 3 skipped |
+| `check_syntax.py` | 319 файлов без синтаксических ошибок |
+| `python -m pytest tests/ -q` | рабочая копия 05.12.2026: **2698 passed, 3 skipped**; прогон выпуска 2.2.0: 2348 passed, 3 skipped |
 | `tests/test_intents.py` | 34 / 34, ещё 7 пропущены без `--llm`/`--network` (всего 41 сценарий) |
 | `tests/stress_intents.py` | 102 / 102 за 3–6 с; прежняя нестабильность 100 / 102 объяснена и исправлена (провайдер UIA ждал окно 61 с — см. [отчёт](../docs/HANDOFF_VALIDATION.md)) |
 

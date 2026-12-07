@@ -28,6 +28,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from jarvis import boundary
+
 log = logging.getLogger("jarvis.cloud_llm")
 
 PROVIDERS = {
@@ -227,8 +229,17 @@ class CloudLLM:
             raise CloudLLMError(f"Сеть недоступна: {self._redact(str(error))}") from None
 
     def _post(self, path: str, payload: dict):
+        # Шлюз проверяет строки запроса до сериализации: маскировка не
+        # может испортить JSON, а секрет не уходит наружу молча.
+        guarded, verdict = boundary.guard().scan_payload(
+            payload, destination=f"cloud:{self.provider}")
+        if verdict.blocked:
+            raise CloudLLMError(
+                "Отправка в облако остановлена защитой: в тексте похоже на секрет."
+            )
+        body = json.dumps(guarded, ensure_ascii=False)
         request = urllib.request.Request(
-            self._url(path), json.dumps(payload, ensure_ascii=False).encode("utf-8"), self._headers())
+            self._url(path), body.encode("utf-8"), self._headers())
         return self._open_request(request)
 
     # --- запросы ----------------------------------------------------------

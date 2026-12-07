@@ -26,7 +26,7 @@ import logging
 import re
 import time
 
-from jarvis import actions, files, history, uia
+from jarvis import actions, files, history, taint, uia
 from jarvis import modes, packs, profile, tasks, timers, voices, weather
 from jarvis import paths as _paths
 from jarvis.text_utils import normalize
@@ -62,6 +62,17 @@ def execute_intent(handler, intent: dict) -> str | None:
     action = intent.get("action")
     target = normalize(str(intent.get("target") or ""))
     query = str(intent.get("query") or "").strip()
+
+    # Секрет в аргументах не уходит в поиск, ввод и буфер обмена.
+    # Смотрим все строковые поля интента (target, query, text, folder),
+    # до обработчика и до журнала: значения не печатаем.
+    verdict = taint.guard_action(
+        action or "",
+        {name: value for name, value in intent.items() if isinstance(value, str)},
+    )
+    if not verdict.allow:
+        actions_log.warning("Действие %r отклонено защитой: %s", action, verdict.reason)
+        return verdict.message
 
     actions_log.info("Интент: %s (target=%r, query=%r)", action, target, query)
 

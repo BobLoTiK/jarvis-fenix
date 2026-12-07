@@ -117,6 +117,8 @@ jarvis/
 ├── history_search.py — поиск по сохранённым разговорам (только локальные файлы)
 ├── memory_policy.py  — политика памяти фактов: ключи, категории, дубли
 ├── fact_gate.py      — гейт фактов: что из ответа LLM можно писать в память
+├── taint.py          — метки данных и политика стоков (секрет не уходит)
+├── boundary.py       — шлюз на выходе: redact/warn/block, fail-closed
 ├── goals.py          — цели пользователя в профиле: запись, закрытие, лимит
 ├── doctor.py         — `python -m jarvis.doctor`: сводка готовности, код возврата
 ├── intents/          — пакет (после рефакторинга)
@@ -328,6 +330,34 @@ DialogObserver._loop (раз в 5 сек)
 **Конфиг:** `observer_enabled: false` (по умолчанию ВЫКЛЮЧЕН — согласие
 даётся галочкой в «Настройки → Приватность»), `min_interval: 30.0`,
 `batch_size: 6`. Ход извлечения — `logs/observer.log`.
+
+---
+
+## 🛡 Контроль исходящих данных (taint + boundary)
+
+> **Секрет не уходит наружу молча.** Данные получают метки, у стоков есть
+> таблица запретов, а один шлюз проверяет облачный запрос до отправки.
+
+~~~~
+execute_intent(action, intent)
+   ├── taint.guard_action(action, строковые поля интента)
+   │     ├── detect() → secret / pii / external
+   │     ├── SINK_POLICY[action] ∩ метки → отказ, обработчик не вызван
+   │     └── событие SECURITY_ALERT: сток, метки, причина — без текста
+   └── _DISPATCH[action](...)
+
+CloudLLM._post(...)
+   └── boundary.guard().scan_payload(payload, "cloud:<provider>")
+         ├── сканеров нет или сканер сломан → block (fail-closed)
+         ├── redact → строки замаскированы до json.dumps (JSON не ломается)
+         └── SECURITY_ALERT без текста
+~~~~
+
+Стоки (`taint.SINK_POLICY`): `search`, `open_site`, `type_text`,
+`create_file`, `clipboard_copy_last` — им нельзя нести метку `secret`.
+Режим шлюза по умолчанию `redact`; `warn` и `block` — параметр
+`BoundaryGuard`. Отличие от OpenJarvis осознанное: отсутствие сканера —
+отказ, а не «работаем без сканеров».
 
 ---
 
@@ -1309,6 +1339,8 @@ actions.spec_from_string(s)
 | `uia` | `uia.py` | UI Automation |
 | `DialogObserver` | `observer.py` | Фоновое извлечение фактов |
 | `fact_gate` | `fact_gate.py` | Гейт фактов: инъекции и секреты не попадают в память |
+| `taint` | `taint.py` | Метки данных и политика стоков (секрет не уходит) |
+| `boundary` | `boundary.py` | Шлюз на выходе: redact/warn/block, fail-closed |
 | `first_run` | `jarvis/first_run.py` | greeting, `is_first_run`, `mark_done` |
 | `PROJECT.md` | `PROJECT.md` (корень) | источник правды: инварианты, правила, история ошибок |
 

@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=3949a85f8206d226` · режим `lean` · файлов `436` · строк `82592` · источник `3822 КБ`
+`sha256=faab067388273506` · режим `lean` · файлов `442` · строк `83681` · источник `3867 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -116,6 +116,17 @@ venv, каталог пользователя, конфиг (без значен
 форме. Отказы не молчаливые: причина считается в `observer.rejected`, в
 журнал пишутся только поле и причина, без значения. Проверено 71 тестом на
 подменённых профиле и LLM; живой Observer пользователя не запускался.
+
+Контроль исходящих данных есть в исходниках: `jarvis/taint.py` (метки
+`secret`/`pii`/`external`/`user_private` и таблица стоков) и
+`jarvis/boundary.py` (один шлюз, режимы `redact`/`warn`/`block`). Действия
+«поиск», «открыть ссылку», «ввести текст», «создать файл» и «буфер обмена»
+не принимают секрет: отказ произносится, обработчик не вызывается, в журнал
+и событие `SECURITY_ALERT` уходят только поле и причина. Облачный запрос
+проходит через шлюз до сериализации, поэтому найденный ключ маскируется, а
+JSON остаётся валидным. Пустой или сломанный сканер — отказ (fail-closed),
+а не тихий проход: это осознанное отличие от OpenJarvis. Проверено 46
+тестами; живой облачный провайдер не вызывался.
 
 Локальный стык API есть в исходниках: `jarvis/api_server.py` (только
 `127.0.0.1`, флаг `api_enabled` по умолчанию **выключен**, порт `api_port`,
@@ -644,7 +655,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── release.yml  (334 стр)
 │   │   ├── test.yml  (71 стр)
 ├── AGENTS.md  (95 стр)
-├── ARCHITECTURE.md  (1512 стр)
+├── ARCHITECTURE.md  (1544 стр)
 ├── assets/
 │   ├── nonverbal/
 │   │   ├── README.md  (40 стр)
@@ -690,11 +701,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (368 стр)
+│   ├── HANDOFF_VALIDATION.md  (388 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (615 стр)
+│   ├── NEXT_STEPS.md  (621 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -711,7 +722,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1353 стр)
+│   ├── USER_GUIDE.md  (1363 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -756,10 +767,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── audio_metrics.py  (191 стр)
 │   ├── audio_output.py  (160 стр)
 │   ├── barge.py  (56 стр)
+│   ├── boundary.py  (232 стр)
 │   ├── brain.py  (1061 стр)
 │   ├── cache_maintenance.py  (76 стр)
 │   ├── celebrations.py  (165 стр)
-│   ├── cloud_llm.py  (367 стр)
+│   ├── cloud_llm.py  (378 стр)
 │   ├── command_builder.py  (152 стр)
 │   ├── commands_io.py  (190 стр)
 │   ├── compiled_runtime.py  (284 стр)
@@ -771,7 +783,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── echo_loopback.py  (178 стр)
 │   ├── echo_trace.py  (229 стр)
 │   ├── engines.py  (533 стр)
-│   ├── eventbus.py  (342 стр)
+│   ├── eventbus.py  (343 стр)
 │   ├── fact_gate.py  (240 стр)
 │   ├── files.py  (109 стр)
 │   ├── first_run.py  (26 стр)
@@ -801,7 +813,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── __init__.py  (10 стр)
 │   │   ├── clarification.py  (262 стр)
 │   │   ├── context.py  (19 стр)
-│   │   ├── execute.py  (1110 стр)
+│   │   ├── execute.py  (1121 стр)
 │   │   ├── fast/
 │   │   │   ├── __init__.py  (95 стр)
 │   │   │   ├── correction.py  (28 стр)
@@ -880,6 +892,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── secrets_store.py  (168 стр)
 │   ├── steam.py  (67 стр)
 │   ├── stt.py  (1050 стр)
+│   ├── taint.py  (243 стр)
 │   ├── tasks.py  (282 стр)
 │   ├── text_utils.py  (98 стр)
 │   ├── timers.py  (343 стр)
@@ -906,7 +919,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 ├── launcher_runtime.py  (116 стр)
 ├── launcher_ui.py  (416 стр)
 ├── LICENSE  (25 стр)
-├── NOTICE.md  (37 стр)
+├── NOTICE.md  (42 стр)
 ├── packs/
 │   ├── apps.json  (21 стр)
 │   ├── games.json  (22 стр)
@@ -914,8 +927,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── system.json  (17 стр)
 │   ├── work.json  (11 стр)
 ├── phoenix_app.py  (11 стр)
-├── PLAN.md  (133 стр)
-├── PROJECT.md  (614 стр)
+├── PLAN.md  (135 стр)
+├── PROJECT.md  (625 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
 ├── README.md  (332 стр)
@@ -987,12 +1000,14 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_audit_regressions.py  (265 стр)
 │   ├── test_barge_policy.py  (99 стр)
 │   ├── test_bootstrap_ollama_config.py  (126 стр)
+│   ├── test_boundary.py  (149 стр)
 │   ├── test_brain_rag.py  (125 стр)
 │   ├── test_browser_target.py  (338 стр)
 │   ├── test_build_setup.py  (68 стр)
 │   ├── test_caps.py  (23 стр)
 │   ├── test_clarification.py  (411 стр)
 │   ├── test_clarification_imports.py  (110 стр)
+│   ├── test_cloud_boundary.py  (102 стр)
 │   ├── test_cloud_llm.py  (463 стр)
 │   ├── test_command_builder.py  (213 стр)
 │   ├── test_commands_io.py  (166 стр)
@@ -1010,6 +1025,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_engines.py  (253 стр)
 │   ├── test_eventbus.py  (317 стр)
 │   ├── test_execute_honesty.py  (75 стр)
+│   ├── test_execute_taint.py  (97 стр)
 │   ├── test_exit_watchdog.py  (35 стр)
 │   ├── test_fact_gate.py  (193 стр)
 │   ├── test_fast_registry.py  (77 стр)
@@ -1078,6 +1094,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_speech_gate.py  (86 стр)
 │   ├── test_startup_https.py  (96 стр)
 │   ├── test_stt.py  (488 стр)
+│   ├── test_taint.py  (157 стр)
 │   ├── test_test_portability.py  (44 стр)
 │   ├── test_text_encoding.py  (46 стр)
 │   ├── test_tray.py  (249 стр)
@@ -1286,6 +1303,38 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   class BargePolicy
     def from_config(cls, config)
     def evaluate(self, *, rms: float, threshold: float, speech_ms: float, tts_elapsed: float | None)
+```
+
+**`jarvis/boundary.py`**
+
+```
+  # BoundaryGuard — единая точка контроля исходящих данных.
+  MODE_REDACT = ...
+  MODE_WARN = ...
+  MODE_BLOCK = ...
+  MODES: ...
+  ACTION_ALLOW = ...
+  ACTION_REDACT = ...
+  ACTION_WARN = ...
+  ACTION_BLOCK = ...
+  REASON_NO_SCANNERS = ...
+  REASON_SCANNER_FAILED = ...
+  REASON_SECRET = ...
+  _SEVERITY = ...
+  class Scanner(Protocol)
+    def scan(self, text: str)
+  class SecretScanner
+    def scan(self, text: str)
+  class ScanResult
+    def blocked(self)
+  class BoundaryGuard
+    def __init__(self, scanners: Optional[Sequence[Scanner]]=None, mode: str=MODE_REDACT)
+    def mode(self)
+    def scan_outbound(self, text: str, destination: str)
+    def scan_payload(self, payload: Any, destination: str)
+  def guard()
+  def set_mode(mode: str)
+  def reset()
 ```
 
 **`jarvis/brain.py`**
@@ -3156,6 +3205,32 @@ Non-verbal/микрофон/установщик по-прежнему треб�
     def transcribe(self, pcm, sample_rate=16000)
 ```
 
+**`jarvis/taint.py`**
+
+```
+  # Taint-метки данных и политика стоков для Феникса.
+  class Label(str, Enum)
+  _SECRET_PATTERNS: ...
+  _PII_PATTERNS: ...
+  _EXTERNAL_PATTERNS: ...
+  SINK_POLICY: ...
+  MESSAGE_SECRET = ...
+  MESSAGE_GUARD_FAILED = ...
+  class TaintSet
+    def union(self, other: 'TaintSet')
+    def names(self)
+    def of(cls, *labels: Label)
+  EMPTY = ...
+  MASK = ...
+  def mask_secrets(text: str)
+  def detect(text: str)
+  class Decision
+  def check_sink(action: str, text: str)
+  def guard_action(action: str, values: Mapping[str, str])
+  def declassify(labels: TaintSet, reason: str)
+  def publish_alert(*, destination: str, action: str, labels: Iterable[str])
+```
+
 **`jarvis/tasks.py`**
 
 ```
@@ -4198,6 +4273,30 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_real_bridge_subprocess_reads_and_writes_appdata_only(tmp_path, monkeypatch)
 ```
 
+**`tests/test_boundary.py`**
+
+```
+  # BoundaryGuard: шлюз на выходе. Сломанный сканер — отказ, а не проход.
+  TOKEN = ...
+  MASK = ...
+  def clean_state()
+  def collect_alerts()
+  def test_clean_text_allowed()
+  def test_default_mode_redacts_secret()
+  def test_block_mode_does_not_let_text_out()
+  def test_warn_mode_allows_but_marks()
+  def test_unknown_mode_rejected()
+  def test_no_scanners_is_a_refusal_not_a_pass()
+  def test_broken_scanner_blocks()
+  def test_scanner_error_does_not_escape()
+  def test_alert_published_without_text()
+  def test_no_alert_for_clean_text()
+  def test_payload_is_masked_without_breaking_json()
+  def test_payload_block_mode_stops_request()
+  def test_payload_aggregates_several_strings()
+  def test_payload_without_strings_allowed()
+```
+
 **`tests/test_brain_rag.py`**
 
 ```
@@ -4321,6 +4420,24 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_slot_engine_defines_api_and_does_not_import_itself_or_pipeline()
   def test_clarification_stage_delegates_to_engine_not_itself()
   def test_clarification_imports_in_fresh_process(first, tmp_path)
+```
+
+**`tests/test_cloud_boundary.py`**
+
+```
+  # Облако и шлюз: секрет не уходит провайдеру, маскировка не ломает запрос.
+  TOKEN = ...
+  KEY = ...
+  class FakeResponse
+    def __init__(self, payload: bytes=b'')
+    def read(self, limit=None)
+  def clean_state()
+  def make_client(captured, calls=None)
+  def test_secret_masked_before_leaving_device()
+  def test_clean_request_untouched()
+  def test_block_mode_stops_request_before_network()
+  def test_alert_raised_for_redacted_cloud_request()
+  def test_anthropic_payload_also_scanned()
 ```
 
 **`tests/test_cloud_llm.py`**
@@ -4725,6 +4842,25 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_unknown_layout_is_reported()
   def test_window_action_without_target_asks(action, expected)
   def test_quiet_media_key_does_not_claim_success()
+```
+
+**`tests/test_execute_taint.py`**
+
+```
+  # Стоки действий: секрет в аргументах не доходит до обработчика.
+  TOKEN = ...
+  PHONE = ...
+  class Handler
+  def clean_bus()
+  def collect_alerts()
+  def test_search_with_secret_refused(monkeypatch)
+  def test_clean_search_runs(monkeypatch)
+  def test_type_text_with_secret_refused(monkeypatch)
+  def test_create_file_with_secret_in_name_refused(monkeypatch)
+  def test_phone_does_not_block_search(monkeypatch)
+  def test_alert_has_no_secret_text()
+  def test_unknown_action_still_returns_none()
+  def test_denied_action_not_logged_with_secret(caplog)
 ```
 
 **`tests/test_exit_watchdog.py`**
@@ -6463,6 +6599,35 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_listener_enables_word_confidence(listener)
 ```
 
+**`tests/test_taint.py`**
+
+```
+  # Тесты меток и политики стоков: секрет не уходит наружу, ошибка — отказ.
+  TOKEN = ...
+  PHONE = ...
+  URL = ...
+  def alerts()
+  def test_secret_token_is_marked()
+  def test_phone_is_pii()
+  def test_url_is_external()
+  def test_plain_text_has_no_labels()
+  def test_labels_union_and_names()
+  def test_user_private_is_never_autodetected()
+  def test_mask_secrets_masks_and_counts()
+  def test_masked_json_stays_valid()
+  def test_password_assignment_masked_in_text()
+  def test_search_with_secret_denied()
+  def test_search_without_secret_allowed()
+  def test_unknown_action_is_not_a_sink()
+  def test_type_text_with_secret_denied()
+  def test_pii_alone_does_not_block_search()
+  def test_guard_action_blocks_and_reports(alerts)
+  def test_guard_action_allows_clean_command(alerts)
+  def test_guard_action_fails_closed_when_check_breaks(monkeypatch, alerts)
+  def test_guard_action_tolerates_missing_values()
+  def test_declassify_requires_reason()
+```
+
 **`tests/test_test_portability.py`**
 
 ```
@@ -7172,10 +7337,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/audio_metrics.py` | 191 | code | Метрики TTS-конвейера: только длительности и ресурсы, без текста. |
 | `jarvis/audio_output.py` | 160 | code | Shared cancellable PCM output for Speaker and the three WAV-based TTS  |
 | `jarvis/barge.py` | 56 | code | Очерёдность разговора при перебивании: чей это голос и можно ли вклини |
+| `jarvis/boundary.py` | 232 | code | BoundaryGuard — единая точка контроля исходящих данных. |
 | `jarvis/brain.py` | 1061 | code | LLM-фолбэк: локальная нейронка (Ollama) разбирает команду в структурны |
 | `jarvis/cache_maintenance.py` | 76 | code | Чистка устаревшего байткода после обновления файлов приложения. |
 | `jarvis/celebrations.py` | 165 | code | Праздничные триггеры — поздравление с ДР + двойной салют. |
-| `jarvis/cloud_llm.py` | 367 | code | Облачная LLM по HTTP: OpenAI-совместимые API и Anthropic. |
+| `jarvis/cloud_llm.py` | 378 | code | Облачная LLM по HTTP: OpenAI-совместимые API и Anthropic. |
 | `jarvis/command_builder.py` | 152 | code | Typed custom commands. No execution, model calls or shell parsing in t |
 | `jarvis/commands_io.py` | 190 | code | Импорт и экспорт пользовательских команд: только данные, без исполнени |
 | `jarvis/compiled_runtime.py` | 284 | code | Standalone app startup and explicit offline probes; no venv/pip bootst |
@@ -7187,7 +7353,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/echo_loopback.py` | 178 | code | Эталонный сигнал для AEC, когда звук идёт не через наш PCM (этап 4). |
 | `jarvis/echo_trace.py` | 229 | code | Explicitly opted-in, bounded local AEC trace; never uploads audio. |
 | `jarvis/engines.py` | 533 | code | Каталог движков Феникса: что скачано, что включено и чем доустановить. |
-| `jarvis/eventbus.py` | 342 | code | Шина событий Феникса — асинхронная, с ограниченной очередью. |
+| `jarvis/eventbus.py` | 343 | code | Шина событий Феникса — асинхронная, с ограниченной очередью. |
 | `jarvis/fact_gate.py` | 240 | code | Гейт фактов: что из извлечённого моделью можно писать в память Феникса |
 | `jarvis/files.py` | 109 | code | Файлы и папки: открыть, посмотреть содержимое, создать. |
 | `jarvis/first_run.py` | 26 | code | Первый запуск — знакомство через LLM-диалог. |
@@ -7216,7 +7382,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/__init__.py` | 10 | code | Разбор команд Феникса — пакет. |
 | `jarvis/intents/clarification.py` | 262 | code | Bounded, session-only slot filling shared by GUI and voice. |
 | `jarvis/intents/context.py` | 19 | code | Контекст, который передаётся между стадиями pipeline. |
-| `jarvis/intents/execute.py` | 1110 | code | Dispatch: action → функция-обработчик. |
+| `jarvis/intents/execute.py` | 1121 | code | Dispatch: action → функция-обработчик. |
 | `jarvis/intents/fast/__init__.py` | 95 | code | Реестр быстрых обработчиков. |
 | `jarvis/intents/fast/correction.py` | 28 | code | Коррекция: «это не то, я сказал логи». |
 | `jarvis/intents/fast/custom.py` | 148 | code | Пользовательские команды: из config.json и из паков. |
@@ -7292,6 +7458,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/secrets_store.py` | 168 | code | Секреты Феникса: ключи облачных провайдеров, зашифрованные Windows DPA |
 | `jarvis/steam.py` | 67 | code | Индекс установленных игр Steam: appmanifest -> (название, appid). |
 | `jarvis/stt.py` | 1050 | code | Распознавание речи. |
+| `jarvis/taint.py` | 243 | code | Taint-метки данных и политика стоков для Феникса. |
 | `jarvis/tasks.py` | 282 | code | Списки задач. |
 | `jarvis/text_utils.py` | 98 | code | Общие текстовые утилиты для Феникса. |
 | `jarvis/timers.py` | 343 | code | Таймеры и напоминания. |
@@ -7357,12 +7524,14 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_audit_regressions.py` | 265 | code | Regression tests for the six audited bugs and related edge cases. |
 | `tests/test_barge_policy.py` | 99 | code | Правило очерёдности разговора: таблица вердиктов и один хук в Listener |
 | `tests/test_bootstrap_ollama_config.py` | 126 | code | Real config JSON and project atomic writer; never uses personal settin |
+| `tests/test_boundary.py` | 149 | code | BoundaryGuard: шлюз на выходе. Сломанный сканер — отказ, а не проход. |
 | `tests/test_brain_rag.py` | 125 | code | Query-scoped memory: unavailable retrieval never means send all facts. |
 | `tests/test_browser_target.py` | 338 | code | №1: Феникс работает в том браузере, в котором сидит пользователь. |
 | `tests/test_build_setup.py` | 68 | code | Версии установщика, поиск Inno и совпадение с версией пакета. |
 | `tests/test_caps.py` | 23 | code | Тесты check_caps: структура system_caps.json. |
 | `tests/test_clarification.py` | 411 | code | Slot filling uses real handler/pipeline, no devices, models or private |
 | `tests/test_clarification_imports.py` | 110 | code | The slot engine and pipeline stage share a basename, not their content |
+| `tests/test_cloud_boundary.py` | 102 | code | Облако и шлюз: секрет не уходит провайдеру, маскировка не ломает запро |
 | `tests/test_cloud_llm.py` | 463 | code | Стражи облачной LLM: ключ не утекает, личное не уходит без согласия. |
 | `tests/test_command_builder.py` | 213 | code | Builder persistence, exact matching and runtime protection; no real OS |
 | `tests/test_commands_io.py` | 166 | code | Импорт/экспорт пользовательских команд: данные, превью и атомарное при |
@@ -7380,6 +7549,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_engines.py` | 253 | code | Каталог движков: статусы по файлам/пакетам и установка через явный выз |
 | `tests/test_eventbus.py` | 317 | code | Тесты шины событий: асинхронность, изоляция подписчиков, переполнение. |
 | `tests/test_execute_honesty.py` | 75 | code | Неудача действия — честный ответ, а не тихий уход в свободный чат. |
+| `tests/test_execute_taint.py` | 97 | code | Стоки действий: секрет в аргументах не доходит до обработчика. |
 | `tests/test_exit_watchdog.py` | 35 | code | «Выход» из трея обязан завершать процесс даже при зависшем Flet. |
 | `tests/test_fact_gate.py` | 193 | code | Тесты гейта фактов: что можно писать в память, а что нельзя. |
 | `tests/test_fast_registry.py` | 77 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
@@ -7448,6 +7618,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_speech_gate.py` | 86 | code | Тесты jarvis.vad.SpeechHangover — «хвост» тишины после речи. |
 | `tests/test_startup_https.py` | 96 | code | Process-local CA and native-client prep without network/GUI. |
 | `tests/test_stt.py` | 488 | code | stt.Listener: живое применение настроек (то, что раньше не работало). |
+| `tests/test_taint.py` | 157 | code | Тесты меток и политики стоков: секрет не уходит наружу, ошибка — отказ |
 | `tests/test_test_portability.py` | 44 | code | Audio fixture contents must never become Windows environment-variable  |
 | `tests/test_text_encoding.py` | 46 | code | Test sources/fixtures are UTF-8, independent of Windows ANSI code page |
 | `tests/test_tray.py` | 249 | code | Трей (jarvis.tray): пункты меню реально дёргают ядро и GUI. |
@@ -10185,6 +10356,218 @@ def _clamp_or(value, default: float, low: float, high: float) -> float:
     return max(low, min(high, number))
 ```
 
+### `jarvis/boundary.py`
+
+```python
+"""BoundaryGuard — единая точка контроля исходящих данных. ... [20 строк]"""
+
+from __future__ import annotations
+
+import logging
+import threading
+from dataclasses import dataclass, field
+from typing import Any, List, Optional, Protocol, Sequence, Tuple
+
+from jarvis import eventbus, taint
+
+log = logging.getLogger("jarvis.boundary")
+
+MODE_REDACT = "redact"
+MODE_WARN = "warn"
+MODE_BLOCK = "block"
+MODES: Tuple[str, ...] = (MODE_REDACT, MODE_WARN, MODE_BLOCK)
+
+# Действия решения — стабильные строки для тестов и журнала.
+ACTION_ALLOW = "allow"
+ACTION_REDACT = "redact"
+ACTION_WARN = "warn"
+ACTION_BLOCK = "block"
+
+REASON_NO_SCANNERS = "scanners_missing"
+REASON_SCANNER_FAILED = "scanner_failed"
+REASON_SECRET = "secret"
+
+# Чем «сильнее» решение, тем выше приоритет при сведении нескольких строк.
+_SEVERITY = {ACTION_ALLOW: 0, ACTION_WARN: 1, ACTION_REDACT: 2, ACTION_BLOCK: 3}
+
+
+class Scanner(Protocol):
+    """Сканер текста: возвращает метки и (возможно) исправленный текст."""
+
+    def scan(self, text: str) -> Tuple["taint.TaintSet", str]:
+        ...
+
+
+class SecretScanner:
+    """Сканер секретов: маскирует ключи, токены и пароли-присваивания."""
+
+    def scan(self, text: str) -> Tuple["taint.TaintSet", str]:
+        return taint.mask_secrets(text)
+
+
+@dataclass(frozen=True, slots=True)
+class ScanResult:
+    """Итог проверки: что отправлять, какие метки нашли и чем это кончилось."""
+
+    text: str = ""
+    labels: "taint.TaintSet" = field(default_factory=lambda: taint.EMPTY)
+    action: str = ACTION_ALLOW
+    reason: str = ""
+
+    @property
+    def blocked(self) -> bool:
+        return self.action == ACTION_BLOCK
+
+
+class BoundaryGuard:
+    """Шлюз на выходе. Один и тот же API для облака и для стоков действий."""
+
+    def __init__(
+        self,
+        scanners: Optional[Sequence[Scanner]] = None,
+        mode: str = MODE_REDACT,
+    ) -> None:
+        if mode not in MODES:
+            raise ValueError(f"неизвестный режим boundary: {mode!r}")
+        # None — «взять штатные», пустой список — «сканеров нет» (это отказ).
+        self._scanners: List[Scanner] = (
+            [SecretScanner()] if scanners is None else list(scanners)
+        )
+        self._mode = mode
+
+    @property
+    def mode(self) -> str:
+        return self._mode
+
+    # --- проверка -----------------------
+
+    def _scan(self, text: str) -> ScanResult:
+        """Проверка одной строки без событий: чистая функция решения."""
+        if not self._scanners:
+            # Тихого прохода без сканеров нет: это и есть слабое место
+            # OpenJarvis, которое мы повторять не будем.
+            return ScanResult(text, taint.EMPTY, ACTION_BLOCK, REASON_NO_SCANNERS)
+
+        labels = taint.EMPTY
+        current = text
+        try:
+            for scanner in self._scanners:
+                found, current = scanner.scan(current)
+                labels = labels | found
+        except Exception:
+            log.exception("Boundary: сканер сломался")
+            return ScanResult(text, taint.EMPTY, ACTION_BLOCK, REASON_SCANNER_FAILED)
+
+        if not labels:
+            return ScanResult(current, labels, ACTION_ALLOW)
+        if self._mode == MODE_WARN:
+            return ScanResult(current, labels, ACTION_WARN, REASON_SECRET)
+        if self._mode == MODE_BLOCK:
+            return ScanResult(text, labels, ACTION_BLOCK, REASON_SECRET)
+        return ScanResult(current, labels, ACTION_REDACT, REASON_SECRET)
+
+    def scan_outbound(self, text: str, destination: str) -> ScanResult:
+        """Проверяет исходящий текст. Никогда не бросает исключений наружу."""
+        result = self._scan(text or "")
+        if result.action != ACTION_ALLOW:
+            self._alert(destination, result.action, result.labels.names(), result.reason)
+        return result
+
+    def scan_payload(self, payload: Any, destination: str) -> Tuple[Any, ScanResult]:
+        """Проверяет структуру (dict/list) по строкам и возвращает её копию. ... [5 строк]"""
+        labels = taint.EMPTY
+        worst: Optional[ScanResult] = None
+
+        def walk(node: Any) -> Any:
+            nonlocal labels, worst
+            if isinstance(node, str):
+                result = self._scan(node)
+                labels = labels | result.labels
+                if worst is None or _SEVERITY[result.action] > _SEVERITY[worst.action]:
+                    worst = result
+                return result.text
+            if isinstance(node, list):
+                return [walk(item) for item in node]
+            if isinstance(node, dict):
+                return {key: walk(value) for key, value in node.items()}
+            return node
+
+        guarded = walk(payload)
+        result = ScanResult(
+            text=worst.text if worst is not None else "",
+            labels=labels,
+            action=worst.action if worst is not None else ACTION_ALLOW,
+            reason=worst.reason if worst is not None else "",
+        )
+        if result.action != ACTION_ALLOW:
+            self._alert(destination, result.action, labels.names(), result.reason)
+        return guarded, result
+
+    @staticmethod
+    def _alert(destination: str, action: str, labels: Tuple[str, ...], reason: str) -> None:
+        eventbus.publish(
+            eventbus.EventType.SECURITY_ALERT,
+            {
+                "destination": destination,
+                "action": action,
+                "labels": labels,
+                "reason": reason,
+            },
+        )
+
+
+_guard: Optional[BoundaryGuard] = None
+_guard_lock = threading.Lock()
+
+
+def guard() -> BoundaryGuard:
+    """Общий шлюз процесса. Создаётся лениво, режим по умолчанию redact."""
+    global _guard
+    if _guard is not None:
+        return _guard
+    with _guard_lock:
+        if _guard is None:
+            _guard = BoundaryGuard()
+        return _guard
+
+
+def set_mode(mode: str) -> BoundaryGuard:
+    """Меняет режим общего шлюза (редко; в тестах — обязательно)."""
+    global _guard
+    with _guard_lock:
+        _guard = BoundaryGuard(mode=mode)
+        return _guard
+
+
+def reset() -> None:
+    """Сбрасывает общий шлюз — для тестов."""
+    global _guard
+    with _guard_lock:
+        _guard = None
+
+
+__all__ = [
+    "ACTION_ALLOW",
+    "ACTION_BLOCK",
+    "ACTION_REDACT",
+    "ACTION_WARN",
+    "BoundaryGuard",
+    "MODE_BLOCK",
+    "MODE_REDACT",
+    "MODE_WARN",
+    "MODES",
+    "REASON_NO_SCANNERS",
+    "REASON_SCANNER_FAILED",
+    "REASON_SECRET",
+    "ScanResult",
+    "Scanner",
+    "SecretScanner",
+    "guard",
+    "reset",
+    "set_mode",
+]
+```
+
 ### `jarvis/brain.py`
 
 ```python
@@ -11440,6 +11823,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from jarvis import boundary
+
 log = logging.getLogger("jarvis.cloud_llm")
 
 PROVIDERS = {
@@ -11629,8 +12014,17 @@ class CloudLLM:
             raise CloudLLMError(f"Сеть недоступна: {self._redact(str(error))}") from None
 
     def _post(self, path: str, payload: dict):
+        # Шлюз проверяет строки запроса до сериализации: маскировка не
+        # может испортить JSON, а секрет не уходит наружу молча.
+        guarded, verdict = boundary.guard().scan_payload(
+            payload, destination=f"cloud:{self.provider}")
+        if verdict.blocked:
+            raise CloudLLMError(
+                "Отправка в облако остановлена защитой: в тексте похоже на секрет."
+            )
+        body = json.dumps(guarded, ensure_ascii=False)
         request = urllib.request.Request(
-            self._url(path), json.dumps(payload, ensure_ascii=False).encode("utf-8"), self._headers())
+            self._url(path), body.encode("utf-8"), self._headers())
         return self._open_request(request)
 
     # --- запросы ----------------------------------------------------------
@@ -14917,6 +15311,7 @@ class EventType(str, Enum):
     LISTEN_STOP = "listen_stop"
     LOOP_GUARD_TRIGGERED = "loop_guard_triggered"
     DOCTOR_RUN = "doctor_run"
+    SECURITY_ALERT = "security_alert"
 
 
 @dataclass(frozen=True, slots=True)
@@ -25003,7 +25398,7 @@ import logging
 import re
 import time
 
-from jarvis import actions, files, history, uia
+from jarvis import actions, files, history, taint, uia
 from jarvis import modes, packs, profile, tasks, timers, voices, weather
 from jarvis import paths as _paths
 from jarvis.text_utils import normalize
@@ -25039,6 +25434,17 @@ def execute_intent(handler, intent: dict) -> str | None:
     action = intent.get("action")
     target = normalize(str(intent.get("target") or ""))
     query = str(intent.get("query") or "").strip()
+
+    # Секрет в аргументах не уходит в поиск, ввод и буфер обмена.
+    # Смотрим все строковые поля интента (target, query, text, folder),
+    # до обработчика и до журнала: значения не печатаем.
+    verdict = taint.guard_action(
+        action or "",
+        {name: value for name, value in intent.items() if isinstance(value, str)},
+    )
+    if not verdict.allow:
+        actions_log.warning("Действие %r отклонено защитой: %s", action, verdict.reason)
+        return verdict.message
 
     actions_log.info("Интент: %s (target=%r, query=%r)", action, target, query)
 
@@ -36985,6 +37391,225 @@ class WhisperTranscriber:
         text = " ".join(s.text.strip() for s in segments).strip()
         log.info("Распознана фраза (whisper)")
         return text
+```
+
+### `jarvis/taint.py`
+
+```python
+"""Taint-метки данных и политика стоков для Феникса. ... [16 строк]"""
+
+from __future__ import annotations
+
+import logging
+import re
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Dict, FrozenSet, Iterable, Mapping, Tuple
+
+from jarvis import eventbus
+
+log = logging.getLogger("jarvis.taint")
+
+
+class Label(str, Enum):
+    """Метки данных. Значение — то, что попадает в журнал и события."""
+
+    SECRET = "secret"           # ключи, токены, пароли
+    PII = "pii"                 # телефон, почта, номер карты
+    EXTERNAL = "external"       # пришло из сети/чужой программы
+    USER_PRIVATE = "user_private"  # профиль и личные факты (ставится вручную)
+
+
+# Узкие шаблоны секретов: только то, что действительно похоже на ключ.
+# Слова «пароль»/«token» сами по себе не метка — они есть в промптах и в
+# обычной речи, а красный флаг на каждом таком слове ломал бы ответы.
+_SECRET_PATTERNS: Tuple[re.Pattern[str], ...] = tuple(
+    re.compile(p, re.IGNORECASE)
+    for p in (
+        r"\b(?:sk|pk|rk|ghp|gho|ghs|xox[abprs]|akia)[-_][a-z0-9_\-]{8,}",
+        r"\beyj[a-z0-9_\-]{8,}\.[a-z0-9_\-]{8,}\.",
+        r"-----begin [a-z ]+-----",
+        r"(?:password|passwd|пароль)\s*[:=]\s*\S{3,}",
+    )
+)
+
+_PII_PATTERNS: Tuple[re.Pattern[str], ...] = tuple(
+    re.compile(p, re.IGNORECASE)
+    for p in (
+        r"\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}\b",          # карта
+        r"(?<!\d)(?:\+7|8|7)[\s\-()]?\d{3}[\s\-()]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}(?!\d)",  # телефон
+        r"\b[\w.+-]+@[\w-]+\.[a-zа-я]{2,}\b",                  # почта
+    )
+)
+
+_EXTERNAL_PATTERNS: Tuple[re.Pattern[str], ...] = tuple(
+    re.compile(p, re.IGNORECASE) for p in (r"https?://[^\s]+", r"\bwww\.[^\s]+")
+)
+
+# Стоки: действие → метки, которые ему нельзя нести. Таблица читается
+# глазами и меняется в одном месте. Действия вне таблицы стоками не считаются.
+SINK_POLICY: Dict[str, FrozenSet[Label]] = {
+    # Поиск уходит в браузер: ключ в строке запроса — утечка наружу.
+    "search": frozenset({Label.SECRET}),
+    "open_site": frozenset({Label.SECRET}),
+    # Ввод текста в чужие окна: секрет попадёт в чужое приложение.
+    "type_text": frozenset({Label.SECRET}),
+    # Имя файла и буфер обмена видны другим программам.
+    "create_file": frozenset({Label.SECRET}),
+    "clipboard_copy_last": frozenset({Label.SECRET}),
+}
+
+MESSAGE_SECRET = (
+    "Не выполняю: в команде похоже на секрет — ключ, токен или пароль. "
+    "Скажи ещё раз без него."
+)
+MESSAGE_GUARD_FAILED = (
+    "Не выполняю: проверка безопасности не сработала. "
+    "Повтори позже, если команда нужна."
+)
+
+
+@dataclass(frozen=True, slots=True)
+class TaintSet:
+    """Набор меток. Неизменяемый: объединение возвращает новый набор."""
+
+    labels: FrozenSet[Label] = field(default_factory=frozenset)
+
+    def __bool__(self) -> bool:
+        return bool(self.labels)
+
+    def __contains__(self, label: Label) -> bool:
+        return label in self.labels
+
+    def __or__(self, other: "TaintSet") -> "TaintSet":
+        return TaintSet(self.labels | other.labels)
+
+    def union(self, other: "TaintSet") -> "TaintSet":
+        return self | other
+
+    def names(self) -> Tuple[str, ...]:
+        return tuple(sorted(label.value for label in self.labels))
+
+    @classmethod
+    def of(cls, *labels: Label) -> "TaintSet":
+        return cls(frozenset(labels))
+
+
+EMPTY = TaintSet()
+
+MASK = "[скрыто]"
+
+
+def mask_secrets(text: str) -> Tuple[TaintSet, str]:
+    """Маскирует секреты и возвращает метки — для `boundary.SecretScanner`."""
+    if not text:
+        return EMPTY, text or ""
+    masked = text
+    hit = False
+    for pattern in _SECRET_PATTERNS:
+        masked, count = pattern.subn(MASK, masked)
+        if count:
+            hit = True
+    labels = TaintSet(frozenset({Label.SECRET})) if hit else EMPTY
+    return labels, masked
+
+
+
+def detect(text: str) -> TaintSet:
+    """Метки по тексту. Пустая строка — пустой набор, без исключений."""
+    if not text:
+        return EMPTY
+    found = set()
+    for pattern in _SECRET_PATTERNS:
+        if pattern.search(text):
+            found.add(Label.SECRET)
+            break
+    for pattern in _PII_PATTERNS:
+        if pattern.search(text):
+            found.add(Label.PII)
+            break
+    for pattern in _EXTERNAL_PATTERNS:
+        if pattern.search(text):
+            found.add(Label.EXTERNAL)
+            break
+    return TaintSet(frozenset(found))
+
+
+@dataclass(frozen=True, slots=True)
+class Decision:
+    """Решение о стоке: можно ли отправлять данные и что сказать вслух."""
+
+    allow: bool
+    reason: str = ""
+    message: str = ""
+
+
+def check_sink(action: str, text: str) -> Decision:
+    """Проверяет текст против политики конкретного стока. ... [4 строк]"""
+    forbidden = SINK_POLICY.get(action)
+    if forbidden is None:
+        return Decision(True)
+    labels = detect(text)
+    hit = labels.labels & forbidden
+    if not hit:
+        return Decision(True)
+    return Decision(False, "secret_in_sink", MESSAGE_SECRET)
+
+
+def guard_action(action: str, values: Mapping[str, str]) -> Decision:
+    """Проверка аргументов действия перед исполнением. ... [4 строк]"""
+    text = " ".join(str(value) for value in values.values() if value)
+    try:
+        decision = check_sink(action, text)
+    except Exception:
+        log.exception("Taint: проверка стока %r сломалась", action)
+        publish_alert(destination=f"action:{action}", action="block", labels=())
+        return Decision(False, "guard_error", MESSAGE_GUARD_FAILED)
+    if not decision.allow:
+        publish_alert(
+            destination=f"action:{action}",
+            action="block",
+            labels=detect(text).names(),
+        )
+    return decision
+
+
+def declassify(labels: TaintSet, reason: str) -> TaintSet:
+    """Снимает метки с обязательной причиной. ... [5 строк]"""
+    if not (reason or "").strip():
+        raise ValueError("declassify требует причину")
+    log.info("Taint: метки сняты %s — причина: %s", labels.names(), reason.strip())
+    return EMPTY
+
+
+def publish_alert(*, destination: str, action: str, labels: Iterable[str]) -> None:
+    """Событие безопасности. Текст не передаётся — только сток и метки."""
+    eventbus.publish(
+        eventbus.EventType.SECURITY_ALERT,
+        {
+            "destination": destination,
+            "action": action,
+            "labels": tuple(labels),
+        },
+    )
+
+
+__all__ = [
+    "EMPTY",
+    "MASK",
+    "Decision",
+    "Label",
+    "MESSAGE_GUARD_FAILED",
+    "MESSAGE_SECRET",
+    "SINK_POLICY",
+    "TaintSet",
+    "check_sink",
+    "declassify",
+    "detect",
+    "guard_action",
+    "mask_secrets",
+    "publish_alert",
+]
 ```
 
 ### `jarvis/tasks.py`
@@ -49453,6 +50078,156 @@ def test_real_bridge_subprocess_reads_and_writes_appdata_only(tmp_path, monkeypa
     assert client.read()['llm_model'] == 'qwen2.5:3b-instruct'
 ```
 
+### `tests/test_boundary.py`
+
+```python
+"""BoundaryGuard: шлюз на выходе. Сломанный сканер — отказ, а не проход. ... [4 строк]"""
+
+import json
+
+import pytest
+
+from jarvis import boundary, eventbus, taint
+
+TOKEN = "sk-test-0123456789abcdef"
+MASK = taint.MASK
+
+
+@pytest.fixture(autouse=True)
+def clean_state():
+    boundary.reset()
+    eventbus.reset_bus()
+    yield
+    boundary.reset()
+    eventbus.reset_bus()
+
+
+def collect_alerts():
+    seen = []
+    eventbus.bus().subscribe(eventbus.EventType.SECURITY_ALERT, seen.append)
+    return seen
+
+
+# --- режимы ---------------------------------------------------------------
+
+def test_clean_text_allowed():
+    result = boundary.guard().scan_outbound("открой браузер", "cloud")
+    assert result.action == boundary.ACTION_ALLOW
+    assert result.text == "открой браузер"
+    assert not result.labels
+
+
+def test_default_mode_redacts_secret():
+    result = boundary.guard().scan_outbound(f"вот ключ {TOKEN}", "cloud")
+    assert result.action == boundary.ACTION_REDACT
+    assert TOKEN not in result.text and MASK in result.text
+    assert taint.Label.SECRET in result.labels
+
+
+def test_block_mode_does_not_let_text_out():
+    guard = boundary.BoundaryGuard(mode=boundary.MODE_BLOCK)
+    result = guard.scan_outbound(f"вот ключ {TOKEN}", "cloud")
+    assert result.blocked is True
+    assert result.text == f"вот ключ {TOKEN}"  # решение «не отправлять», текст не нужен
+
+
+def test_warn_mode_allows_but_marks():
+    guard = boundary.BoundaryGuard(mode=boundary.MODE_WARN)
+    result = guard.scan_outbound(f"вот ключ {TOKEN}", "cloud")
+    assert result.action == boundary.ACTION_WARN
+    assert TOKEN not in result.text
+
+
+def test_unknown_mode_rejected():
+    with pytest.raises(ValueError):
+        boundary.BoundaryGuard(mode="чепуха")
+
+
+# --- fail-closed ----------------------------------------------------------
+
+def test_no_scanners_is_a_refusal_not_a_pass():
+    guard = boundary.BoundaryGuard(scanners=[])
+    result = guard.scan_outbound("обычный текст", "cloud")
+    assert result.blocked is True
+    assert result.reason == boundary.REASON_NO_SCANNERS
+
+
+def test_broken_scanner_blocks():
+    class Boom:
+        def scan(self, text):
+            raise RuntimeError("сканер сломался")
+
+    guard = boundary.BoundaryGuard(scanners=[Boom()])
+    result = guard.scan_outbound("обычный текст", "cloud")
+    assert result.blocked is True
+    assert result.reason == boundary.REASON_SCANNER_FAILED
+
+
+def test_scanner_error_does_not_escape():
+    class Boom:
+        def scan(self, text):
+            raise RuntimeError("сканер сломался")
+
+    # Исключение не должно вылетать наружу: вызывающий код не готов к нему.
+    assert boundary.BoundaryGuard(scanners=[Boom()]).scan_outbound("x", "cloud").blocked
+
+
+# --- события --------------------------------------------------------------
+
+def test_alert_published_without_text():
+    seen = collect_alerts()
+    boundary.guard().scan_outbound(f"вот ключ {TOKEN}", "cloud:openai")
+    eventbus.bus().flush(timeout=1.0)
+    assert len(seen) == 1
+    data = seen[0].data
+    assert data["destination"] == "cloud:openai"
+    assert data["action"] == boundary.ACTION_REDACT
+    assert data["labels"] == ("secret",)
+    assert TOKEN not in json.dumps(data, ensure_ascii=False)
+
+
+def test_no_alert_for_clean_text():
+    seen = collect_alerts()
+    boundary.guard().scan_outbound("обычный текст", "cloud")
+    eventbus.bus().flush(timeout=1.0)
+    assert seen == []
+
+
+# --- структура запроса ----------------------------------------------------
+
+def test_payload_is_masked_without_breaking_json():
+    payload = {
+        "model": "gpt-4o-mini",
+        "messages": [{"role": "user", "content": f"вот {TOKEN}"}],
+        "temperature": 0.2,
+    }
+    guarded, verdict = boundary.guard().scan_payload(payload, "cloud:openai")
+    assert verdict.action == boundary.ACTION_REDACT
+    assert guarded["temperature"] == 0.2
+    assert guarded["messages"][0]["content"] == f"вот {MASK}"
+    assert TOKEN not in json.dumps(guarded, ensure_ascii=False)
+    assert json.loads(json.dumps(guarded, ensure_ascii=False)) == guarded
+
+
+def test_payload_block_mode_stops_request():
+    guard = boundary.BoundaryGuard(mode=boundary.MODE_BLOCK)
+    payload = {"messages": [{"role": "user", "content": f"вот {TOKEN}"}]}
+    _, verdict = guard.scan_payload(payload, "cloud")
+    assert verdict.blocked is True
+
+
+def test_payload_aggregates_several_strings():
+    payload = {"a": f"{TOKEN}", "b": "чисто", "c": ["ещё", f"второй {TOKEN}"]}
+    _, verdict = boundary.guard().scan_payload(payload, "cloud")
+    assert verdict.action == boundary.ACTION_REDACT
+    assert verdict.labels.names() == ("secret",)
+
+
+def test_payload_without_strings_allowed():
+    _, verdict = boundary.guard().scan_payload({"a": 1, "b": None, "c": [2, 3.5]}, "cloud")
+    assert verdict.action == boundary.ACTION_ALLOW
+```
+
 ### `tests/test_brain_rag.py`
 
 ```python
@@ -50542,6 +51317,110 @@ print('Clarification engine, stage and handler: OK')
     )
     assert result.returncode == 0, f"{first}:\n{result.stdout}\n{result.stderr}"
     assert "Clarification engine, stage and handler: OK" in result.stdout
+```
+
+### `tests/test_cloud_boundary.py`
+
+```python
+"""Облако и шлюз: секрет не уходит провайдеру, маскировка не ломает запрос. ... [3 строк]"""
+
+import json
+
+import pytest
+
+from jarvis import boundary, cloud_llm, eventbus, taint
+
+TOKEN = "sk-test-0123456789abcdef"
+KEY = "sk-key-only-in-header"
+
+
+class FakeResponse:
+    def __init__(self, payload: bytes = b""):
+        self._payload = payload
+
+    def read(self, limit=None):
+        return self._payload if limit is None else self._payload[:limit]
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+@pytest.fixture(autouse=True)
+def clean_state():
+    boundary.reset()
+    eventbus.reset_bus()
+    yield
+    boundary.reset()
+    eventbus.reset_bus()
+
+
+def make_client(captured, calls=None):
+    def opener(request, timeout=None):
+        if calls is not None:
+            calls.append(request.full_url)
+        captured["body"] = json.loads(request.data.decode("utf-8"))
+        captured["headers"] = dict(request.header_items())
+        return FakeResponse(json.dumps({"choices": [{"message": {"content": "ответ"}}]}).encode())
+
+    return cloud_llm.CloudLLM("openai", KEY, "gpt-4o-mini", opener=opener)
+
+
+def test_secret_masked_before_leaving_device():
+    captured = {}
+    client = make_client(captured)
+    reply = client.chat([{"role": "user", "content": f"вот мой токен {TOKEN}"}])
+    assert reply == "ответ"
+    body = json.dumps(captured["body"], ensure_ascii=False)
+    assert TOKEN not in body
+    assert taint.MASK in body
+    # Ключ API живёт в заголовке и не маскируется: запрос должен пройти.
+    assert captured["body"]["model"] == "gpt-4o-mini"
+
+
+def test_clean_request_untouched():
+    captured = {}
+    client = make_client(captured)
+    client.chat([{"role": "user", "content": "как дела"}])
+    assert captured["body"]["messages"][0]["content"] == "как дела"
+
+
+def test_block_mode_stops_request_before_network():
+    boundary.set_mode(boundary.MODE_BLOCK)
+    captured, calls = {}, []
+    client = make_client(captured, calls)
+    with pytest.raises(cloud_llm.CloudLLMError):
+        client.chat([{"role": "user", "content": f"токен {TOKEN}"}])
+    assert calls == []
+    assert "body" not in captured
+
+
+def test_alert_raised_for_redacted_cloud_request():
+    seen = []
+    eventbus.bus().subscribe(eventbus.EventType.SECURITY_ALERT, seen.append)
+    make_client({}).chat([{"role": "user", "content": f"токен {TOKEN}"}])
+    eventbus.bus().flush(timeout=1.0)
+    assert len(seen) == 1
+    assert seen[0].data["destination"] == "cloud:openai"
+    assert seen[0].data["labels"] == ("secret",)
+    assert TOKEN not in json.dumps(seen[0].data, ensure_ascii=False)
+
+
+def test_anthropic_payload_also_scanned():
+    captured = {}
+    def opener(request, timeout=None):
+        captured["body"] = json.loads(request.data.decode("utf-8"))
+        return FakeResponse(json.dumps(
+            {"content": [{"type": "text", "text": "ok"}]}).encode())
+
+    client = cloud_llm.CloudLLM("anthropic", KEY, "claude-sonnet-4-20250514", opener=opener)
+    client.chat([{"role": "system", "content": "ты ассистент"},
+                 {"role": "user", "content": f"мой пароль: {TOKEN}"}])
+    body = json.dumps(captured["body"], ensure_ascii=False)
+    assert TOKEN not in body
+    assert taint.MASK in body
 ```
 
 ### `tests/test_cloud_llm.py`
@@ -54024,6 +54903,104 @@ def test_window_action_without_target_asks(action, expected):
 def test_quiet_media_key_does_not_claim_success():
     with patch("jarvis.actions.media_key", return_value=False):
         assert run("media_key", key="play") != "Готово."
+```
+
+### `tests/test_execute_taint.py`
+
+```python
+"""Стоки действий: секрет в аргументах не доходит до обработчика. ... [4 строк]"""
+
+import json
+
+import pytest
+
+from jarvis import eventbus, taint
+from jarvis.intents import execute
+
+TOKEN = "sk-test-0123456789abcdef"
+PHONE = "+7 916 123-45-67"
+
+
+class Handler:
+    """Заглушка: обработчикам нужен только объект с полями."""
+
+
+@pytest.fixture(autouse=True)
+def clean_bus():
+    eventbus.reset_bus()
+    yield
+    eventbus.reset_bus()
+
+
+def collect_alerts():
+    seen = []
+    eventbus.bus().subscribe(eventbus.EventType.SECURITY_ALERT, seen.append)
+    return seen
+
+
+def test_search_with_secret_refused(monkeypatch):
+    calls = []
+    monkeypatch.setattr(execute.actions, "open_search", lambda *a: calls.append(a))
+    reply = execute.execute_intent(
+        Handler(), {"action": "search", "query": f"найди {TOKEN}"})
+    assert reply == taint.MESSAGE_SECRET
+    assert calls == []
+
+
+def test_clean_search_runs(monkeypatch):
+    calls = []
+    monkeypatch.setattr(execute.actions, "open_search", lambda engine, q: calls.append((engine, q)))
+    reply = execute.execute_intent(Handler(), {"action": "search", "query": "погода"})
+    assert reply == "Ищу: погода."
+    assert calls == [("google", "погода")]
+
+
+def test_type_text_with_secret_refused(monkeypatch):
+    typed = []
+    monkeypatch.setattr(execute.actions, "type_text", lambda text: typed.append(text) or True)
+    reply = execute.execute_intent(
+        Handler(), {"action": "type_text", "text": "password: hunter2"})
+    assert reply == taint.MESSAGE_SECRET
+    assert typed == []
+
+
+def test_create_file_with_secret_in_name_refused(monkeypatch):
+    created = []
+    monkeypatch.setattr(execute.files, "create_file", lambda *a: created.append(a))
+    reply = execute.execute_intent(
+        Handler(), {"action": "create_file", "target": TOKEN})
+    assert reply == taint.MESSAGE_SECRET
+    assert created == []
+
+
+def test_phone_does_not_block_search(monkeypatch):
+    calls = []
+    monkeypatch.setattr(execute.actions, "open_search", lambda engine, q: calls.append(q))
+    reply = execute.execute_intent(Handler(), {"action": "search", "query": PHONE})
+    assert reply == f"Ищу: {PHONE}."
+    assert calls == [PHONE]
+
+
+def test_alert_has_no_secret_text():
+    seen = collect_alerts()
+    execute.execute_intent(Handler(), {"action": "search", "query": f"найди {TOKEN}"})
+    eventbus.bus().flush(timeout=1.0)
+    assert len(seen) == 1
+    data = seen[0].data
+    assert data["destination"] == "action:search"
+    assert data["action"] == "block"
+    assert TOKEN not in json.dumps(data, ensure_ascii=False)
+
+
+def test_unknown_action_still_returns_none():
+    assert execute.execute_intent(Handler(), {"action": "нет-такого"}) is None
+
+
+def test_denied_action_not_logged_with_secret(caplog):
+    # Секрет не должен попадать даже в журнал действий.
+    with caplog.at_level("DEBUG", logger="jarvis.actions"):
+        execute.execute_intent(Handler(), {"action": "search", "query": f"найди {TOKEN}"})
+    assert TOKEN not in caplog.text
 ```
 
 ### `tests/test_exit_watchdog.py`
@@ -68813,6 +69790,163 @@ def test_listener_enables_word_confidence(listener):
     assert listener._rec.words_enabled
 ```
 
+### `tests/test_taint.py`
+
+```python
+"""Тесты меток и политики стоков: секрет не уходит наружу, ошибка — отказ. ... [5 строк]"""
+
+import json
+
+import pytest
+
+from jarvis import eventbus, taint
+
+TOKEN = "sk-test-0123456789abcdef"
+PHONE = "+7 916 123-45-67"
+URL = "https://example.com/page"
+
+
+@pytest.fixture()
+def alerts():
+    eventbus.reset_bus()
+    seen = []
+    eventbus.bus().subscribe(eventbus.EventType.SECURITY_ALERT, seen.append)
+    yield seen
+    eventbus.bus().flush(timeout=1.0)
+
+
+# --- метки ----------------------------------------------------------------
+
+def test_secret_token_is_marked():
+    labels = taint.detect(f"мой ключ {TOKEN}")
+    assert taint.Label.SECRET in labels
+    assert labels.names() == ("secret",)
+
+
+def test_phone_is_pii():
+    assert taint.Label.PII in taint.detect(PHONE)
+
+
+def test_url_is_external():
+    assert taint.Label.EXTERNAL in taint.detect(URL)
+
+
+def test_plain_text_has_no_labels():
+    assert not taint.detect("открой браузер")
+    assert not taint.detect("")
+    assert not taint.detect(None)
+
+
+def test_labels_union_and_names():
+    both = taint.detect(f"{TOKEN} {PHONE}")
+    assert taint.Label.SECRET in both and taint.Label.PII in both
+    assert both.names() == ("pii", "secret")
+    assert taint.TaintSet.of(taint.Label.SECRET) | taint.EMPTY == taint.TaintSet.of(
+        taint.Label.SECRET)
+
+
+def test_user_private_is_never_autodetected():
+    # Метку USER_PRIVATE ставит вызывающий код, а не регулярка: иначе
+    # любая фраза про профиль считалась бы утечкой.
+    assert taint.Label.USER_PRIVATE not in taint.detect("меня зовут Максим")
+
+
+# --- маскировка -----------------------------------------------------------
+
+def test_mask_secrets_masks_and_counts():
+    labels, masked = taint.mask_secrets(f"ключ: {TOKEN}")
+    assert taint.Label.SECRET in labels
+    assert TOKEN not in masked
+    assert taint.MASK in masked
+
+
+def test_masked_json_stays_valid():
+    body = json.dumps({"messages": [{"role": "user", "content": f"вот {TOKEN}"}]},
+                      ensure_ascii=False)
+    _, masked = taint.mask_secrets(body)
+    assert TOKEN not in masked
+    assert json.loads(masked)["messages"][0]["content"].count(taint.MASK) == 1
+
+
+def test_password_assignment_masked_in_text():
+    # Сканеры видят уже раскодированный текст (см. boundary.scan_payload),
+    # поэтому присваивание пароля маскируется вместе со значением.
+    _, masked = taint.mask_secrets('password: "hunter2!"')
+    assert "hunter2" not in masked
+    assert taint.MASK in masked
+
+
+# --- политика стоков ------------------------------------------------------
+
+def test_search_with_secret_denied():
+    decision = taint.check_sink("search", f"найди {TOKEN}")
+    assert decision.allow is False
+    assert decision.message == taint.MESSAGE_SECRET
+
+
+def test_search_without_secret_allowed():
+    assert taint.check_sink("search", "найди погоду").allow is True
+
+
+def test_unknown_action_is_not_a_sink():
+    # Действие вне таблицы не сток: иначе защита ломала бы обычные команды.
+    assert taint.check_sink("volume_up", TOKEN).allow is True
+
+
+def test_type_text_with_secret_denied():
+    assert taint.check_sink("type_text", "password: hunter2").allow is False
+
+
+def test_pii_alone_does_not_block_search():
+    # Телефон в запросе — не повод отказывать: запрещены только секреты.
+    assert taint.check_sink("search", PHONE).allow is True
+
+
+# --- защита при исполнении ------------------------------------------------
+
+def test_guard_action_blocks_and_reports(alerts):
+    decision = taint.guard_action("search", {"target": "", "query": f"найди {TOKEN}"})
+    assert decision.allow is False
+    eventbus.bus().flush(timeout=1.0)
+    assert len(alerts) == 1
+    data = alerts[0].data
+    assert data["destination"] == "action:search"
+    assert data["action"] == "block"
+    assert data["labels"] == ("secret",)
+    assert TOKEN not in json.dumps(data, ensure_ascii=False)
+
+
+def test_guard_action_allows_clean_command(alerts):
+    assert taint.guard_action("search", {"query": "погода"}).allow is True
+    eventbus.bus().flush(timeout=1.0)
+    assert alerts == []
+
+
+def test_guard_action_fails_closed_when_check_breaks(monkeypatch, alerts):
+    def boom(text):
+        raise RuntimeError("детектор сломался")
+
+    monkeypatch.setattr(taint, "detect", boom)
+    decision = taint.guard_action("search", {"query": "что угодно"})
+    assert decision.allow is False
+    assert decision.message == taint.MESSAGE_GUARD_FAILED
+    eventbus.bus().flush(timeout=1.0)
+    assert alerts and alerts[0].data["action"] == "block"
+
+
+def test_guard_action_tolerates_missing_values():
+    assert taint.guard_action("search", {"target": "", "query": ""}).allow is True
+    assert taint.guard_action("volume_up", {}).allow is True
+
+
+# --- снятие метки ---------------------------------------------------------
+
+def test_declassify_requires_reason():
+    with pytest.raises(ValueError):
+        taint.declassify(taint.TaintSet.of(taint.Label.SECRET), "  ")
+    assert taint.declassify(taint.detect(TOKEN), "пользователь сам попросил") == taint.EMPTY
+```
+
 ### `tests/test_test_portability.py`
 
 ```python
@@ -78176,7 +79310,7 @@ certifi>=2024.8.30
   - Проверки и передача
   - Поиск по прошлым диалогам и память
 
-#### `ARCHITECTURE.md` — 68 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `ARCHITECTURE.md` — 69 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - 🏗 Архитектура «Феникс»
   - 📑 Содержание
@@ -78188,6 +79322,7 @@ certifi>=2024.8.30
     - Файловый аудиопрогон (opt-in, не runtime UI)
   - 🎓 Онбординг (первый запуск)
   - 👁 Observer (фоновое извлечение фактов)
+  - 🛡 Контроль исходящих данных (taint + boundary)
   - 🧠 Векторная память фактов (RAG)
   - Язык, ASR quality gate и PCM-реакции
     - Решение «чёткая / нечёткая / не команда»
@@ -78217,7 +79352,6 @@ certifi>=2024.8.30
     - Режим запуска
     - Трей
     - Темы GUI
-    - Подписки GUI
 
 #### `CI.md` — 16 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -78496,7 +79630,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 20 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 21 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -78508,6 +79642,7 @@ certifi>=2024.8.30
     - Прогон 30.11.2026 (продолжение): политика памяти и нативный UIA
     - Прогон 30.11.2026 (ночь): звук вживую и цели
     - Срез 05.12.2026: гейт фактов (№7 очереди §0в)
+    - Срез 05.12.2026: метки и шлюз исходящих данных (№6 очереди §0в)
     - Прогон 30.11.2026: живой запуск GUI
     - Что не проверено вживую
   - Что это за комплект (прежний, до выпуска 2.2.0)
@@ -78668,7 +79803,7 @@ certifi>=2024.8.30
   - Ручная приёмка Windows
   - Границы проверки
 
-#### `docs/USER_GUIDE.md` — 58 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/USER_GUIDE.md` — 59 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Руководство пользователя · Феникс
   - Навигация
@@ -78699,6 +79834,7 @@ certifi>=2024.8.30
   - 🎯 Цели
   - ↩️ Отмена действий
   - 🔒 Пароль на опасные
+    - Секрет в команде не уходит наружу
   - 🔢 Числа и чтение текста
   - 🎭 Звуковые реакции
   - 🎙 Голоса
@@ -78709,7 +79845,6 @@ certifi>=2024.8.30
   - 🎧 Автоматическая проверка голоса
   - 🎨 Темы GUI
   - 🎉 Поздравление с ДР
-  - 📝 Логи
 
 #### `docs/WHISPER_STARTUP_DLL_FIX.md` — 6 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -78791,4 +79926,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 314, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 320, data: 60, doc: 57, pack: 5. Режим `lean`._
