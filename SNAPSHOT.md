@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=f9e8a3cf6d5a6b05` · режим `lean` · файлов `454` · строк `86376` · источник `3987 КБ`
+`sha256=7f7135d4d4dc44bd` · режим `lean` · файлов `454` · строк `86409` · источник `3990 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -731,11 +731,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (493 стр)
+│   ├── HANDOFF_VALIDATION.md  (509 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (659 стр)
+│   ├── NEXT_STEPS.md  (660 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -1131,7 +1131,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_review_regressions.py  (334 стр)
 │   ├── test_safety.py  (170 стр)
 │   ├── test_sapi_owner.py  (123 стр)
-│   ├── test_skills.py  (306 стр)
+│   ├── test_skills.py  (322 стр)
 │   ├── test_source_layout.py  (63 стр)
 │   ├── test_speech_gate.py  (86 стр)
 │   ├── test_startup_https.py  (96 стр)
@@ -6838,6 +6838,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_full_command_returns_instructions(root, monkeypatch)
   def test_full_command_unknown_skill(root, monkeypatch)
   def test_unrelated_phrase_is_ignored(root, monkeypatch)
+  def test_what_can_phrase_without_skill_word_is_not_hijacked(root, monkeypatch)
+  def test_skill_word_still_opens_full_instruction(root, monkeypatch)
 ```
 
 **`tests/test_source_layout.py`**
@@ -7971,7 +7973,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_review_regressions.py` | 334 | code | Archive-review regressions: no network, native audio or system automat |
 | `tests/test_safety.py` | 170 | code | Тесты jarvis.safety — постфильтр «красной черты». |
 | `tests/test_sapi_owner.py` | 123 | code | COM ownership and cooperative cancellation without Windows/audio hardw |
-| `tests/test_skills.py` | 306 | code | Навыки: манифест, права, постепенное раскрытие и включение команд. |
+| `tests/test_skills.py` | 322 | code | Навыки: манифест, права, постепенное раскрытие и включение команд. |
 | `tests/test_source_layout.py` | 63 | code | Same-named package files have different roles; test real imports in fr |
 | `tests/test_speech_gate.py` | 86 | code | Тесты jarvis.vad.SpeechHangover — «хвост» тишины после речи. |
 | `tests/test_startup_https.py` | 96 | code | Process-local CA and native-client prep without network/GUI. |
@@ -28465,8 +28467,8 @@ log = logging.getLogger("jarvis.intents")
 _ENABLE = re.compile(r"(включи|загрузи|подключи|активируй)\s+навык\s+(\S+)")
 _DISABLE = re.compile(r"(выключи|отключи|убери|деактивируй)\s+навык\s+(\S+)")
 _FULL = re.compile(
+    # Слово «навык» обязательно: «что умеет феникс» — не про навыки.
     r"(?:что\s+умеет|покажи|открой|инструкц\w*\s+(?:по\s+)?)\s+навык\w*\s*(\S+)?"
-    r"|(?:что\s+умеет)\s+(\S+)"
 )
 _LIST = re.compile(r"(какие|список|покажи|есть)\s+навык|навык\w*\s+включен")
 
@@ -28518,7 +28520,7 @@ def skills_fast(handler, cmd: str) -> str | None:
 
     m = _FULL.search(cmd)
     if m:
-        name = (m.group(1) or m.group(2) or "").rstrip(".,!?")
+        name = (m.group(1) or "").rstrip(".,!?")
         if not name:
             return _list_reply(config)
         body = skills.full(name)
@@ -71714,6 +71716,22 @@ def test_full_command_unknown_skill(root, monkeypatch):
 def test_unrelated_phrase_is_ignored(root, monkeypatch):
     monkeypatch.setattr(skills, "SKILLS_DIR", root)
     assert skills_fast(FakeHandler(FakeConfig()), "открой браузер") is None
+
+
+def test_what_can_phrase_without_skill_word_is_not_hijacked(root, monkeypatch):
+    """Любая фраза «что умеет X» — не про навыки, если нет слова «навык»."""
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    make_skill(root, "focus")
+    for phrase in ("что умеет феникс", "что умеет погода",
+                   "что умеет делать компьютер", "что умеет этот голос"):
+        assert skills_fast(FakeHandler(FakeConfig()), phrase) is None, phrase
+
+
+def test_skill_word_still_opens_full_instruction(root, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    make_skill(root, "focus", permissions=["system"])
+    reply = skills_fast(FakeHandler(FakeConfig()), "что умеет навык focus")
+    assert reply and "права: system" in reply
 ```
 
 ### `tests/test_source_layout.py`
@@ -82276,7 +82294,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 26 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 27 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -82292,6 +82310,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: фоновые задачи (№9 очереди §0в)
     - Срез 05.12.2026: режимы доступа (№11 очереди §0в)
     - Срез 05.12.2026: навыки (№8 очереди §0в)
+    - Срез 08.12.2026: аудит-3 — «что умеет X» снова не про навыки
     - Срез 08.12.2026: аудит-2 — облако без истории по умолчанию
     - Срез 08.12.2026: аудит-1 — гость не видит хозяина
     - Прогон 30.11.2026: живой запуск GUI

@@ -15,8 +15,8 @@ log = logging.getLogger("jarvis.intents")
 _ENABLE = re.compile(r"(включи|загрузи|подключи|активируй)\s+навык\s+(\S+)")
 _DISABLE = re.compile(r"(выключи|отключи|убери|деактивируй)\s+навык\s+(\S+)")
 _FULL = re.compile(
+    # Слово «навык» обязательно: «что умеет феникс» — не про навыки.
     r"(?:что\s+умеет|покажи|открой|инструкц\w*\s+(?:по\s+)?)\s+навык\w*\s*(\S+)?"
-    r"|(?:что\s+умеет)\s+(\S+)"
 )
 _LIST = re.compile(r"(какие|список|покажи|есть)\s+навык|навык\w*\s+включен")
 
@@ -68,7 +68,7 @@ def skills_fast(handler, cmd: str) -> str | None:
 
     m = _FULL.search(cmd)
     if m:
-        name = (m.group(1) or m.group(2) or "").rstrip(".,!?")
+        name = (m.group(1) or "").rstrip(".,!?")
         if not name:
             return _list_reply(config)
         body = skills.full(name)

@@ -304,3 +304,19 @@ def test_full_command_unknown_skill(root, monkeypatch):
 def test_unrelated_phrase_is_ignored(root, monkeypatch):
     monkeypatch.setattr(skills, "SKILLS_DIR", root)
     assert skills_fast(FakeHandler(FakeConfig()), "открой браузер") is None
+
+
+def test_what_can_phrase_without_skill_word_is_not_hijacked(root, monkeypatch):
+    """Любая фраза «что умеет X» — не про навыки, если нет слова «навык»."""
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    make_skill(root, "focus")
+    for phrase in ("что умеет феникс", "что умеет погода",
+                   "что умеет делать компьютер", "что умеет этот голос"):
+        assert skills_fast(FakeHandler(FakeConfig()), phrase) is None, phrase
+
+
+def test_skill_word_still_opens_full_instruction(root, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", root)
+    make_skill(root, "focus", permissions=["system"])
+    reply = skills_fast(FakeHandler(FakeConfig()), "что умеет навык focus")
+    assert reply and "права: system" in reply
