@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=7f7135d4d4dc44bd` · режим `lean` · файлов `454` · строк `86409` · источник `3990 КБ`
+`sha256=b09f6e3d0db0cf0c` · режим `lean` · файлов `455` · строк `86533` · источник `3995 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -731,11 +731,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (509 стр)
+│   ├── HANDOFF_VALIDATION.md  (524 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (660 стр)
+│   ├── NEXT_STEPS.md  (661 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -771,7 +771,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── access.py  (188 стр)
 │   ├── actions.py  (1521 стр)
 │   ├── aec_backend.py  (52 стр)
-│   ├── api_server.py  (441 стр)
+│   ├── api_server.py  (444 стр)
 │   ├── apps.py  (114 стр)
 │   ├── asr_router.py  (271 стр)
 │   ├── assets/
@@ -820,7 +820,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── files.py  (109 стр)
 │   ├── first_run.py  (26 стр)
 │   ├── goals.py  (194 стр)
-│   ├── gui.py  (2739 стр)
+│   ├── gui.py  (2741 стр)
 │   ├── gui_audio.py  (438 стр)
 │   ├── gui_cloud.py  (550 стр)
 │   ├── gui_commands.py  (492 стр)
@@ -1031,6 +1031,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_actions_brightness.py  (61 стр)
 │   ├── test_aec_backend.py  (57 стр)
 │   ├── test_api_jobs.py  (158 стр)
+│   ├── test_api_lock.py  (103 стр)
 │   ├── test_api_server.py  (355 стр)
 │   ├── test_asr_router.py  (203 стр)
 │   ├── test_audio_metrics.py  (100 стр)
@@ -1294,7 +1295,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
     def do_DELETE(self)
   class _Server(ThreadingHTTPServer)
   class ApiServer
-    def __init__(self, handler, *, port=None, token=None, host=HOST, version=None, collect=None, jobs=None)
+    def __init__(self, handler, *, port=None, token=None, host=HOST, version=None, collect=None, jobs=None, lock=None)
     def running(self)
     def url(self)
     def start(self)
@@ -4301,6 +4302,19 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_job_requires_token(server)
   def test_job_validation(server)
   def test_sync_turn_still_works(server)
+```
+
+**`tests/test_api_lock.py`**
+
+```
+  # API и голос/окно делят один cmd_lock: ход не выполняется параллельно.
+  class FakeHandler
+    def __init__(self, lock=None)
+    def handle(self, text)
+  def test_shared_lock_is_held_during_handle()
+  def test_turn_waits_for_lock_held_by_voice()
+  def test_without_external_lock_server_creates_its_own()
+  def test_gui_sync_passes_cmd_lock()
 ```
 
 **`tests/test_api_server.py`**
@@ -7680,7 +7694,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/access.py` | 188 | code | Режимы доступа: обычный и гостевой. |
 | `jarvis/actions.py` | 1521 | code | Действия: запуск приложений, открытие сайтов, скриншоты, медиа, печать |
 | `jarvis/aec_backend.py` | 52 | code | Выбор backend'а AEC: свой (`native`) или WebRTC (`webrtc`). |
-| `jarvis/api_server.py` | 441 | code | Локальный HTTP-стык Феникса: `health` / `capabilities` / `turn`. |
+| `jarvis/api_server.py` | 444 | code | Локальный HTTP-стык Феникса: `health` / `capabilities` / `turn`. |
 | `jarvis/apps.py` | 114 | code | Каталог известных приложений: как их зовут голосом, как открыть и как  |
 | `jarvis/asr_router.py` | 271 | code | Эскалация распознавания: если первому движку не поверили — спросить вт |
 | `jarvis/audio_metrics.py` | 191 | code | Метрики TTS-конвейера: только длительности и ресурсы, без текста. |
@@ -7708,7 +7722,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/files.py` | 109 | code | Файлы и папки: открыть, посмотреть содержимое, создать. |
 | `jarvis/first_run.py` | 26 | code | Первый запуск — знакомство через LLM-диалог. |
 | `jarvis/goals.py` | 194 | code | Цели пользователя: короткий список того, что он решил сделать. |
-| `jarvis/gui.py` | 2739 | code | GUI Феникса — интерактивное окно на Flet 1.0.3. |
+| `jarvis/gui.py` | 2741 | code | GUI Феникса — интерактивное окно на Flet 1.0.3. |
 | `jarvis/gui_audio.py` | 438 | code | Native sound settings. Diagnostics use the existing listener/Speaker,  |
 | `jarvis/gui_cloud.py` | 550 | code | Вкладка «Облако»: провайдер, ключ, приватность и проверка ключа. |
 | `jarvis/gui_commands.py` | 492 | code | Flet editor for the existing custom_commands pipeline. Never executes  |
@@ -7873,6 +7887,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_actions_brightness.py` | 61 | code | Яркость: опрос DDC/CI не должен подвешивать голосовой ответ. |
 | `tests/test_aec_backend.py` | 57 | code | Выбор backend'а AEC: native по умолчанию, честный отказ от webrtc. |
 | `tests/test_api_jobs.py` | 158 | code | Фоновые ходы через локальный API: id, опрос, остановка, права. |
+| `tests/test_api_lock.py` | 103 | code | API и голос/окно делят один cmd_lock: ход не выполняется параллельно. |
 | `tests/test_api_server.py` | 355 | code | Локальный стык API: живой HTTP на 127.0.0.1, авторизация, pending, при |
 | `tests/test_asr_router.py` | 203 | code | Эскалация ASR: табличные тесты роутера на фейковых движках, без моделе |
 | `tests/test_audio_metrics.py` | 100 | code | Метрики TTS-конвейера: чистая логика, без аудиоустройств и сети. |
@@ -9938,7 +9953,7 @@ class ApiServer:
     """Локальный сервер API. Живёт, пока его не остановят или не закроют Феникса."""
 
     def __init__(self, handler, *, port=None, token=None, host=HOST,
-                 version=None, collect=None, jobs=None):
+                 version=None, collect=None, jobs=None, lock=None):
         self.handler = handler
         # Свой менеджер можно подменить в тестах; по умолчанию общий.
         self.jobs = jobs if jobs is not None else background.manager()
@@ -9948,7 +9963,10 @@ class ApiServer:
         self.version = version
         self.started_at = time.monotonic()
         self._collect = collect or _collect_reply
-        self._lock = threading.Lock()
+        # Тот же лок, что держат голос и окно (cmd_lock), если передан:
+        # ход из API и голосовая команда не идут через handler.handle
+        # одновременно. Без внешнего лока — свой, как раньше.
+        self._lock = lock if lock is not None else threading.Lock()
         self._server = None
         self._thread = None
         self._refused = ""
@@ -18229,7 +18247,9 @@ class FenixGUI:
         if not token:
             self._api_status = note
             return False, note
-        server = ApiServer(handler, port=port, token=token)
+        # Общий лок с голосом и окном: команды не должны идти одновременно.
+        lock = getattr(getattr(self, "jarvis", None), "cmd_lock", None)
+        server = ApiServer(handler, port=port, token=token, lock=lock)
         ok, message = server.start()
         if ok:
             self._api_server = server
@@ -50130,6 +50150,109 @@ def test_sync_turn_still_works(server):
     status, payload = request(api, "/v1/turn", method="POST",
                               payload={"session_id": "s1", "text": "привет"})
     assert status == 200 and payload["text"] == "эхо: привет"
+```
+
+### `tests/test_api_lock.py`
+
+```python
+"""API и голос/окно делят один cmd_lock: ход не выполняется параллельно. ... [5 строк]"""
+
+import threading
+import time
+
+from jarvis.api_server import ApiServer
+from jarvis.reply import Reply
+
+
+class FakeHandler:
+    def __init__(self, lock=None):
+        self._pending_password = None
+        self._pending_question = None
+        self.lock = lock
+        self.calls = []
+        self.lock_held_during_handle = None
+
+    def handle(self, text):
+        if self.lock is not None:
+            self.lock_held_during_handle = self.lock.locked()
+        self.calls.append(text)
+        return Reply(text="ок")
+
+
+def _server(handler, lock=None):
+    return ApiServer(handler, port=0, token="t", lock=lock,
+                     jobs=__import__("jarvis.background", fromlist=["TaskManager"]
+                                     ).TaskManager())
+
+
+def test_shared_lock_is_held_during_handle():
+    lock = threading.Lock()
+    handler = FakeHandler(lock=lock)
+    server = _server(handler, lock=lock)
+    payload, code = server.turn_payload("s1", "привет")
+    assert code == 200 and payload["text"] == "ок"
+    assert handler.lock_held_during_handle is True
+    assert lock.locked() is False
+    assert server._lock is lock
+
+
+def test_turn_waits_for_lock_held_by_voice():
+    lock = threading.Lock()
+    handler = FakeHandler(lock=lock)
+    server = _server(handler, lock=lock)
+    acquired = threading.Event()
+    release = threading.Event()
+
+    def holder():
+        with lock:
+            acquired.set()
+            release.wait(5)
+
+    holder_thread = threading.Thread(target=holder)
+    holder_thread.start()
+    assert acquired.wait(2)
+
+    result = {}
+
+    def call_turn():
+        result["payload"] = server.turn_payload("s1", "привет")
+
+    turn_thread = threading.Thread(target=call_turn)
+    turn_thread.start()
+    time.sleep(0.15)
+    assert handler.calls == []  # голос держит лок — API ждёт
+    release.set()
+    holder_thread.join(2)
+    turn_thread.join(2)
+    assert result["payload"][1] == 200
+    assert handler.calls == ["привет"]
+    assert lock.locked() is False
+
+
+def test_without_external_lock_server_creates_its_own():
+    lock = threading.Lock()
+    handler = FakeHandler()
+    server = _server(handler, lock=None)
+    assert server._lock is not lock
+    payload, code = server.turn_payload("s1", "раз")
+    assert code == 200
+    assert handler.lock_held_during_handle is None
+
+
+def test_gui_sync_passes_cmd_lock():
+    """В проводке GUI сервер получает cmd_lock приложения, а не свой лок."""
+    import ast
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "jarvis" / "gui.py").read_text(
+        encoding="utf-8")
+    tree = ast.parse(source)
+    found = False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == "_sync_api_server":
+            segment = ast.get_source_segment(source, node)
+            found = "cmd_lock" in segment and "ApiServer(" in segment
+    assert found
 ```
 
 ### `tests/test_api_server.py`
@@ -82294,7 +82417,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 27 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 28 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -82310,6 +82433,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: фоновые задачи (№9 очереди §0в)
     - Срез 05.12.2026: режимы доступа (№11 очереди §0в)
     - Срез 05.12.2026: навыки (№8 очереди §0в)
+    - Срез 08.12.2026: аудит-4 — API делит cmd_lock с голосом и окном
     - Срез 08.12.2026: аудит-3 — «что умеет X» снова не про навыки
     - Срез 08.12.2026: аудит-2 — облако без истории по умолчанию
     - Срез 08.12.2026: аудит-1 — гость не видит хозяина
@@ -82597,4 +82721,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 332, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 333, data: 60, doc: 57, pack: 5. Режим `lean`._

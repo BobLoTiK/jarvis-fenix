@@ -1280,7 +1280,9 @@ class FenixGUI:
         if not token:
             self._api_status = note
             return False, note
-        server = ApiServer(handler, port=port, token=token)
+        # Общий лок с голосом и окном: команды не должны идти одновременно.
+        lock = getattr(getattr(self, "jarvis", None), "cmd_lock", None)
+        server = ApiServer(handler, port=port, token=token, lock=lock)
         ok, message = server.start()
         if ok:
             self._api_server = server

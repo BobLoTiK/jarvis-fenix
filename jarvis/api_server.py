@@ -291,7 +291,7 @@ class ApiServer:
     """Локальный сервер API. Живёт, пока его не остановят или не закроют Феникса."""
 
     def __init__(self, handler, *, port=None, token=None, host=HOST,
-                 version=None, collect=None, jobs=None):
+                 version=None, collect=None, jobs=None, lock=None):
         self.handler = handler
         # Свой менеджер можно подменить в тестах; по умолчанию общий.
         self.jobs = jobs if jobs is not None else background.manager()
@@ -301,7 +301,10 @@ class ApiServer:
         self.version = version
         self.started_at = time.monotonic()
         self._collect = collect or _collect_reply
-        self._lock = threading.Lock()
+        # Тот же лок, что держат голос и окно (cmd_lock), если передан:
+        # ход из API и голосовая команда не идут через handler.handle
+        # одновременно. Без внешнего лока — свой, как раньше.
+        self._lock = lock if lock is not None else threading.Lock()
         self._server = None
         self._thread = None
         self._refused = ""
