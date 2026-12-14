@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=8609f0eb276333a0` · режим `lean` · файлов `451` · строк `85850` · источник `3962 КБ`
+`sha256=6b54c7455524ef09` · режим `lean` · файлов `453` · строк `86213` · источник `3979 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -152,6 +152,11 @@ JSON остаётся валидным. Пустой или сломанный �
 реестром, что свои команды и паки, — то есть проходят обычные проверки на
 опасность. Полная инструкция не лежит в общем контексте: её отдают по команде
 «что умеет навык X». Проверено 30 тестами.
+
+Гостевой режим закрыт с трёх сторон (аудит 08.12.2026): темы личных команд
+отклоняет `AccessStage` до обработчиков; ответы личных быстрых правил
+закрывает `stages/fast.py`; модель в гостя получает пустой контекст диалога
+и системный промпт без персоны, настроения и фактов. Проверено 69 тестами.
 
 Локальный стык API есть в исходниках: `jarvis/api_server.py` (только
 `127.0.0.1`, флаг `api_enabled` по умолчанию **выключен**, порт `api_port`,
@@ -680,7 +685,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── release.yml  (334 стр)
 │   │   ├── test.yml  (71 стр)
 ├── AGENTS.md  (95 стр)
-├── ARCHITECTURE.md  (1621 стр)
+├── ARCHITECTURE.md  (1624 стр)
 ├── assets/
 │   ├── nonverbal/
 │   │   ├── README.md  (40 стр)
@@ -726,11 +731,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (457 стр)
+│   ├── HANDOFF_VALIDATION.md  (477 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (644 стр)
+│   ├── NEXT_STEPS.md  (658 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -747,7 +752,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1437 стр)
+│   ├── USER_GUIDE.md  (1444 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -763,7 +768,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 ├── jarvis/
 │   ├── __init__.py  (8 стр)
 │   ├── __main__.py  (9 стр)
-│   ├── access.py  (140 стр)
+│   ├── access.py  (188 стр)
 │   ├── actions.py  (1521 стр)
 │   ├── aec_backend.py  (52 стр)
 │   ├── api_server.py  (441 стр)
@@ -795,7 +800,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── background.py  (237 стр)
 │   ├── barge.py  (56 стр)
 │   ├── boundary.py  (232 стр)
-│   ├── brain.py  (1061 стр)
+│   ├── brain.py  (1066 стр)
 │   ├── cache_maintenance.py  (76 стр)
 │   ├── celebrations.py  (165 стр)
 │   ├── cloud_llm.py  (378 стр)
@@ -865,18 +870,19 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   │   ├── undo.py  (67 стр)
 │   │   │   ├── voices.py  (10 стр)
 │   │   │   ├── weather.py  (113 стр)
-│   │   ├── handler.py  (390 стр)
+│   │   ├── handler.py  (394 стр)
 │   │   ├── password.py  (230 стр)
 │   │   ├── sites.py  (62 стр)
 │   │   ├── stages/
-│   │   │   ├── __init__.py  (50 стр)
+│   │   │   ├── __init__.py  (53 стр)
+│   │   │   ├── access.py  (29 стр)
 │   │   │   ├── base.py  (19 стр)
 │   │   │   ├── cancel.py  (17 стр)
 │   │   │   ├── clarification.py  (11 стр)
 │   │   │   ├── clipboard.py  (68 стр)
 │   │   │   ├── compound.py  (91 стр)
 │   │   │   ├── correction.py  (27 стр)
-│   │   │   ├── fast.py  (29 стр)
+│   │   │   ├── fast.py  (36 стр)
 │   │   │   ├── llm.py  (105 стр)
 │   │   │   ├── memory.py  (21 стр)
 │   │   │   ├── modes.py  (30 стр)
@@ -958,7 +964,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── work.json  (11 стр)
 ├── phoenix_app.py  (11 стр)
 ├── PLAN.md  (138 стр)
-├── PROJECT.md  (650 стр)
+├── PROJECT.md  (655 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
 ├── README.md  (332 стр)
@@ -1065,6 +1071,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_git_hygiene.py  (348 стр)
 │   ├── test_goals.py  (352 стр)
 │   ├── test_goals_pipeline.py  (109 стр)
+│   ├── test_guest_hardening.py  (218 стр)
 │   ├── test_gui_audio.py  (335 стр)
 │   ├── test_gui_chat.py  (289 стр)
 │   ├── test_gui_cloud.py  (225 стр)
@@ -1178,6 +1185,10 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def check(action: str, config)
   def leave_needs_password(config)
   def describe(config)
+  GUEST_BLOCKED_HANDLERS = ...
+  _GUEST_TOPIC = ...
+  def guest_blocks_command(cmd: str)
+  def fast_blocked(name: str)
 ```
 
 **`jarvis/actions.py`**
@@ -2612,7 +2623,15 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 
 ```
   # Стадии обработки команды. Порядок = приоритет.
-  def build_pipeline(handler) -> [CancelStage(), PendingStage(), OnboardingStage(), CorrectionStage(), PasswordStage(), MemoryStage(), ClipboardStage(), ModesStage(), CompoundStage(), ClarificationStage(), FastHandlersStage(), PluginStage(), LLMStage()]
+  def build_pipeline(handler) -> [CancelStage(), PendingStage(), OnboardingStage(), CorrectionStage(), AccessStage(), PasswordStage(), MemoryStage(), ClipboardStage(), ModesStage(), CompoundStage(), ClarificationStage(), FastHandlersStage(), PluginSta...]
+```
+
+**`jarvis/intents/stages/access.py`**
+
+```
+  # Стадия pipeline: гостевой режим отклоняет личные команды до обработчиков.
+  class AccessStage(Stage)
+    def handle(self, ctx)
 ```
 
 **`jarvis/intents/stages/base.py`**
@@ -5243,6 +5262,35 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_goal_without_text_asks(handler)
 ```
 
+**`tests/test_guest_hardening.py`**
+
+```
+  # Гостевой режим против утечек: личные команды и контекст не доходят до ответа.
+  class FakeConfig
+    def __init__(self, data=None)
+    def get(self, key, default=None)
+    def set(self, key, value)
+  class FakeHandler
+    def __init__(self, config, fast=None, brain=None)
+  class Ctx
+    def __init__(self, cmd, handler)
+  def clean_bus()
+  BLOCKED = ...
+  ALLOWED = ...
+  def test_personal_command_is_blocked_in_guest(text)
+  def test_generic_command_is_not_blocked(text)
+  def test_normal_mode_is_not_blocked(text)
+  def test_access_stage_runs_before_password()
+  def test_personal_fast_rule_reply_is_replaced_with_refusal()
+  def test_generic_fast_rule_still_works_in_guest()
+  def test_normal_mode_personal_rule_works()
+  def test_system_prompt_has_no_personal_blocks_in_guest(monkeypatch)
+  def test_system_prompt_has_personal_blocks_in_normal(monkeypatch)
+  def test_guest_prompt_stripped_even_when_cloud_sends_profile(monkeypatch)
+  def test_guest_chat_stream_gets_empty_history()
+  def test_normal_chat_stream_gets_history()
+```
+
 **`tests/test_gui_audio.py`**
 
 ```
@@ -7604,7 +7652,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 |---|---:|---|---|
 | `jarvis/__init__.py` | 8 | code | Феникс — локальный голосовой ассистент для Windows. |
 | `jarvis/__main__.py` | 9 | code |  |
-| `jarvis/access.py` | 140 | code | Режимы доступа: обычный и гостевой. |
+| `jarvis/access.py` | 188 | code | Режимы доступа: обычный и гостевой. |
 | `jarvis/actions.py` | 1521 | code | Действия: запуск приложений, открытие сайтов, скриншоты, медиа, печать |
 | `jarvis/aec_backend.py` | 52 | code | Выбор backend'а AEC: свой (`native`) или WebRTC (`webrtc`). |
 | `jarvis/api_server.py` | 441 | code | Локальный HTTP-стык Феникса: `health` / `capabilities` / `turn`. |
@@ -7615,7 +7663,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/background.py` | 237 | code | Фоновые задачи: id, вывод порциями, ожидание, остановка. |
 | `jarvis/barge.py` | 56 | code | Очерёдность разговора при перебивании: чей это голос и можно ли вклини |
 | `jarvis/boundary.py` | 232 | code | BoundaryGuard — единая точка контроля исходящих данных. |
-| `jarvis/brain.py` | 1061 | code | LLM-фолбэк: локальная нейронка (Ollama) разбирает команду в структурны |
+| `jarvis/brain.py` | 1066 | code | LLM-фолбэк: локальная нейронка (Ollama) разбирает команду в структурны |
 | `jarvis/cache_maintenance.py` | 76 | code | Чистка устаревшего байткода после обновления файлов приложения. |
 | `jarvis/celebrations.py` | 165 | code | Праздничные триггеры — поздравление с ДР + двойной салют. |
 | `jarvis/cloud_llm.py` | 378 | code | Облачная LLM по HTTP: OpenAI-совместимые API и Anthropic. |
@@ -7683,17 +7731,18 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/fast/undo.py` | 67 | code | Отмена последнего действия («не то», «отмени»). |
 | `jarvis/intents/fast/voices.py` | 10 | code | Голоса Piper — обёртка над модулем `voices`. |
 | `jarvis/intents/fast/weather.py` | 113 | code | Простые правила для погоды и курса — без LLM. |
-| `jarvis/intents/handler.py` | 390 | code | IntentHandler — оркестрация. |
+| `jarvis/intents/handler.py` | 394 | code | IntentHandler — оркестрация. |
 | `jarvis/intents/password.py` | 230 | code | Парольные примитивы: jarvis.intents.password (не стадия pipeline). |
 | `jarvis/intents/sites.py` | 62 | code | Сайты для открытия голосом — ленивая загрузка из packs/sites.json. |
-| `jarvis/intents/stages/__init__.py` | 50 | code | Стадии обработки команды. Порядок = приоритет. |
+| `jarvis/intents/stages/__init__.py` | 53 | code | Стадии обработки команды. Порядок = приоритет. |
+| `jarvis/intents/stages/access.py` | 29 | code | Стадия pipeline: гостевой режим отклоняет личные команды до обработчик |
 | `jarvis/intents/stages/base.py` | 19 | code | Базовая стадия pipeline. |
 | `jarvis/intents/stages/cancel.py` | 17 | code | «Стоп», «хватит», «отбой» — самый первый этап. |
 | `jarvis/intents/stages/clarification.py` | 11 | code | Запрос недостающего слота до fast/LLM, без выполнения догадок. |
 | `jarvis/intents/stages/clipboard.py` | 68 | code | 4 команды буфера обмена. Все — до LLM. |
 | `jarvis/intents/stages/compound.py` | 91 | code | Многослойные команды: «открой стим и запусти доту». |
 | `jarvis/intents/stages/correction.py` | 27 | code | Применение коррекции «это не то» перед разбором команды. |
-| `jarvis/intents/stages/fast.py` | 29 | code | Вызов реестра быстрых обработчиков. |
+| `jarvis/intents/stages/fast.py` | 36 | code | Вызов реестра быстрых обработчиков. |
 | `jarvis/intents/stages/llm.py` | 105 | code | LLM — последний шанс разобрать команду. |
 | `jarvis/intents/stages/memory.py` | 21 | code | Команды памяти диалога. |
 | `jarvis/intents/stages/modes.py` | 30 | code | Режимы работы: commands / llm / combo. |
@@ -7839,6 +7888,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_git_hygiene.py` | 348 | code | Exercise real temporary Git indexes/hooks; never commit or alter the u |
 | `tests/test_goals.py` | 352 | code | Цели: хранение в профиле и голосовые команды. |
 | `tests/test_goals_pipeline.py` | 109 | code | Цели через настоящий конвейер: реестр быстрых обработчиков, не вызов ф |
+| `tests/test_guest_hardening.py` | 218 | code | Гостевой режим против утечек: личные команды и контекст не доходят до  |
 | `tests/test_gui_audio.py` | 335 | code | Native sound settings + real worker boundaries; no microphone or actua |
 | `tests/test_gui_chat.py` | 289 | code | Imported Flet controls + real GUI worker threads; no window, ASR or au |
 | `tests/test_gui_cloud.py` | 225 | code | Вкладка «Облако»: черновик, сохранение, ключ и проверка — без сети и D |
@@ -8067,7 +8117,55 @@ def describe(config) -> str:
     return "Режим доступа: обычный. Доступны личные данные и системные действия."
 
 
+# --- гостевой режим против утечек через быстрые правила -------------------
+
+import re as _re  # noqa: E402  (рядом с местом использования)
+
+# Обработчики, чьи ответы в гостевом режиме не отдаются: они читают или
+# меняют личные данные хозяина. Это второй слой после тем команд.
+GUEST_BLOCKED_HANDLERS = frozenset({
+    "profile", "history", "memory", "goals", "tasks", "timers",
+    "persona", "voices", "debug", "correction", "undo", "open_profile",
+})
+
+# Темы личных команд: срабатывают ДО обработчиков, чтобы «запомни»,
+# «добавь цель» или «смени голос» не успели ничего записать.
+_GUEST_TOPIC = _re.compile(
+    r"профил"
+    r"|(?:в|из|по)\s+истори|истори[яюи]\s+(?:разговор|диалог|переписк)"
+    r"|что\s+мы\s+обсуждал"
+    r"|памят|факт|запомни|забудь|что\s+ты\s+помнишь"
+    r"|цел[иья]\b|целях"
+    r"|задач|напомин|таймер"
+    r"|голос|персон|стил[ьяе]|тон\b|общайся|материть"
+    r"|время\s+обработки|что\s+ты\s+слышал|почему\s+(?:ты\s+)?не\s+понял"
+    r"|это\s+не\s+то|я\s+сказал"
+    r"|отмени\s+последн|верни\s+как\s+было|откат"
+    r"|буфер|скопируй\s+последн"
+    r"|конфиг|настройк|журнал|\bлог\b"
+    r"|как\s+меня\s+зовут|как\s+мо[её]\s+имя|мой\s+город|где\s+я\s+живу"
+    r"|сколько\s+(?:мне|у\s+меня)\s+лет|возраст|кто\s+я\b"
+    r"|что\s+ты\s+(?:обо\s+мне|про\s+меня|знаешь|помнишь)"
+)
+
+
+def guest_blocks_command(cmd: str) -> bool:
+    """Личная тема команды — в гостя отказ, не доходя до обработчиков."""
+    text = str(cmd or "").strip().lower()
+    if not text:
+        return False
+    return bool(_GUEST_TOPIC.search(text))
+
+
+def fast_blocked(name: str) -> bool:
+    """Второй слой: даже если тема не распознана, ответ личного правила закрыт."""
+    return str(name or "") in GUEST_BLOCKED_HANDLERS
+
+
 __all__ = [
+    "GUEST_BLOCKED_HANDLERS",
+    "fast_blocked",
+    "guest_blocks_command",
     "CONFIG_KEY",
     "MODE_GUEST",
     "MODE_HUMAN",
@@ -11300,7 +11398,7 @@ import time
 import urllib.error
 import urllib.request
 
-from jarvis import learning
+from jarvis import access, learning
 from jarvis.text_utils import strip_cjk, strip_cjk_chunk
 
 log = logging.getLogger("jarvis.brain")
@@ -11969,6 +12067,11 @@ class Brain:
 
     def _system_with_context(self, base: str, query: str = None) -> str:
         """Добавляет персону, настроение и необходимые запросу личные сведения. ... [7 строк]"""
+        # Гость не получает ни персону, ни настроение, ни факты — даже
+        # локальной модели: иначе ответ выдал бы хозяина.
+        if access.is_guest(getattr(self, "_config", None)):
+            return base
+
         cloud = getattr(self, "cloud", None)
         if cloud is not None and not self._cloud_sends_profile():
             self._log_cloud_privacy_once()
@@ -29277,7 +29380,11 @@ class IntentHandler:
         return None
 
     def _chat_stream(self, cmd: str):
-        ctx = list(self.dialog)[-self._llm_context:] if self._llm_context else []
+        # Гость не видит переписку хозяина: контекст диалога в гостя пуст.
+        if access.is_guest(getattr(self, "config", None)):
+            ctx = []
+        else:
+            ctx = list(self.dialog)[-self._llm_context:] if self._llm_context else []
         return self.brain.chat_stream(cmd, ctx)
 
     def _ask_password(self, intent: dict) -> str:
@@ -29602,6 +29709,7 @@ def get_sites() -> dict:
 from jarvis.intents.stages.cancel import CancelStage
 from jarvis.intents.stages.onboarding import OnboardingStage
 from jarvis.intents.stages.correction import CorrectionStage
+from jarvis.intents.stages.access import AccessStage
 from jarvis.intents.stages.password import PasswordStage
 from jarvis.intents.stages.memory import MemoryStage
 from jarvis.intents.stages.pending import PendingStage
@@ -29621,6 +29729,8 @@ def build_pipeline(handler) -> list:
         PendingStage(),
         OnboardingStage(),
         CorrectionStage(),
+        # Гостевой режим — до пароля и до личных быстрых правил.
+        AccessStage(),
         PasswordStage(),
         MemoryStage(),
         ClipboardStage(),
@@ -29631,6 +29741,32 @@ def build_pipeline(handler) -> list:
         PluginStage(),
         LLMStage(),
     ]
+```
+
+### `jarvis/intents/stages/access.py`
+
+```python
+"""Стадия pipeline: гостевой режим отклоняет личные команды до обработчиков. ... [8 строк]"""
+
+import logging
+
+from jarvis import access
+from jarvis.intents.stages.base import Stage
+
+log = logging.getLogger("jarvis.intents")
+
+
+class AccessStage(Stage):
+    name = "access"
+
+    def handle(self, ctx):
+        h = ctx.handler
+        if not access.is_guest(getattr(h, "config", None)):
+            return None
+        if access.guest_blocks_command(ctx.cmd):
+            log.info("access: команда отклонена гостевым режимом")
+            return access.REFUSAL_GUEST
+        return None
 ```
 
 ### `jarvis/intents/stages/base.py`
@@ -29892,6 +30028,13 @@ class FastHandlersStage(Stage):
                 log.exception("Обработчик %s упал на %r", name, ctx.cmd)
                 continue
             if reply:
+                # Второй слой гостевого режима: ответы личных правил
+                # закрываются, даже если тема команды не распознана.
+                from jarvis import access
+                if access.is_guest(getattr(ctx.handler, "config", None)) \
+                        and access.fast_blocked(name):
+                    log.info("access: ответ правила %r закрыт в гостевом режиме", name)
+                    return access.REFUSAL_GUEST
                 log.debug("Команда %r обработана: %s", ctx.cmd, name)
                 return reply
         return None
@@ -57937,6 +58080,223 @@ def test_goal_without_text_asks(handler):
     assert "Какую цель" in handler.handle("добавь цель").text
 ```
 
+### `tests/test_guest_hardening.py`
+
+```python
+"""Гостевой режим против утечек: личные команды и контекст не доходят до ответа. ... [6 строк]"""
+
+from types import SimpleNamespace
+
+import pytest
+
+from jarvis import eventbus
+from jarvis.intents.handler import IntentHandler
+from jarvis.intents.stages import build_pipeline
+from jarvis.intents.stages.access import AccessStage
+from jarvis.intents.stages.fast import FastHandlersStage
+
+
+class FakeConfig:
+    def __init__(self, data=None):
+        self.data = dict(data or {})
+
+    def get(self, key, default=None):
+        return self.data.get(key, default)
+
+    def set(self, key, value):
+        self.data[key] = value
+        return True
+
+
+class FakeHandler:
+    def __init__(self, config, fast=None, brain=None):
+        self.config = config
+        self._fast_handlers_cache = fast or []
+        self.brain = brain
+        self.dialog = []
+        self._llm_context = 20
+
+
+class Ctx:
+    def __init__(self, cmd, handler):
+        self.cmd = cmd
+        self.handler = handler
+
+
+@pytest.fixture(autouse=True)
+def clean_bus():
+    eventbus.reset_bus()
+    yield
+    eventbus.reset_bus()
+
+
+# --- слой 1: темы команд --------------------------------------------------
+
+BLOCKED = [
+    "какие у меня цели",
+    "покажи факты",
+    "как меня зовут",
+    "что мы обсуждали",
+    "мой город",
+    "запомни что я люблю чай",
+    "покажи память фактов",
+    "добавь цель доделать отчёт",
+    "какой у тебя стиль",
+    "смени голос",
+    "поставь таймер на 5 минут",
+    "список задач",
+    "открой конфиг",
+    "какой у меня возраст",
+    "что ты обо мне знаешь",
+    "что в буфере",
+    "список профилей",
+    "отмени последнее действие",
+    "это не то, я сказал другое",
+    "какие напоминания",
+    "мой город москва",
+    "как меня зовут?",
+    "что ты помнишь",
+]
+
+ALLOWED = [
+    "какая погода",
+    "который час",
+    "открой браузер",
+    "громкость 30",
+    "поставь на паузу",
+    "включи музыку",
+    "гостевой режим",
+    "выйти из гостевого режима",
+    "какой режим доступа",
+    "как дела",
+    "привет",
+    "расскажи анекдот",
+    "открой ютуб",
+    "сделай скриншот",
+]
+
+
+@pytest.mark.parametrize("text", BLOCKED)
+def test_personal_command_is_blocked_in_guest(text):
+    handler = FakeHandler(FakeConfig({"access_mode": "guest"}))
+    reply = AccessStage().handle(Ctx(text, handler))
+    assert reply is not None
+
+
+@pytest.mark.parametrize("text", ALLOWED)
+def test_generic_command_is_not_blocked(text):
+    handler = FakeHandler(FakeConfig({"access_mode": "guest"}))
+    assert AccessStage().handle(Ctx(text, handler)) is None
+
+
+@pytest.mark.parametrize("text", BLOCKED)
+def test_normal_mode_is_not_blocked(text):
+    handler = FakeHandler(FakeConfig())
+    assert AccessStage().handle(Ctx(text, handler)) is None
+
+
+def test_access_stage_runs_before_password():
+    names = [stage.name for stage in build_pipeline(FakeHandler(FakeConfig()))]
+    assert "access" in names and "password" in names
+    assert names.index("access") < names.index("password")
+
+
+# --- слой 2: ответы личных быстрых правил --------------------------------
+
+def test_personal_fast_rule_reply_is_replaced_with_refusal():
+    handler = FakeHandler(FakeConfig({"access_mode": "guest"}),
+                          fast=[("memory", lambda cmd: "Факты: ...")])
+    reply = FastHandlersStage().handle(Ctx("что там у меня", handler))
+    assert reply == "Не выполняю: включён гостевой режим — личные данные и системные действия в нём закрыты. Повтор не поможет: это не недоразумение, а режим."
+
+
+def test_generic_fast_rule_still_works_in_guest():
+    handler = FakeHandler(FakeConfig({"access_mode": "guest"}),
+                          fast=[("small_talk", lambda cmd: "Привет!")])
+    assert FastHandlersStage().handle(Ctx("привет", handler)) == "Привет!"
+
+
+def test_normal_mode_personal_rule_works():
+    handler = FakeHandler(FakeConfig(),
+                          fast=[("memory", lambda cmd: "Факты: ...")])
+    assert FastHandlersStage().handle(Ctx("покажи факты", handler)) == "Факты: ..."
+
+
+# --- слой 3: промпт и контекст модели -------------------------------------
+
+def _brain_with_markers(monkeypatch, config):
+    from jarvis import learning, mood, persona, vectormem
+    monkeypatch.setattr(persona, "build_prompt_block", lambda: "\nPERSONA")
+    monkeypatch.setattr(mood, "build_prompt_block", lambda: "\nMOOD")
+    monkeypatch.setattr(learning, "build_context",
+                        lambda include_facts=True, query=None: "\nFACTS")
+    monkeypatch.setattr(learning, "select_context",
+                        lambda query: SimpleNamespace(facts=[]))
+    monkeypatch.setattr(vectormem, "build_prompt_block", lambda q, k=None, allowed_keys=None: "")
+    from jarvis.brain import Brain
+    brain = Brain.__new__(Brain)
+    brain._config = config
+    brain.cloud = None
+    return brain
+
+
+def test_system_prompt_has_no_personal_blocks_in_guest(monkeypatch):
+    brain = _brain_with_markers(monkeypatch, FakeConfig({"access_mode": "guest"}))
+    assert brain._system_with_context("BASE") == "BASE"
+
+
+def test_system_prompt_has_personal_blocks_in_normal(monkeypatch):
+    brain = _brain_with_markers(monkeypatch, FakeConfig())
+    text = brain._system_with_context("BASE")
+    assert text.startswith("BASE") and "PERSONA" in text and "FACTS" in text
+
+
+def test_guest_prompt_stripped_even_when_cloud_sends_profile(monkeypatch):
+    brain = _brain_with_markers(
+        monkeypatch,
+        FakeConfig({"access_mode": "guest", "cloud_send_profile": True}))
+    brain.cloud = object()
+    assert brain._system_with_context("BASE") == "BASE"
+
+
+def test_guest_chat_stream_gets_empty_history():
+    class Recorder:
+        def __init__(self):
+            self.calls = []
+
+        def chat_stream(self, cmd, history=None):
+            self.calls.append((cmd, history))
+            return iter(())
+
+    brain = Recorder()
+    handler = IntentHandler.__new__(IntentHandler)
+    handler.config = FakeConfig({"access_mode": "guest"})
+    handler.dialog = [{"role": "user", "content": "секрет хозяина"}]
+    handler._llm_context = 20
+    handler.brain = brain
+    list(handler._chat_stream("привет"))
+    assert brain.calls == [("привет", [])]
+
+
+def test_normal_chat_stream_gets_history():
+    class Recorder:
+        def __init__(self):
+            self.calls = []
+
+        def chat_stream(self, cmd, history=None):
+            self.calls.append((cmd, history))
+            return iter(())
+
+    brain = Recorder()
+    handler = IntentHandler.__new__(IntentHandler)
+    handler.config = FakeConfig()
+    handler.dialog = [{"role": "user", "content": "привет"}]
+    handler._llm_context = 20
+    handler.brain = brain
+    list(handler._chat_stream("как дела"))
+    assert brain.calls == [("как дела", [{"role": "user", "content": "привет"}])]
+```
+
 ### `tests/test_gui_audio.py`
 
 ```python
@@ -81758,7 +82118,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 24 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 25 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -81774,6 +82134,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: фоновые задачи (№9 очереди §0в)
     - Срез 05.12.2026: режимы доступа (№11 очереди §0в)
     - Срез 05.12.2026: навыки (№8 очереди §0в)
+    - Срез 08.12.2026: аудит-1 — гость не видит хозяина
     - Прогон 30.11.2026: живой запуск GUI
     - Что не проверено вживую
   - Что это за комплект (прежний, до выпуска 2.2.0)
@@ -81817,13 +82178,14 @@ certifi>=2024.8.30
   - Что нужно для выбора
   - Первоисточники
 
-#### `docs/NEXT_STEPS.md` — 16 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/NEXT_STEPS.md` — 17 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Ближайшие действия: R0 / подготовка R1
   - 0. Что подготовлено и что ещё не принято
   - 0в. Очередь заимствований из внешних референсов (29.11.2026)
     - Сделано 30.11.2026
     - Сделано 05.12.2026
+  - 0г. Аудит 08.12.2026: найденное и исправленное
   - 0б. Стадии по списку задач от 07.11.2026 (вертикальная полоса, ASR, API, плагины)
   - 1. Когда вернёмся к аудио: диагностика и один подтверждённый дефект
   - 2. Следующий функциональный этап: baseline → ограниченный потоковый TTS
@@ -82057,4 +82419,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 329, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 331, data: 60, doc: 57, pack: 5. Режим `lean`._

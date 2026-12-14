@@ -333,7 +333,11 @@ class IntentHandler:
         return None
 
     def _chat_stream(self, cmd: str):
-        ctx = list(self.dialog)[-self._llm_context:] if self._llm_context else []
+        # Гость не видит переписку хозяина: контекст диалога в гостя пуст.
+        if access.is_guest(getattr(self, "config", None)):
+            ctx = []
+        else:
+            ctx = list(self.dialog)[-self._llm_context:] if self._llm_context else []
         return self.brain.chat_stream(cmd, ctx)
 
     def _ask_password(self, intent: dict) -> str:

@@ -398,6 +398,9 @@ GET /v1/jobs, GET /v1/jobs/<id>, DELETE /v1/jobs/<id>
 guest ──► execute_intent ──► access.check(action) ──► отказ
 guest ──► danger_gate ──► отказ ДО вопроса о пароле
 guest ──► handler._remember / observer.observe ──► ничего не пишется
+guest ──► AccessStage (личные темы) ──► отказ ДО быстрых правил
+guest ──► stages/fast (личные правила) ──► ответ закрыт
+guest ──► _chat_stream ([] контекста) / _system_with_context (без персоны) ──► модель чистая
 ~~~~
 
 Отказ (`access.REFUSAL_GUEST`) не зависит от формулировки: повторная

@@ -19,6 +19,7 @@
 from jarvis.intents.stages.cancel import CancelStage
 from jarvis.intents.stages.onboarding import OnboardingStage
 from jarvis.intents.stages.correction import CorrectionStage
+from jarvis.intents.stages.access import AccessStage
 from jarvis.intents.stages.password import PasswordStage
 from jarvis.intents.stages.memory import MemoryStage
 from jarvis.intents.stages.pending import PendingStage
@@ -38,6 +39,8 @@ def build_pipeline(handler) -> list:
         PendingStage(),
         OnboardingStage(),
         CorrectionStage(),
+        # Гостевой режим — до пароля и до личных быстрых правил.
+        AccessStage(),
         PasswordStage(),
         MemoryStage(),
         ClipboardStage(),

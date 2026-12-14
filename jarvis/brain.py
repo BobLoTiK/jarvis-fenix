@@ -18,7 +18,7 @@ import time
 import urllib.error
 import urllib.request
 
-from jarvis import learning
+from jarvis import access, learning
 from jarvis.text_utils import strip_cjk, strip_cjk_chunk
 
 log = logging.getLogger("jarvis.brain")
@@ -711,6 +711,11 @@ class Brain:
         В облако персона, настроение и факты не уходят, пока пользователь
         не включил cloud_send_profile: это его личные данные, а не наши.
         """
+        # Гость не получает ни персону, ни настроение, ни факты — даже
+        # локальной модели: иначе ответ выдал бы хозяина.
+        if access.is_guest(getattr(self, "_config", None)):
+            return base
+
         cloud = getattr(self, "cloud", None)
         if cloud is not None and not self._cloud_sends_profile():
             self._log_cloud_privacy_once()
