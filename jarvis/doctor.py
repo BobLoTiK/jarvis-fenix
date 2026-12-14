@@ -203,6 +203,39 @@ def check_memory() -> Result:
     return _result("memory", OK, detail)
 
 
+@checks.register("access", priority=70)
+def check_access() -> Result:
+    """Режим доступа: обычный или гостевой (без записи и без пароля)."""
+    try:
+        from jarvis import access, config as config_module
+
+        config = config_module.get_global()
+        mode = access.mode_of(config)
+    except Exception as exc:  # noqa: BLE001 — диагностика не падает
+        return _result("access", WARN, f"режим не читается: {type(exc).__name__}")
+    if mode == access.MODE_GUEST:
+        return _result("access", OK, "гостевой: личные данные и системные действия закрыты")
+    return _result("access", OK, "обычный: личные данные и системные действия доступны")
+
+
+@checks.register("skills", priority=75)
+def check_skills() -> Result:
+    """Навыки: сколько найдено, включено и не пропущено ли сломанных."""
+    try:
+        from jarvis import config as config_module, skills
+
+        registry = skills.discover()
+        config = config_module.get_global()
+        active = skills.active_names(config)
+    except Exception as exc:  # noqa: BLE001 — диагностика не падает
+        return _result("skills", WARN, f"навыки не читаются: {type(exc).__name__}")
+    detail = f"навыков {len(registry.skills)}, включено {len(active)}"
+    if registry.problems:
+        shown = ", ".join(f"{folder} ({reason})" for folder, reason in registry.problems[:3])
+        return _result("skills", WARN, f"{detail}; пропущены: {shown}")
+    return _result("skills", OK, detail)
+
+
 def _goals_note() -> str:
     """Сколько целей в профиле: это тоже память, но не факты о человеке."""
     try:

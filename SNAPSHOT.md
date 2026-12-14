@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=b09f6e3d0db0cf0c` · режим `lean` · файлов `455` · строк `86533` · источник `3995 КБ`
+`sha256=71beaae820d028d2` · режим `lean` · файлов `456` · строк `86661` · источник `4001 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -685,7 +685,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── release.yml  (334 стр)
 │   │   ├── test.yml  (71 стр)
 ├── AGENTS.md  (95 стр)
-├── ARCHITECTURE.md  (1624 стр)
+├── ARCHITECTURE.md  (1625 стр)
 ├── assets/
 │   ├── nonverbal/
 │   │   ├── README.md  (40 стр)
@@ -731,11 +731,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (524 стр)
+│   ├── HANDOFF_VALIDATION.md  (536 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (661 стр)
+│   ├── NEXT_STEPS.md  (662 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -810,7 +810,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── config.py  (362 стр)
 │   ├── config_manager.py  (156 стр)
 │   ├── decision.py  (307 стр)
-│   ├── doctor.py  (322 стр)
+│   ├── doctor.py  (355 стр)
 │   ├── echo.py  (512 стр)
 │   ├── echo_loopback.py  (178 стр)
 │   ├── echo_trace.py  (229 стр)
@@ -1058,6 +1058,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_danger_policy.py  (124 стр)
 │   ├── test_decision.py  (150 стр)
 │   ├── test_doctor.py  (136 стр)
+│   ├── test_doctor_visibility.py  (81 стр)
 │   ├── test_echo.py  (579 стр)
 │   ├── test_echo_loopback.py  (140 стр)
 │   ├── test_echo_multibackend.py  (162 стр)
@@ -1622,6 +1623,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def check_models()
   def check_packages()
   def check_memory()
+  def check_access()
+  def check_skills()
   def check_events()
   def check_ollama()
   def run_checks(*, network: bool=False)
@@ -4923,6 +4926,22 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_main_returns_one_on_failure(tmp_path, monkeypatch, capsys)
 ```
 
+**`tests/test_doctor_visibility.py`**
+
+```
+  # doctor видит новые подсистемы: режим доступа и навыки.
+  class FakeConfig
+    def __init__(self, data=None)
+    def get(self, key, default=None)
+  def test_access_check_reports_guest_mode(monkeypatch)
+  def test_access_check_reports_normal_mode(monkeypatch)
+  def test_access_check_survives_broken_config(monkeypatch)
+  def test_skills_check_lists_a_good_skill(tmp_path, monkeypatch)
+  def test_skills_check_counts_enabled(tmp_path, monkeypatch)
+  def test_skills_check_warns_about_broken_skill(tmp_path, monkeypatch)
+  def test_skills_checks_are_registered_and_run()
+```
+
 **`tests/test_echo.py`**
 
 ```
@@ -7712,7 +7731,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/config.py` | 362 | code | Загрузка конфигурации и объект Config в памяти. |
 | `jarvis/config_manager.py` | 156 | code | Единый менеджер записи в config.json. |
 | `jarvis/decision.py` | 307 | code | Решение по распознанной фразе: чёткая команда, нечёткая или не команда |
-| `jarvis/doctor.py` | 322 | code | Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. |
+| `jarvis/doctor.py` | 355 | code | Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. |
 | `jarvis/echo.py` | 512 | code | Opt-in Piper AEC prototype. No devices, drivers or downloads. |
 | `jarvis/echo_loopback.py` | 178 | code | Эталонный сигнал для AEC, когда звук идёт не через наш PCM (этап 4). |
 | `jarvis/echo_trace.py` | 229 | code | Explicitly opted-in, bounded local AEC trace; never uploads audio. |
@@ -7914,6 +7933,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_danger_policy.py` | 124 | code | Политика опасных действий: пароль решает «можно ли», а не «опасно ли». |
 | `tests/test_decision.py` | 150 | code | Решение «чёткая команда / нечёткая / не команда»: таблица, корпус, син |
 | `tests/test_doctor.py` | 136 | code | Тесты сводки готовности (`jarvis.doctor`). |
+| `tests/test_doctor_visibility.py` | 81 | code | doctor видит новые подсистемы: режим доступа и навыки. |
 | `tests/test_echo.py` | 579 | code | AEC contracts: bounded synthetic PCM and controlled native transport;  |
 | `tests/test_echo_loopback.py` | 140 | code | Эталон для AEC: проба loopback, буфер задержки и выбор источника. |
 | `tests/test_echo_multibackend.py` | 162 | code | Diagnostic-only PCM support; normal production backend scope stays unc |
@@ -14625,6 +14645,39 @@ def check_memory() -> Result:
             f"{detail}, похожие ключи: {pairs} — есть команда «почисти память фактов»",
         )
     return _result("memory", OK, detail)
+
+
+@checks.register("access", priority=70)
+def check_access() -> Result:
+    """Режим доступа: обычный или гостевой (без записи и без пароля)."""
+    try:
+        from jarvis import access, config as config_module
+
+        config = config_module.get_global()
+        mode = access.mode_of(config)
+    except Exception as exc:  # noqa: BLE001 — диагностика не падает
+        return _result("access", WARN, f"режим не читается: {type(exc).__name__}")
+    if mode == access.MODE_GUEST:
+        return _result("access", OK, "гостевой: личные данные и системные действия закрыты")
+    return _result("access", OK, "обычный: личные данные и системные действия доступны")
+
+
+@checks.register("skills", priority=75)
+def check_skills() -> Result:
+    """Навыки: сколько найдено, включено и не пропущено ли сломанных."""
+    try:
+        from jarvis import config as config_module, skills
+
+        registry = skills.discover()
+        config = config_module.get_global()
+        active = skills.active_names(config)
+    except Exception as exc:  # noqa: BLE001 — диагностика не падает
+        return _result("skills", WARN, f"навыки не читаются: {type(exc).__name__}")
+    detail = f"навыков {len(registry.skills)}, включено {len(active)}"
+    if registry.problems:
+        shown = ", ".join(f"{folder} ({reason})" for folder, reason in registry.problems[:3])
+        return _result("skills", WARN, f"{detail}; пропущены: {shown}")
+    return _result("skills", OK, detail)
 
 
 def _goals_note() -> str:
@@ -55246,6 +55299,92 @@ def test_main_returns_one_on_failure(tmp_path, monkeypatch, capsys):
     assert "FAIL" in out
 ```
 
+### `tests/test_doctor_visibility.py`
+
+```python
+"""doctor видит новые подсистемы: режим доступа и навыки."""
+
+import json
+
+from jarvis import config as config_module
+from jarvis import doctor, skills
+
+
+class FakeConfig:
+    def __init__(self, data=None):
+        self.data = dict(data or {})
+
+    def get(self, key, default=None):
+        return self.data.get(key, default)
+
+
+def _skill(root, name, manifest=None):
+    folder = root / name
+    folder.mkdir(parents=True)
+    data = manifest if manifest is not None else {
+        "name": name, "version": 1, "description": "Полезный навык",
+        "permissions": [], "commands": [],
+    }
+    (folder / "manifest.json").write_text(
+        data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+    (folder / "SKILL.md").write_text("Инструкция.", encoding="utf-8")
+
+
+def test_access_check_reports_guest_mode(monkeypatch):
+    monkeypatch.setattr(config_module, "get_global",
+                        lambda: FakeConfig({"access_mode": "guest"}))
+    result = doctor.check_access()
+    assert result.name == "access" and result.status == doctor.OK
+    assert "гостевой" in result.detail
+
+
+def test_access_check_reports_normal_mode(monkeypatch):
+    monkeypatch.setattr(config_module, "get_global", lambda: FakeConfig())
+    result = doctor.check_access()
+    assert result.status == doctor.OK and "обычный" in result.detail
+
+
+def test_access_check_survives_broken_config(monkeypatch):
+    def boom():
+        raise RuntimeError("нет конфига")
+
+    monkeypatch.setattr(config_module, "get_global", boom)
+    result = doctor.check_access()
+    assert result.status == doctor.WARN
+
+
+def test_skills_check_lists_a_good_skill(tmp_path, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", tmp_path)
+    monkeypatch.setattr(config_module, "get_global", lambda: FakeConfig())
+    _skill(tmp_path, "focus")
+    result = doctor.check_skills()
+    assert result.status == doctor.OK
+    assert "навыков 1" in result.detail and "включено 0" in result.detail
+
+
+def test_skills_check_counts_enabled(tmp_path, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", tmp_path)
+    monkeypatch.setattr(config_module, "get_global",
+                        lambda: FakeConfig({"active_skills": ["focus"]}))
+    _skill(tmp_path, "focus")
+    result = doctor.check_skills()
+    assert result.status == doctor.OK and "включено 1" in result.detail
+
+
+def test_skills_check_warns_about_broken_skill(tmp_path, monkeypatch):
+    monkeypatch.setattr(skills, "SKILLS_DIR", tmp_path)
+    monkeypatch.setattr(config_module, "get_global", lambda: FakeConfig())
+    _skill(tmp_path, "broken", manifest="{не json")
+    result = doctor.check_skills()
+    assert result.status == doctor.WARN
+    assert "broken" in result.detail
+
+
+def test_skills_checks_are_registered_and_run():
+    names = {result.name for result in doctor.run_checks()}
+    assert "access" in names and "skills" in names
+```
+
 ### `tests/test_echo.py`
 
 ```python
@@ -82417,7 +82556,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 28 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 29 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -82433,6 +82572,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: фоновые задачи (№9 очереди §0в)
     - Срез 05.12.2026: режимы доступа (№11 очереди §0в)
     - Срез 05.12.2026: навыки (№8 очереди §0в)
+    - Срез 08.12.2026: аудит-5 — doctor видит режим доступа и навыки
     - Срез 08.12.2026: аудит-4 — API делит cmd_lock с голосом и окном
     - Срез 08.12.2026: аудит-3 — «что умеет X» снова не про навыки
     - Срез 08.12.2026: аудит-2 — облако без истории по умолчанию
@@ -82721,4 +82861,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 333, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 334, data: 60, doc: 57, pack: 5. Режим `lean`._
