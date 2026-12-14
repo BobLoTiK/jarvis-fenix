@@ -223,3 +223,12 @@ def test_probe_auth_error_is_reported_instead_of_success(cloud, monkeypatch):
 def test_parameter_change_invalidates_previous_probe_result(cloud):
     cloud.change("cloud_model", "another-model")
     assert "Проверьте ключ заново" in cloud.probe_status
+
+
+def test_history_toggle_defaults_off_and_saves(cloud):
+    assert cloud.fields["cloud_send_history"].value is False
+    assert cloud.draft["cloud_send_history"] is False
+    cloud.change("cloud_send_history", True)
+    cloud.save()
+    assert not cloud.error, cloud.notice
+    assert cloud.window.config.get("cloud_send_history") is True

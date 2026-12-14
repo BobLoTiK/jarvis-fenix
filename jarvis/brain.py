@@ -612,6 +612,17 @@ class Brain:
             return False
         return bool(self._config.get("cloud_send_profile", False))
 
+    def _cloud_sends_history(self) -> bool:
+        """Уходит ли история диалога в облако. По умолчанию — нет.
+
+        Приватность по умолчанию: провайдер получает только системную
+        инструкцию и текущую реплику; история — отдельным согласием
+        (`cloud_send_history`), как и персона.
+        """
+        if self._config is None:
+            return False
+        return bool(self._config.get("cloud_send_history", False))
+
     def cloud_allows_background(self) -> bool:
         """Можно ли отдавать в текущую LLM фоновые разборы диалога (Observer).
 
@@ -626,7 +637,7 @@ class Brain:
             return
         self._cloud_notice_logged = True
         log.info("Облако: персона, настроение и факты не отправляются "
-                 "(cloud_send_profile=false) — уходит только текст реплики")
+                 "(cloud_send_profile=false)")
 
     def _on_config_change(self, key: str, value) -> None:
         """Реагирует на смену llm_model / ollama_url / настроек облака в рантайме."""
@@ -777,8 +788,11 @@ class Brain:
         if not self.available:
             return None
         system = self._system_with_context(CHAT_SYSTEM, cmd)
+        tail = list(history or [])
+        if getattr(self, "cloud", None) is not None and not self._cloud_sends_history():
+            tail = []  # в облако — только текущая реплика, без истории
         msgs = ([{"role": "system", "content": system}]
-                + list(history or [])
+                + tail
                 + [{"role": "user", "content": cmd}])
         try:
             t0 = time.time()
@@ -798,10 +812,13 @@ class Brain:
         if not self.available:
             return
         system = self._system_with_context(CHAT_SYSTEM, cmd)
-        msgs = ([{"role": "system", "content": system}]
-                + list(history or [])
-                + [{"role": "user", "content": cmd}])
+        tail = list(history or [])
         cloud = getattr(self, "cloud", None)
+        if cloud is not None and not self._cloud_sends_history():
+            tail = []  # в облако — только текущая реплика, без истории
+        msgs = ([{"role": "system", "content": system}]
+                + tail
+                + [{"role": "user", "content": cmd}])
         if cloud is not None:
             emitted = 0
             try:

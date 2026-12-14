@@ -32,13 +32,16 @@ from jarvis.gui_preferences import (
 log = logging.getLogger("jarvis.gui_cloud")
 
 CLOUD_KEYS = ("cloud_enabled", "cloud_provider", "cloud_base_url", "cloud_model",
-              "cloud_timeout", "cloud_max_tokens", "cloud_send_profile")
+              "cloud_timeout", "cloud_max_tokens", "cloud_send_profile",
+              "cloud_send_history")
 TIMEOUTS = {"30": 30.0, "60": 60.0, "120": 120.0, "180": 180.0}
-SENT_ALWAYS = ("Уходит провайдеру: текст реплики, недавние реплики этого диалога "
-               "и системная инструкция. Через HTTPS — открытый http разрешён "
-               "только для localhost.")
-SENT_PROFILE = ("При включённом переключателе ниже дополнительно уходят персона, "
-                "настроение и найденные факты памяти: это личные данные.")
+SENT_ALWAYS = ("Уходит провайдеру: текст текущей реплики и системная инструкция. "
+               "Через HTTPS — открытый http разрешён только для localhost.")
+SENT_HISTORY = ("История этого диалога (последние реплики) по умолчанию остаётся "
+                "на машине и уходит только при включённом переключателе ниже.")
+SENT_PROFILE = ("При включённом переключателе «Отправлять персону и память» "
+                "дополнительно уходят персона, настроение и найденные факты "
+                "памяти: это личные данные.")
 
 
 def _timeout_key(value):
@@ -116,6 +119,10 @@ class CloudScreen(ft.Container):
         ])
         privacy = card("Приватность", "Что именно уходит наружу.", [
             text(SENT_ALWAYS, 13, muted=True),
+            self._toggle("cloud_send_history", "Отправлять историю диалога",
+                         "По умолчанию в облако идёт только текущая реплика. "
+                         "Включение добавит последние реплики этого диалога."),
+            text(SENT_HISTORY, 13, muted=True),
             self._toggle("cloud_send_profile", "Отправлять персону и память",
                          "По умолчанию наружу идёт только реплика. Включение добавит "
                          "характер, настроение и факты из памяти."),
@@ -320,7 +327,8 @@ class CloudScreen(ft.Container):
             base_url, model = validated_cloud_settings(
                 provider, self.draft.get("cloud_base_url"), self.draft.get("cloud_model"))
             if type(self.draft.get("cloud_enabled")) is not bool or \
-                    type(self.draft.get("cloud_send_profile")) is not bool:
+                    type(self.draft.get("cloud_send_profile")) is not bool or \
+                    type(self.draft.get("cloud_send_history")) is not bool:
                 raise ValueError("Проверьте переключатели облака.")
             try:
                 timeout = float(self.draft.get("cloud_timeout") or 60.0)
@@ -339,6 +347,7 @@ class CloudScreen(ft.Container):
                 "cloud_timeout": timeout,
                 "cloud_max_tokens": tokens,
                 "cloud_send_profile": self.draft["cloud_send_profile"],
+                "cloud_send_history": self.draft["cloud_send_history"],
             }
             changes = {key: value for key, value in normalized.items()
                        if value != self.baseline.get(key)}

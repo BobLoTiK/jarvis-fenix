@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=6b54c7455524ef09` · режим `lean` · файлов `453` · строк `86213` · источник `3979 КБ`
+`sha256=f9e8a3cf6d5a6b05` · режим `lean` · файлов `454` · строк `86376` · источник `3987 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -719,7 +719,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── AEC_SAMPLE_ALIGNMENT_UPDATE.md  (55 стр)
 │   ├── BOOTSTRAP_PYTHON_OLLAMA_UPDATE.md  (119 стр)
 │   ├── BOOTSTRAP_WINDOW_UPDATE.md  (50 стр)
-│   ├── CLOUD_LLM.md  (134 стр)
+│   ├── CLOUD_LLM.md  (140 стр)
 │   ├── FULL_NUITKA_BUILD.md  (293 стр)
 │   ├── GUI_HOME_ACTION_RING.md  (45 стр)
 │   ├── GUI_HOME_UPDATE.md  (47 стр)
@@ -731,11 +731,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (477 стр)
+│   ├── HANDOFF_VALIDATION.md  (493 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (658 стр)
+│   ├── NEXT_STEPS.md  (659 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -752,7 +752,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1444 стр)
+│   ├── USER_GUIDE.md  (1446 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -800,14 +800,14 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── background.py  (237 стр)
 │   ├── barge.py  (56 стр)
 │   ├── boundary.py  (232 стр)
-│   ├── brain.py  (1066 стр)
+│   ├── brain.py  (1083 стр)
 │   ├── cache_maintenance.py  (76 стр)
 │   ├── celebrations.py  (165 стр)
 │   ├── cloud_llm.py  (378 стр)
 │   ├── command_builder.py  (152 стр)
 │   ├── commands_io.py  (190 стр)
 │   ├── compiled_runtime.py  (284 стр)
-│   ├── config.py  (359 стр)
+│   ├── config.py  (362 стр)
 │   ├── config_manager.py  (156 стр)
 │   ├── decision.py  (307 стр)
 │   ├── doctor.py  (322 стр)
@@ -822,7 +822,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── goals.py  (194 стр)
 │   ├── gui.py  (2739 стр)
 │   ├── gui_audio.py  (438 стр)
-│   ├── gui_cloud.py  (541 стр)
+│   ├── gui_cloud.py  (550 стр)
 │   ├── gui_commands.py  (492 стр)
 │   ├── gui_dialog.py  (75 стр)
 │   ├── gui_engines.py  (206 стр)
@@ -1040,6 +1040,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_barge_policy.py  (99 стр)
 │   ├── test_bootstrap_ollama_config.py  (126 стр)
 │   ├── test_boundary.py  (149 стр)
+│   ├── test_brain_cloud_history.py  (100 стр)
 │   ├── test_brain_rag.py  (125 стр)
 │   ├── test_browser_target.py  (338 стр)
 │   ├── test_build_setup.py  (68 стр)
@@ -1074,7 +1075,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_guest_hardening.py  (218 стр)
 │   ├── test_gui_audio.py  (335 стр)
 │   ├── test_gui_chat.py  (289 стр)
-│   ├── test_gui_cloud.py  (225 стр)
+│   ├── test_gui_cloud.py  (234 стр)
 │   ├── test_gui_commands.py  (131 стр)
 │   ├── test_gui_commands_io.py  (152 стр)
 │   ├── test_gui_dialog.py  (194 стр)
@@ -1915,6 +1916,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   CLOUD_KEYS = ...
   TIMEOUTS = ...
   SENT_ALWAYS = ...
+  SENT_HISTORY = ...
   SENT_PROFILE = ...
   class CloudScreen(ft.Container)
     def __init__(self, gui)
@@ -4547,6 +4549,26 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_payload_without_strings_allowed()
 ```
 
+**`tests/test_brain_cloud_history.py`**
+
+```
+  # Облачная LLM: по умолчанию уходит только системная инструкция и реплика.
+  class FakeConfig
+    def __init__(self, data=None)
+    def get(self, key, default=None)
+  class FakeCloud
+    def __init__(self)
+    def chat(self, messages, temperature=None, max_tokens=None, json_mode=False)
+    def chat_stream(self, messages, temperature=None, max_tokens=None)
+  HISTORY = ...
+  def test_cloud_chat_default_has_no_history()
+  def test_cloud_chat_with_flag_sends_history()
+  def test_cloud_stream_default_has_no_history()
+  def test_cloud_stream_with_flag_sends_history()
+  def test_local_model_still_gets_history()
+  def test_cloud_sends_history_helper_defaults_to_no()
+```
+
 **`tests/test_brain_rag.py`**
 
 ```
@@ -5382,6 +5404,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_probe_success_reports_provider_and_model_count(cloud, monkeypatch)
   def test_probe_auth_error_is_reported_instead_of_success(cloud, monkeypatch)
   def test_parameter_change_invalidates_previous_probe_result(cloud)
+  def test_history_toggle_defaults_off_and_saves(cloud)
 ```
 
 **`tests/test_gui_commands.py`**
@@ -7663,14 +7686,14 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/background.py` | 237 | code | Фоновые задачи: id, вывод порциями, ожидание, остановка. |
 | `jarvis/barge.py` | 56 | code | Очерёдность разговора при перебивании: чей это голос и можно ли вклини |
 | `jarvis/boundary.py` | 232 | code | BoundaryGuard — единая точка контроля исходящих данных. |
-| `jarvis/brain.py` | 1066 | code | LLM-фолбэк: локальная нейронка (Ollama) разбирает команду в структурны |
+| `jarvis/brain.py` | 1083 | code | LLM-фолбэк: локальная нейронка (Ollama) разбирает команду в структурны |
 | `jarvis/cache_maintenance.py` | 76 | code | Чистка устаревшего байткода после обновления файлов приложения. |
 | `jarvis/celebrations.py` | 165 | code | Праздничные триггеры — поздравление с ДР + двойной салют. |
 | `jarvis/cloud_llm.py` | 378 | code | Облачная LLM по HTTP: OpenAI-совместимые API и Anthropic. |
 | `jarvis/command_builder.py` | 152 | code | Typed custom commands. No execution, model calls or shell parsing in t |
 | `jarvis/commands_io.py` | 190 | code | Импорт и экспорт пользовательских команд: только данные, без исполнени |
 | `jarvis/compiled_runtime.py` | 284 | code | Standalone app startup and explicit offline probes; no venv/pip bootst |
-| `jarvis/config.py` | 359 | code | Загрузка конфигурации и объект Config в памяти. |
+| `jarvis/config.py` | 362 | code | Загрузка конфигурации и объект Config в памяти. |
 | `jarvis/config_manager.py` | 156 | code | Единый менеджер записи в config.json. |
 | `jarvis/decision.py` | 307 | code | Решение по распознанной фразе: чёткая команда, нечёткая или не команда |
 | `jarvis/doctor.py` | 322 | code | Сводка готовности Феникса одной командой: `python -m jarvis.doctor`. |
@@ -7685,7 +7708,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/goals.py` | 194 | code | Цели пользователя: короткий список того, что он решил сделать. |
 | `jarvis/gui.py` | 2739 | code | GUI Феникса — интерактивное окно на Flet 1.0.3. |
 | `jarvis/gui_audio.py` | 438 | code | Native sound settings. Diagnostics use the existing listener/Speaker,  |
-| `jarvis/gui_cloud.py` | 541 | code | Вкладка «Облако»: провайдер, ключ, приватность и проверка ключа. |
+| `jarvis/gui_cloud.py` | 550 | code | Вкладка «Облако»: провайдер, ключ, приватность и проверка ключа. |
 | `jarvis/gui_commands.py` | 492 | code | Flet editor for the existing custom_commands pipeline. Never executes  |
 | `jarvis/gui_dialog.py` | 75 | code | Детали диалога: разделители дней и черновик записи. Без окна и сети. |
 | `jarvis/gui_engines.py` | 206 | code | Вкладка «Движки»: что скачано, что включено и установка по кнопке. |
@@ -7857,6 +7880,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_barge_policy.py` | 99 | code | Правило очерёдности разговора: таблица вердиктов и один хук в Listener |
 | `tests/test_bootstrap_ollama_config.py` | 126 | code | Real config JSON and project atomic writer; never uses personal settin |
 | `tests/test_boundary.py` | 149 | code | BoundaryGuard: шлюз на выходе. Сломанный сканер — отказ, а не проход. |
+| `tests/test_brain_cloud_history.py` | 100 | code | Облачная LLM: по умолчанию уходит только системная инструкция и реплик |
 | `tests/test_brain_rag.py` | 125 | code | Query-scoped memory: unavailable retrieval never means send all facts. |
 | `tests/test_browser_target.py` | 338 | code | №1: Феникс работает в том браузере, в котором сидит пользователь. |
 | `tests/test_build_setup.py` | 68 | code | Версии установщика, поиск Inno и совпадение с версией пакета. |
@@ -7891,7 +7915,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_guest_hardening.py` | 218 | code | Гостевой режим против утечек: личные команды и контекст не доходят до  |
 | `tests/test_gui_audio.py` | 335 | code | Native sound settings + real worker boundaries; no microphone or actua |
 | `tests/test_gui_chat.py` | 289 | code | Imported Flet controls + real GUI worker threads; no window, ASR or au |
-| `tests/test_gui_cloud.py` | 225 | code | Вкладка «Облако»: черновик, сохранение, ключ и проверка — без сети и D |
+| `tests/test_gui_cloud.py` | 234 | code | Вкладка «Облако»: черновик, сохранение, ключ и проверка — без сети и D |
 | `tests/test_gui_commands.py` | 131 | code | Imported native builder controls; no OS actions or real passwords. |
 | `tests/test_gui_commands_io.py` | 152 | code | Импорт/экспорт команд через GUI-редактор: превью, применение, отмена. |
 | `tests/test_gui_dialog.py` | 194 | code | Детали диалога: разделители дней, «печатает…», повтор сообщения. |
@@ -11980,6 +12004,12 @@ class Brain:
             return False
         return bool(self._config.get("cloud_send_profile", False))
 
+    def _cloud_sends_history(self) -> bool:
+        """Уходит ли история диалога в облако. По умолчанию — нет. ... [5 строк]"""
+        if self._config is None:
+            return False
+        return bool(self._config.get("cloud_send_history", False))
+
     def cloud_allows_background(self) -> bool:
         """Можно ли отдавать в текущую LLM фоновые разборы диалога (Observer). ... [5 строк]"""
         return getattr(self, "cloud", None) is None or self._cloud_sends_profile()
@@ -11989,7 +12019,7 @@ class Brain:
             return
         self._cloud_notice_logged = True
         log.info("Облако: персона, настроение и факты не отправляются "
-                 "(cloud_send_profile=false) — уходит только текст реплики")
+                 "(cloud_send_profile=false)")
 
     def _on_config_change(self, key: str, value) -> None:
         """Реагирует на смену llm_model / ollama_url / настроек облака в рантайме."""
@@ -12133,8 +12163,11 @@ class Brain:
         if not self.available:
             return None
         system = self._system_with_context(CHAT_SYSTEM, cmd)
+        tail = list(history or [])
+        if getattr(self, "cloud", None) is not None and not self._cloud_sends_history():
+            tail = []  # в облако — только текущая реплика, без истории
         msgs = ([{"role": "system", "content": system}]
-                + list(history or [])
+                + tail
                 + [{"role": "user", "content": cmd}])
         try:
             t0 = time.time()
@@ -12154,10 +12187,13 @@ class Brain:
         if not self.available:
             return
         system = self._system_with_context(CHAT_SYSTEM, cmd)
-        msgs = ([{"role": "system", "content": system}]
-                + list(history or [])
-                + [{"role": "user", "content": cmd}])
+        tail = list(history or [])
         cloud = getattr(self, "cloud", None)
+        if cloud is not None and not self._cloud_sends_history():
+            tail = []  # в облако — только текущая реплика, без истории
+        msgs = ([{"role": "system", "content": system}]
+                + tail
+                + [{"role": "user", "content": cmd}])
         if cloud is not None:
             emitted = 0
             try:
@@ -13739,6 +13775,9 @@ DEFAULT_CONFIG = {
     # По умолчанию НЕТ: уходит только системная инструкция и текст реплики.
     # Включение — отдельное осознанное действие, потому что это личные данные.
     "cloud_send_profile": False,
+    # Отправлять ли историю диалога в облачную LLM. По умолчанию НЕТ:
+    # провайдер получает только системную инструкцию и текущую реплику.
+    "cloud_send_history": False,
 
     # Праздничные триггеры. По умолчанию ВЫКЛЮЧЕНО.
     # Пользователь сам пишет триггеры и текст в config.json.
@@ -20087,13 +20126,16 @@ from jarvis.gui_preferences import (
 log = logging.getLogger("jarvis.gui_cloud")
 
 CLOUD_KEYS = ("cloud_enabled", "cloud_provider", "cloud_base_url", "cloud_model",
-              "cloud_timeout", "cloud_max_tokens", "cloud_send_profile")
+              "cloud_timeout", "cloud_max_tokens", "cloud_send_profile",
+              "cloud_send_history")
 TIMEOUTS = {"30": 30.0, "60": 60.0, "120": 120.0, "180": 180.0}
-SENT_ALWAYS = ("Уходит провайдеру: текст реплики, недавние реплики этого диалога "
-               "и системная инструкция. Через HTTPS — открытый http разрешён "
-               "только для localhost.")
-SENT_PROFILE = ("При включённом переключателе ниже дополнительно уходят персона, "
-                "настроение и найденные факты памяти: это личные данные.")
+SENT_ALWAYS = ("Уходит провайдеру: текст текущей реплики и системная инструкция. "
+               "Через HTTPS — открытый http разрешён только для localhost.")
+SENT_HISTORY = ("История этого диалога (последние реплики) по умолчанию остаётся "
+                "на машине и уходит только при включённом переключателе ниже.")
+SENT_PROFILE = ("При включённом переключателе «Отправлять персону и память» "
+                "дополнительно уходят персона, настроение и найденные факты "
+                "памяти: это личные данные.")
 
 
 def _timeout_key(value):
@@ -20171,6 +20213,10 @@ class CloudScreen(ft.Container):
         ])
         privacy = card("Приватность", "Что именно уходит наружу.", [
             text(SENT_ALWAYS, 13, muted=True),
+            self._toggle("cloud_send_history", "Отправлять историю диалога",
+                         "По умолчанию в облако идёт только текущая реплика. "
+                         "Включение добавит последние реплики этого диалога."),
+            text(SENT_HISTORY, 13, muted=True),
             self._toggle("cloud_send_profile", "Отправлять персону и память",
                          "По умолчанию наружу идёт только реплика. Включение добавит "
                          "характер, настроение и факты из памяти."),
@@ -20375,7 +20421,8 @@ class CloudScreen(ft.Container):
             base_url, model = validated_cloud_settings(
                 provider, self.draft.get("cloud_base_url"), self.draft.get("cloud_model"))
             if type(self.draft.get("cloud_enabled")) is not bool or \
-                    type(self.draft.get("cloud_send_profile")) is not bool:
+                    type(self.draft.get("cloud_send_profile")) is not bool or \
+                    type(self.draft.get("cloud_send_history")) is not bool:
                 raise ValueError("Проверьте переключатели облака.")
             try:
                 timeout = float(self.draft.get("cloud_timeout") or 60.0)
@@ -20394,6 +20441,7 @@ class CloudScreen(ft.Container):
                 "cloud_timeout": timeout,
                 "cloud_max_tokens": tokens,
                 "cloud_send_profile": self.draft["cloud_send_profile"],
+                "cloud_send_history": self.draft["cloud_send_history"],
             }
             changes = {key: value for key, value in normalized.items()
                        if value != self.baseline.get(key)}
@@ -52191,6 +52239,107 @@ def test_payload_without_strings_allowed():
     assert verdict.action == boundary.ACTION_ALLOW
 ```
 
+### `tests/test_brain_cloud_history.py`
+
+```python
+"""Облачная LLM: по умолчанию уходит только системная инструкция и реплика. ... [4 строк]"""
+
+from jarvis.brain import Brain
+
+
+class FakeConfig:
+    def __init__(self, data=None):
+        self.data = dict(data or {})
+
+    def get(self, key, default=None):
+        return self.data.get(key, default)
+
+
+class FakeCloud:
+    def __init__(self):
+        self.messages = []
+
+    def chat(self, messages, temperature=None, max_tokens=None, json_mode=False):
+        self.messages.append([dict(m) for m in messages])
+        return "ответ облака"
+
+    def chat_stream(self, messages, temperature=None, max_tokens=None):
+        self.messages.append([dict(m) for m in messages])
+        yield "ответ облака"
+
+
+def _brain(config, cloud=None):
+    brain = Brain.__new__(Brain)
+    brain.available = True
+    brain.cloud = cloud
+    brain._config = config
+    brain.temperature = 0.7
+    brain.timeout = 5
+    brain.failure_hint = ""
+    brain._system_with_context = lambda base, cmd: "SYS"
+    return brain
+
+
+HISTORY = [
+    {"role": "user", "content": "меня зовут Максим, живу в Москве"},
+    {"role": "assistant", "content": "Приятно познакомиться"},
+]
+
+
+def test_cloud_chat_default_has_no_history():
+    cloud = FakeCloud()
+    brain = _brain(FakeConfig(), cloud)
+    answer = brain.chat("привет", HISTORY)
+    assert answer == "ответ облака"
+    assert cloud.messages == [[
+        {"role": "system", "content": "SYS"},
+        {"role": "user", "content": "привет"},
+    ]]
+
+
+def test_cloud_chat_with_flag_sends_history():
+    cloud = FakeCloud()
+    brain = _brain(FakeConfig({"cloud_send_history": True}), cloud)
+    brain.chat("привет", HISTORY)
+    assert cloud.messages[0][1:] == HISTORY + [{"role": "user", "content": "привет"}]
+
+
+def test_cloud_stream_default_has_no_history():
+    cloud = FakeCloud()
+    brain = _brain(FakeConfig(), cloud)
+    assert "".join(brain.chat_stream("привет", HISTORY)) == "ответ облака"
+    assert cloud.messages == [[
+        {"role": "system", "content": "SYS"},
+        {"role": "user", "content": "привет"},
+    ]]
+
+
+def test_cloud_stream_with_flag_sends_history():
+    cloud = FakeCloud()
+    brain = _brain(FakeConfig({"cloud_send_history": True}), cloud)
+    list(brain.chat_stream("привет", HISTORY))
+    assert cloud.messages[0][1:] == HISTORY + [{"role": "user", "content": "привет"}]
+
+
+def test_local_model_still_gets_history():
+    captured = {}
+    brain = _brain(FakeConfig(), None)
+
+    def fake_request(messages, timeout, **kwargs):
+        captured["messages"] = messages
+        return "локальный ответ"
+
+    brain._request = fake_request
+    assert brain.chat("привет", HISTORY) == "локальный ответ"
+    assert captured["messages"][1:-1] == HISTORY
+
+
+def test_cloud_sends_history_helper_defaults_to_no():
+    assert Brain._cloud_sends_history(_brain(FakeConfig())) is False
+    assert Brain._cloud_sends_history(_brain(FakeConfig({"cloud_send_history": True}))) is True
+    assert Brain._cloud_sends_history(_brain(None)) is False
+```
+
 ### `tests/test_brain_rag.py`
 
 ```python
@@ -59152,6 +59301,15 @@ def test_probe_auth_error_is_reported_instead_of_success(cloud, monkeypatch):
 def test_parameter_change_invalidates_previous_probe_result(cloud):
     cloud.change("cloud_model", "another-model")
     assert "Проверьте ключ заново" in cloud.probe_status
+
+
+def test_history_toggle_defaults_off_and_saves(cloud):
+    assert cloud.fields["cloud_send_history"].value is False
+    assert cloud.draft["cloud_send_history"] is False
+    cloud.change("cloud_send_history", True)
+    cloud.save()
+    assert not cloud.error, cloud.notice
+    assert cloud.window.config.get("cloud_send_history") is True
 ```
 
 ### `tests/test_gui_commands.py`
@@ -82118,7 +82276,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 25 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 26 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -82134,6 +82292,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: фоновые задачи (№9 очереди §0в)
     - Срез 05.12.2026: режимы доступа (№11 очереди §0в)
     - Срез 05.12.2026: навыки (№8 очереди §0в)
+    - Срез 08.12.2026: аудит-2 — облако без истории по умолчанию
     - Срез 08.12.2026: аудит-1 — гость не видит хозяина
     - Прогон 30.11.2026: живой запуск GUI
     - Что не проверено вживую
@@ -82419,4 +82578,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 331, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 332, data: 60, doc: 57, pack: 5. Режим `lean`._
