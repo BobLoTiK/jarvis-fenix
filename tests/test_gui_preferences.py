@@ -514,3 +514,39 @@ def test_selected_themes_text_and_primary_buttons_have_aa_contrast(editor, theme
         assert _contrast(p.text_dim, surface) >= 4.5
     assert _contrast(p.bg_main, p.brand) >= 4.5
     assert _contrast(p.accent, p.bg_card) >= 4.5
+
+
+def _all_texts(control):
+    out = []
+    stack = [control]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (list, tuple)):
+            stack.extend(node)
+            continue
+        value = getattr(node, "value", None)
+        if isinstance(value, str):
+            out.append(value)
+        for attr in ("controls", "content"):
+            child = getattr(node, attr, None)
+            if child is not None:
+                stack.append(child)
+    return out
+
+
+def test_settings_show_access_mode_and_skills(editor, tmp_path, monkeypatch):
+    from jarvis import skills
+    monkeypatch.setattr(skills, 'SKILLS_DIR', tmp_path)
+    screen = editor.build_settings()
+    joined = "\n".join(_all_texts(screen))
+    assert "Режим доступа:" in joined and "обычный" in joined
+    assert "Навыки: папка skills пуста." in joined
+
+
+def test_settings_access_card_shows_guest_mode(editor, tmp_path, monkeypatch):
+    from jarvis import skills
+    monkeypatch.setattr(skills, 'SKILLS_DIR', tmp_path)
+    editor.gui.config.set('access_mode', 'guest')
+    screen = editor.build_settings()
+    joined = "\n".join(_all_texts(screen))
+    assert "гостевой" in joined

@@ -597,7 +597,8 @@ class PreferenceScreens:
             text("Движок, голос, темп, реакции и проба речи.", muted=True),
             button("Открыть «Голос и звук» →", lambda e: self.gui._select_tab(2))])
         content = ft.ResponsiveRow([
-            ft.Container(ft.Column([model, cloud, privacy], spacing=18), col={"xs": 12, "lg": 6}),
+            ft.Container(ft.Column([model, cloud, privacy, self._access_card()],
+                                   spacing=18), col={"xs": 12, "lg": 6}),
             ft.Container(ft.Column([appearance, vertical, launch, audio, self._api_card(),
                                     self._update_card()],
                                    spacing=18), col={"xs": 12, "lg": 6}),
@@ -713,6 +714,30 @@ class PreferenceScreens:
     def _on_api_token(self, e=None):
         self.gui.regenerate_api_token()
         self._api_refresh_labels()
+
+    # --- режим доступа и навыки ---------------------------------------
+
+    def _access_card(self):
+        """Режим доступа и навыки: что сейчас включено и как переключить."""
+        from jarvis import access, skills
+
+        config = self.gui.config
+        registry = skills.discover()
+        active = skills.active_names(config)
+        if registry.skills:
+            skills_text = f"Навыки: включено {len(active)} из {len(registry.skills)}."
+            if registry.problems:
+                shown = ", ".join(folder for folder, _reason in registry.problems[:3])
+                skills_text += f" Пропущены: {shown}."
+        else:
+            skills_text = "Навыки: папка skills пуста."
+        return card("Режим доступа и навыки", "Гостевой режим, навыки и фоновые задачи.", [
+            text(access.describe(config), 13, muted=True),
+            text(skills_text, 13, muted=True),
+            divider(),
+            text("Голосом: «гостевой режим», «выйти из гостевого режима», "
+                 "«какой режим доступа», «какие навыки», «что умеет навык X». "
+                 "Фоновые задачи — локальный API /v1/jobs.", muted=True)])
 
     # --- обновления ----------------------------------------------------
 

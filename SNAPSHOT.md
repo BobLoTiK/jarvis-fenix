@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=71beaae820d028d2` · режим `lean` · файлов `456` · строк `86661` · источник `4001 КБ`
+`sha256=634789c6e8708e61` · режим `lean` · файлов `456` · строк `86740` · источник `4005 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -731,11 +731,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (536 стр)
+│   ├── HANDOFF_VALIDATION.md  (552 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (662 стр)
+│   ├── NEXT_STEPS.md  (663 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -752,7 +752,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1446 стр)
+│   ├── USER_GUIDE.md  (1447 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -831,7 +831,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── gui_home_fx.py  (242 стр)
 │   ├── gui_palette.py  (228 стр)
 │   ├── gui_pipette.py  (126 стр)
-│   ├── gui_preferences.py  (1128 стр)
+│   ├── gui_preferences.py  (1153 стр)
 │   ├── gui_sidebar.py  (442 стр)
 │   ├── gui_toast.py  (140 стр)
 │   ├── gui_tokens.py  (97 стр)
@@ -1088,7 +1088,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_gui_layout_guards.py  (98 стр)
 │   ├── test_gui_palette.py  (189 стр)
 │   ├── test_gui_pipette.py  (192 стр)
-│   ├── test_gui_preferences.py  (516 стр)
+│   ├── test_gui_preferences.py  (552 стр)
 │   ├── test_gui_sidebar.py  (283 стр)
 │   ├── test_gui_startup.py  (108 стр)
 │   ├── test_gui_tokens.py  (68 стр)
@@ -5695,6 +5695,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_all_preference_colors_follow_live_tokens_without_hex_copies(editor, monkeypatch)
   def test_selected_twilight_and_porcelain_match_approved_swatches(editor, theme, expected)
   def test_selected_themes_text_and_primary_buttons_have_aa_contrast(editor, theme)
+  def test_settings_show_access_mode_and_skills(editor, tmp_path, monkeypatch)
+  def test_settings_access_card_shows_guest_mode(editor, tmp_path, monkeypatch)
 ```
 
 **`tests/test_gui_sidebar.py`**
@@ -7752,7 +7754,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/gui_home_fx.py` | 242 | code | Bounded native solar aura. Decorative state motion, never a fake wavef |
 | `jarvis/gui_palette.py` | 228 | code | Палитра команд (Ctrl+K): поиск по вкладкам и частым действиям. |
 | `jarvis/gui_pipette.py` | 126 | code | Мини-режим «пипетка»: окно 56×56 с птицей, клик разворачивает обратно. |
-| `jarvis/gui_preferences.py` | 1128 | code | Native persona/settings editors. Drafts are not configuration or a sec |
+| `jarvis/gui_preferences.py` | 1153 | code | Native persona/settings editors. Drafts are not configuration or a sec |
 | `jarvis/gui_sidebar.py` | 442 | code | Native, persistent hover rail. Bounded UI-loop animation; no WebView o |
 | `jarvis/gui_toast.py` | 140 | code | Короткие тосты вместо модальных SnackBar: стек снизу, сами уходят. |
 | `jarvis/gui_tokens.py` | 97 | code | Дизайн-токены GUI: отступы, радиусы, типографика, поверхности, контрас |
@@ -7963,7 +7965,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_gui_layout_guards.py` | 98 | code | Стражи раскладки GUI: правила, которые не видно в юнит-тестах. |
 | `tests/test_gui_palette.py` | 189 | code | Палитра команд (Ctrl+K) и фокус-режим: чистые функции и привязка к GUI |
 | `tests/test_gui_pipette.py` | 192 | code | Мини-режим «пипетка»: свойства окна 56×56, возврат и тосты. |
-| `tests/test_gui_preferences.py` | 516 | code | Real imported Flet controls / real disk writes / explicit network fake |
+| `tests/test_gui_preferences.py` | 552 | code | Real imported Flet controls / real disk writes / explicit network fake |
 | `tests/test_gui_sidebar.py` | 283 | code | Native controls and bounded asyncio tasks; no desktop, microphone or m |
 | `tests/test_gui_startup.py` | 108 | code | Startup ordering, tray failure recovery, old EXE mutex handoff; no des |
 | `tests/test_gui_tokens.py` | 68 | code | Дизайн-токены: шкала, поверхности и измеряемый контраст палитр. |
@@ -23233,7 +23235,8 @@ class PreferenceScreens:
             text("Движок, голос, темп, реакции и проба речи.", muted=True),
             button("Открыть «Голос и звук» →", lambda e: self.gui._select_tab(2))])
         content = ft.ResponsiveRow([
-            ft.Container(ft.Column([model, cloud, privacy], spacing=18), col={"xs": 12, "lg": 6}),
+            ft.Container(ft.Column([model, cloud, privacy, self._access_card()],
+                                   spacing=18), col={"xs": 12, "lg": 6}),
             ft.Container(ft.Column([appearance, vertical, launch, audio, self._api_card(),
                                     self._update_card()],
                                    spacing=18), col={"xs": 12, "lg": 6}),
@@ -23349,6 +23352,30 @@ class PreferenceScreens:
     def _on_api_token(self, e=None):
         self.gui.regenerate_api_token()
         self._api_refresh_labels()
+
+    # --- режим доступа и навыки ---------------------------------------
+
+    def _access_card(self):
+        """Режим доступа и навыки: что сейчас включено и как переключить."""
+        from jarvis import access, skills
+
+        config = self.gui.config
+        registry = skills.discover()
+        active = skills.active_names(config)
+        if registry.skills:
+            skills_text = f"Навыки: включено {len(active)} из {len(registry.skills)}."
+            if registry.problems:
+                shown = ", ".join(folder for folder, _reason in registry.problems[:3])
+                skills_text += f" Пропущены: {shown}."
+        else:
+            skills_text = "Навыки: папка skills пуста."
+        return card("Режим доступа и навыки", "Гостевой режим, навыки и фоновые задачи.", [
+            text(access.describe(config), 13, muted=True),
+            text(skills_text, 13, muted=True),
+            divider(),
+            text("Голосом: «гостевой режим», «выйти из гостевого режима», "
+                 "«какой режим доступа», «какие навыки», «что умеет навык X». "
+                 "Фоновые задачи — локальный API /v1/jobs.", muted=True)])
 
     # --- обновления ----------------------------------------------------
 
@@ -61901,6 +61928,42 @@ def test_selected_themes_text_and_primary_buttons_have_aa_contrast(editor, theme
         assert _contrast(p.text_dim, surface) >= 4.5
     assert _contrast(p.bg_main, p.brand) >= 4.5
     assert _contrast(p.accent, p.bg_card) >= 4.5
+
+
+def _all_texts(control):
+    out = []
+    stack = [control]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (list, tuple)):
+            stack.extend(node)
+            continue
+        value = getattr(node, "value", None)
+        if isinstance(value, str):
+            out.append(value)
+        for attr in ("controls", "content"):
+            child = getattr(node, attr, None)
+            if child is not None:
+                stack.append(child)
+    return out
+
+
+def test_settings_show_access_mode_and_skills(editor, tmp_path, monkeypatch):
+    from jarvis import skills
+    monkeypatch.setattr(skills, 'SKILLS_DIR', tmp_path)
+    screen = editor.build_settings()
+    joined = "\n".join(_all_texts(screen))
+    assert "Режим доступа:" in joined and "обычный" in joined
+    assert "Навыки: папка skills пуста." in joined
+
+
+def test_settings_access_card_shows_guest_mode(editor, tmp_path, monkeypatch):
+    from jarvis import skills
+    monkeypatch.setattr(skills, 'SKILLS_DIR', tmp_path)
+    editor.gui.config.set('access_mode', 'guest')
+    screen = editor.build_settings()
+    joined = "\n".join(_all_texts(screen))
+    assert "гостевой" in joined
 ```
 
 ### `tests/test_gui_sidebar.py`
@@ -82556,7 +82619,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 29 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 30 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -82572,6 +82635,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: фоновые задачи (№9 очереди §0в)
     - Срез 05.12.2026: режимы доступа (№11 очереди §0в)
     - Срез 05.12.2026: навыки (№8 очереди §0в)
+    - Срез 08.12.2026: аудит-6 — «Режим доступа и навыки» в настройках
     - Срез 08.12.2026: аудит-5 — doctor видит режим доступа и навыки
     - Срез 08.12.2026: аудит-4 — API делит cmd_lock с голосом и окном
     - Срез 08.12.2026: аудит-3 — «что умеет X» снова не про навыки
