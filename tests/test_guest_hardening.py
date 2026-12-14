@@ -77,6 +77,9 @@ BLOCKED = [
     "мой город москва",
     "как меня зовут?",
     "что ты помнишь",
+    "переключи режим на комбо",
+    "режим команд",
+    "включи режим общения",
 ]
 
 ALLOWED = [
@@ -216,3 +219,33 @@ def test_normal_chat_stream_gets_history():
     handler.brain = brain
     list(handler._chat_stream("как дела"))
     assert brain.calls == [("как дела", [{"role": "user", "content": "привет"}])]
+
+
+def test_guest_city_answer_does_not_change_host_profile(monkeypatch):
+    from jarvis import profile, weather
+    from jarvis.intents.stages.pending import PendingStage
+    saved = []
+    monkeypatch.setattr(profile, 'set', lambda key, value: saved.append((key, value)))
+    monkeypatch.setattr(weather, 'get_weather', lambda city, day='today': {'city': city})
+    monkeypatch.setattr(weather, 'describe_weather', lambda w: 'Ясно, +5')
+    handler = FakeHandler(FakeConfig({'access_mode': 'guest'}))
+    handler._pending_question = {'type': 'city_for_weather', 'expires_at': 10 ** 12,
+                                'day': 'today'}
+    reply = PendingStage().handle(Ctx('москва', handler))
+    assert saved == []
+    assert 'Ясно, +5' in reply and 'Запомнил' not in reply
+
+
+def test_normal_mode_city_answer_is_saved(monkeypatch):
+    from jarvis import profile, weather
+    from jarvis.intents.stages.pending import PendingStage
+    saved = []
+    monkeypatch.setattr(profile, 'set', lambda key, value: saved.append((key, value)))
+    monkeypatch.setattr(weather, 'get_weather', lambda city, day='today': {'city': city})
+    monkeypatch.setattr(weather, 'describe_weather', lambda w: 'Ясно, +5')
+    handler = FakeHandler(FakeConfig())
+    handler._pending_question = {'type': 'city_for_weather', 'expires_at': 10 ** 12,
+                                'day': 'today'}
+    reply = PendingStage().handle(Ctx('москва', handler))
+    assert saved == [('default_city', 'москва')]
+    assert 'Запомнил' in reply

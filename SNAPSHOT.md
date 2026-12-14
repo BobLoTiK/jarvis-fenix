@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=634789c6e8708e61` · режим `lean` · файлов `456` · строк `86740` · источник `4005 КБ`
+`sha256=63a46772b6033369` · режим `lean` · файлов `456` · строк `86816` · источник `4011 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -731,11 +731,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (552 стр)
+│   ├── HANDOFF_VALIDATION.md  (565 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (663 стр)
+│   ├── NEXT_STEPS.md  (684 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -752,7 +752,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1447 стр)
+│   ├── USER_GUIDE.md  (1448 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -768,7 +768,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 ├── jarvis/
 │   ├── __init__.py  (8 стр)
 │   ├── __main__.py  (9 стр)
-│   ├── access.py  (188 стр)
+│   ├── access.py  (189 стр)
 │   ├── actions.py  (1521 стр)
 │   ├── aec_backend.py  (52 стр)
 │   ├── api_server.py  (444 стр)
@@ -888,7 +888,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   │   ├── modes.py  (30 стр)
 │   │   │   ├── onboarding.py  (75 стр)
 │   │   │   ├── password.py  (125 стр)
-│   │   │   ├── pending.py  (79 стр)
+│   │   │   ├── pending.py  (86 стр)
 │   │   │   ├── plugins.py  (30 стр)
 │   │   ├── verbs.py  (45 стр)
 │   ├── language/
@@ -1074,7 +1074,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_git_hygiene.py  (348 стр)
 │   ├── test_goals.py  (352 стр)
 │   ├── test_goals_pipeline.py  (109 стр)
-│   ├── test_guest_hardening.py  (218 стр)
+│   ├── test_guest_hardening.py  (251 стр)
 │   ├── test_gui_audio.py  (335 стр)
 │   ├── test_gui_chat.py  (289 стр)
 │   ├── test_gui_cloud.py  (234 стр)
@@ -5344,6 +5344,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_guest_prompt_stripped_even_when_cloud_sends_profile(monkeypatch)
   def test_guest_chat_stream_gets_empty_history()
   def test_normal_chat_stream_gets_history()
+  def test_guest_city_answer_does_not_change_host_profile(monkeypatch)
+  def test_normal_mode_city_answer_is_saved(monkeypatch)
 ```
 
 **`tests/test_gui_audio.py`**
@@ -7712,7 +7714,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 |---|---:|---|---|
 | `jarvis/__init__.py` | 8 | code | Феникс — локальный голосовой ассистент для Windows. |
 | `jarvis/__main__.py` | 9 | code |  |
-| `jarvis/access.py` | 188 | code | Режимы доступа: обычный и гостевой. |
+| `jarvis/access.py` | 189 | code | Режимы доступа: обычный и гостевой. |
 | `jarvis/actions.py` | 1521 | code | Действия: запуск приложений, открытие сайтов, скриншоты, медиа, печать |
 | `jarvis/aec_backend.py` | 52 | code | Выбор backend'а AEC: свой (`native`) или WebRTC (`webrtc`). |
 | `jarvis/api_server.py` | 444 | code | Локальный HTTP-стык Феникса: `health` / `capabilities` / `turn`. |
@@ -7808,7 +7810,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/intents/stages/modes.py` | 30 | code | Режимы работы: commands / llm / combo. |
 | `jarvis/intents/stages/onboarding.py` | 75 | code | Первый запуск — знакомство через LLM-диалог. |
 | `jarvis/intents/stages/password.py` | 125 | code | Стадия pipeline: jarvis.intents.stages.password. |
-| `jarvis/intents/stages/pending.py` | 79 | code | Ожидание уточнения (pending_question). |
+| `jarvis/intents/stages/pending.py` | 86 | code | Ожидание уточнения (pending_question). |
 | `jarvis/intents/stages/plugins.py` | 30 | code | Стадия плагинов: фразы плагина идут тем же pipeline, что и обычные ком |
 | `jarvis/intents/verbs.py` | 45 | code | Константы глаголов и слов — единый источник истины. |
 | `jarvis/language/__init__.py` | 17 | code | Russian numeric understanding and speech normalization. |
@@ -7951,7 +7953,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_git_hygiene.py` | 348 | code | Exercise real temporary Git indexes/hooks; never commit or alter the u |
 | `tests/test_goals.py` | 352 | code | Цели: хранение в профиле и голосовые команды. |
 | `tests/test_goals_pipeline.py` | 109 | code | Цели через настоящий конвейер: реестр быстрых обработчиков, не вызов ф |
-| `tests/test_guest_hardening.py` | 218 | code | Гостевой режим против утечек: личные команды и контекст не доходят до  |
+| `tests/test_guest_hardening.py` | 251 | code | Гостевой режим против утечек: личные команды и контекст не доходят до  |
 | `tests/test_gui_audio.py` | 335 | code | Native sound settings + real worker boundaries; no microphone or actua |
 | `tests/test_gui_chat.py` | 289 | code | Imported Flet controls + real GUI worker threads; no window, ASR or au |
 | `tests/test_gui_cloud.py` | 234 | code | Вкладка «Облако»: черновик, сохранение, ключ и проверка — без сети и D |
@@ -8206,6 +8208,7 @@ _GUEST_TOPIC = _re.compile(
     r"|отмени\s+последн|верни\s+как\s+было|откат"
     r"|буфер|скопируй\s+последн"
     r"|конфиг|настройк|журнал|\bлог\b"
+    r"|режим\s+(?:команд|общения|llm|комбо|гибрид)|переключи\s+режим"
     r"|как\s+меня\s+зовут|как\s+мо[её]\s+имя|мой\s+город|где\s+я\s+живу"
     r"|сколько\s+(?:мне|у\s+меня)\s+лет|возраст|кто\s+я\b"
     r"|что\s+ты\s+(?:обо\s+мне|про\s+меня|знаешь|помнишь)"
@@ -30544,7 +30547,7 @@ def build_ask_password(intent: dict, expires_sec: int = 30) -> tuple[dict, str]:
 import logging
 import time
 
-from jarvis import profile, weather
+from jarvis import access, profile, weather
 from jarvis.intents.stages.base import Stage
 
 log = logging.getLogger("jarvis.intents")
@@ -30603,13 +30606,20 @@ class PendingStage(Stage):
                 result = h._handle_single(ctx.cmd)
                 return result if isinstance(result, str) else "Не понял команду."
 
-            profile.set("default_city", city)
-            log.info("Запомнил город по умолчанию: %s", city)
-
             day = pending.get("day", "today")
             w = weather.get_weather(city, day=day)
+            # Гость не меняет город хозяина в профиле: погоду показываем,
+            # но запоминать за него нечего.
+            guest = access.is_guest(getattr(h, "config", None))
+            if not guest:
+                profile.set("default_city", city)
+                log.info("Запомнил город по умолчанию: %s", city)
             if w:
+                if guest:
+                    return weather.describe_weather(w)
                 return f"Запомнил. {weather.describe_weather(w)}"
+            if guest:
+                return f"Погоду для «{city}» узнать не удалось."
             return f"Запомнил город «{city}», но погоду узнать не удалось."
 
         return "Не понял уточнение."
@@ -58596,6 +58606,9 @@ BLOCKED = [
     "мой город москва",
     "как меня зовут?",
     "что ты помнишь",
+    "переключи режим на комбо",
+    "режим команд",
+    "включи режим общения",
 ]
 
 ALLOWED = [
@@ -58735,6 +58748,36 @@ def test_normal_chat_stream_gets_history():
     handler.brain = brain
     list(handler._chat_stream("как дела"))
     assert brain.calls == [("как дела", [{"role": "user", "content": "привет"}])]
+
+
+def test_guest_city_answer_does_not_change_host_profile(monkeypatch):
+    from jarvis import profile, weather
+    from jarvis.intents.stages.pending import PendingStage
+    saved = []
+    monkeypatch.setattr(profile, 'set', lambda key, value: saved.append((key, value)))
+    monkeypatch.setattr(weather, 'get_weather', lambda city, day='today': {'city': city})
+    monkeypatch.setattr(weather, 'describe_weather', lambda w: 'Ясно, +5')
+    handler = FakeHandler(FakeConfig({'access_mode': 'guest'}))
+    handler._pending_question = {'type': 'city_for_weather', 'expires_at': 10 ** 12,
+                                'day': 'today'}
+    reply = PendingStage().handle(Ctx('москва', handler))
+    assert saved == []
+    assert 'Ясно, +5' in reply and 'Запомнил' not in reply
+
+
+def test_normal_mode_city_answer_is_saved(monkeypatch):
+    from jarvis import profile, weather
+    from jarvis.intents.stages.pending import PendingStage
+    saved = []
+    monkeypatch.setattr(profile, 'set', lambda key, value: saved.append((key, value)))
+    monkeypatch.setattr(weather, 'get_weather', lambda city, day='today': {'city': city})
+    monkeypatch.setattr(weather, 'describe_weather', lambda w: 'Ясно, +5')
+    handler = FakeHandler(FakeConfig())
+    handler._pending_question = {'type': 'city_for_weather', 'expires_at': 10 ** 12,
+                                'day': 'today'}
+    reply = PendingStage().handle(Ctx('москва', handler))
+    assert saved == [('default_city', 'москва')]
+    assert 'Запомнил' in reply
 ```
 
 ### `tests/test_gui_audio.py`
@@ -82619,7 +82662,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 30 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 31 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -82635,6 +82678,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: фоновые задачи (№9 очереди §0в)
     - Срез 05.12.2026: режимы доступа (№11 очереди §0в)
     - Срез 05.12.2026: навыки (№8 очереди §0в)
+    - Срез 08.12.2026: аудит-7/8 — гость: погода без записи, режим без смены
     - Срез 08.12.2026: аудит-6 — «Режим доступа и навыки» в настройках
     - Срез 08.12.2026: аудит-5 — doctor видит режим доступа и навыки
     - Срез 08.12.2026: аудит-4 — API делит cmd_lock с голосом и окном
@@ -82684,7 +82728,7 @@ certifi>=2024.8.30
   - Что нужно для выбора
   - Первоисточники
 
-#### `docs/NEXT_STEPS.md` — 17 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/NEXT_STEPS.md` — 18 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Ближайшие действия: R0 / подготовка R1
   - 0. Что подготовлено и что ещё не принято
@@ -82692,6 +82736,7 @@ certifi>=2024.8.30
     - Сделано 30.11.2026
     - Сделано 05.12.2026
   - 0г. Аудит 08.12.2026: найденное и исправленное
+    - Живая проверка после аудита (Windows, человек)
   - 0б. Стадии по списку задач от 07.11.2026 (вертикальная полоса, ASR, API, плагины)
   - 1. Когда вернёмся к аудио: диагностика и один подтверждённый дефект
   - 2. Следующий функциональный этап: baseline → ограниченный потоковый TTS

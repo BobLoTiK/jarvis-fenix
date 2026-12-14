@@ -8,7 +8,7 @@ city_for_weather — совместимое существующее уточн�
 import logging
 import time
 
-from jarvis import profile, weather
+from jarvis import access, profile, weather
 from jarvis.intents.stages.base import Stage
 
 log = logging.getLogger("jarvis.intents")
@@ -67,13 +67,20 @@ class PendingStage(Stage):
                 result = h._handle_single(ctx.cmd)
                 return result if isinstance(result, str) else "Не понял команду."
 
-            profile.set("default_city", city)
-            log.info("Запомнил город по умолчанию: %s", city)
-
             day = pending.get("day", "today")
             w = weather.get_weather(city, day=day)
+            # Гость не меняет город хозяина в профиле: погоду показываем,
+            # но запоминать за него нечего.
+            guest = access.is_guest(getattr(h, "config", None))
+            if not guest:
+                profile.set("default_city", city)
+                log.info("Запомнил город по умолчанию: %s", city)
             if w:
+                if guest:
+                    return weather.describe_weather(w)
                 return f"Запомнил. {weather.describe_weather(w)}"
+            if guest:
+                return f"Погоду для «{city}» узнать не удалось."
             return f"Запомнил город «{city}», но погоду узнать не удалось."
 
         return "Не понял уточнение."
