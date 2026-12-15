@@ -203,13 +203,31 @@ def check_memory() -> Result:
     return _result("memory", OK, detail)
 
 
+def _config_for_checks():
+    """Конфиг для диагностики: глобальный, а без приложения — из config.json."""
+    from jarvis import config as config_module
+
+    try:
+        return config_module.get_global()
+    except RuntimeError:
+        path = _paths.config_path()
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, TypeError) as exc:
+            raise RuntimeError(
+                f"config.json не читается: {type(exc).__name__}") from exc
+        if not isinstance(data, dict):
+            raise RuntimeError("config.json: ожидался объект")
+        return data
+
+
 @checks.register("access", priority=70)
 def check_access() -> Result:
     """Режим доступа: обычный или гостевой (без записи и без пароля)."""
     try:
-        from jarvis import access, config as config_module
+        from jarvis import access
 
-        config = config_module.get_global()
+        config = _config_for_checks()
         mode = access.mode_of(config)
     except Exception as exc:  # noqa: BLE001 — диагностика не падает
         return _result("access", WARN, f"режим не читается: {type(exc).__name__}")
@@ -222,10 +240,10 @@ def check_access() -> Result:
 def check_skills() -> Result:
     """Навыки: сколько найдено, включено и не пропущено ли сломанных."""
     try:
-        from jarvis import config as config_module, skills
+        from jarvis import skills
 
         registry = skills.discover()
-        config = config_module.get_global()
+        config = _config_for_checks()
         active = skills.active_names(config)
     except Exception as exc:  # noqa: BLE001 — диагностика не падает
         return _result("skills", WARN, f"навыки не читаются: {type(exc).__name__}")
