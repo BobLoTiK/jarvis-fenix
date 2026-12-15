@@ -49,7 +49,7 @@ def test_auto_and_list_have_no_winrt_even_if_all_engines_available(monkeypatch):
         calls.append(name)
         return NS(name=name)
     monkeypatch.setattr(factory, '_try_create', create)
-    assert factory.list_engines() == ['silero', 'piper', 'sapi']
+    assert factory.list_engines() == ['silero', 'piper', 'sapi', 'fish']
     assert factory.get_engine('auto', 'ruslan').name == 'silero'
     assert 'winrt' not in calls
 
@@ -79,7 +79,7 @@ def test_removed_module_is_an_explicit_overlay_marker():
 
 def test_gui_and_runtime_dependencies_do_not_offer_speech_winrt():
     from jarvis.gui import TTS_BACKENDS
-    assert TTS_BACKENDS == ['auto', 'piper', 'silero', 'sapi']
+    assert TTS_BACKENDS == ['auto', 'piper', 'silero', 'sapi', 'fish']
     requirements = (Path(__file__).parents[1] / 'requirements.txt').read_text(encoding="utf-8")
     assert 'winrt-Windows.Media.SpeechSynthesis' not in requirements
     assert 'winrt-Windows.Media.Control' in requirements  # media controls are not TTS

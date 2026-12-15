@@ -163,7 +163,7 @@ jarvis/
 ├── recognition.py    — ASR evidence и сверка критичных деталей
 ├── language/         — числа, морфология, единицы, время
 ├── memory_context.py — отбор личного контекста по запросу
-├── tts_engines/      — BaseEngine + Silero / Piper / WinRT / SAPI
+├── tts_engines/      — BaseEngine + Silero / Piper / SAPI / Fish (облако)
 ├── modes.py          — commands / llm / combo
 ├── voices.py         — смена голоса активного движка
 ├── packs.py          — загрузка/выгрузка паков
@@ -227,7 +227,7 @@ main.Jarvis.say(reply) ← _say_lock (обработку команды защи
    ├── если text → speaker.play_async()
    └── если stream → speaker.speak_stream() + tee → gui.add_stream_chunk()
    ↓
-tts.Speaker → tts_engines: Silero / Piper / WinRT / SAPI
+tts.Speaker → tts_engines: Silero / Piper / SAPI / Fish (облако)
 ~~~~
 
 **Порядок:** `mood.apply_from_text(cmd)` вызывается в handler после разбора

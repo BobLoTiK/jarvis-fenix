@@ -14,13 +14,16 @@ _ENGINE_IMPORTS = {
     "silero": ("jarvis.tts_engines.silero", "SileroEngine"),
     "piper":  ("jarvis.tts_engines.piper", "PiperEngine"),
     "sapi":   ("jarvis.tts_engines.sapi", "SAPIEngine"),
+    "fish":   ("jarvis.tts_engines.fish", "FishEngine"),
 }
 
 # Пакет, без которого движок не работает (проверка дешёвая, без импорта).
+# fish — только stdlib + ключ в DPAPI, поэтому пакет не требуется.
 _ENGINE_REQUIRES = {
     "silero": "torch",
     "piper":  "piper",
     "sapi":   "pyttsx3",
+    "fish":   None,
 }
 
 
@@ -39,11 +42,19 @@ class _EngineProbe:
 
     def __init__(self, name: str, cls) -> None:
         self.name = name
+        self._cls = cls
         self.voices = dict(getattr(cls, "voices", {}) or {})
         self.default_quality = getattr(cls, "default_quality", "medium")
         self.default_rate = getattr(cls, "default_rate", 1.15)
 
     def is_available(self) -> bool:
+        checker = getattr(self._cls, "probe_available", None)
+        if callable(checker):
+            try:
+                return bool(checker())
+            except Exception:
+                log.debug("TTS: probe_available для %s упал", self.name, exc_info=True)
+                return False
         return bool(self.voices)
 
     def __repr__(self) -> str:
@@ -148,6 +159,9 @@ def _try_create(name: str, voice: str, quality: str, rate: float):
         elif name == "sapi":
             from jarvis.tts_engines.sapi import SAPIEngine
             engine = SAPIEngine(voice or "auto", quality, rate)
+        elif name == "fish":
+            from jarvis.tts_engines.fish import FishEngine
+            engine = FishEngine(voice or "anastasia", quality, rate)
     except ImportError as e:
         log.debug("TTS: движок %s не установлен (%s)", name, e)
     except Exception:
@@ -159,9 +173,19 @@ def _try_create(name: str, voice: str, quality: str, rate: float):
 
 
 def list_engines() -> list[str]:
-    """Список доступных движков (по факту импорта)."""
+    """Список доступных движков.
+
+    Движок со своим дешёвым probe_available (fish — есть ли ключ в DPAPI)
+    не попадает в список, пока не готов; заглушка без такого хука
+    проверяется по наличию голосов.
+    """
     available = []
-    for name in ("silero", "piper", "sapi"):
-        if _try_create(name, "", "medium", 1.15) is not None:
-            available.append(name)
+    for name in ("silero", "piper", "sapi", "fish"):
+        probe = _try_create(name, "", "medium", 1.15)
+        if probe is None:
+            continue
+        check = getattr(probe, "is_available", None)
+        if callable(check) and not check():
+            continue
+        available.append(name)
     return available

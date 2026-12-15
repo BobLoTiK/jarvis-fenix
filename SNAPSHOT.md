@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=ddbc23de5d0fead0` · режим `lean` · файлов `456` · строк `86908` · источник `4017 КБ`
+`sha256=2cba5ac07c469495` · режим `lean` · файлов `458` · строк `87522` · источник `4044 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -39,7 +39,7 @@ portable preflight не считается подтверждением Windows 
 |---|---|---|
 | Запуск Windows | Bootstrap Python/Ollama, VC++/HTTPS/Flet preparation, TTS readiness и Whisper CPU fallback | Чистая установка/новые EXE/Setup; полный GUI-readiness handshake ещё не реализован |
 | Аудио | Optional Piper AEC3, bounded capture worker/epoch/gap/pre-roll; диагностика Piper/Silero | Последний пакет пользователь ещё не проверял; живое AEC не принято |
-| TTS | Silero → Piper → SAPI, общий PCM и per-call token; WinRT TTS удалён | Новый bounded streaming и fade-out не реализованы; применение Silero rate проверить |
+| TTS | auto: Silero → Piper → SAPI; явно — облачный `fish` (Fish Audio, ключ в DPAPI `fish_api_key`, WAV 24 кГц, голоса `anastasia` и ещё 5 русских); общий PCM и per-call token; WinRT TTS удалён | Звук Fish через колонки и смена голосов в GUI не проверены (живой синтез API — да); новый bounded streaming и fade-out не реализованы; применение Silero rate проверить |
 | GUI/команды | Flet, Главная/Диалог/редактор/звук/профиль/настройки, typed static steps и уточнения | Целевая Windows UI/DPI/tray/audio-приёмка остаётся |
 | Память | JSON, ограниченный контекст, опциональный local RAG/Observer | SQLite/SQLCipher/DPAPI, целевые embeddings и контролируемое обучение по R4 |
 | Целевая архитектура | Рабочие внутренние модули и существующий pipeline | voice_core/Event Bus/SDK/биометрия/Trust/новый GUI/router — план R2–R6 |
@@ -731,11 +731,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (596 стр)
+│   ├── HANDOFF_VALIDATION.md  (628 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (691 стр)
+│   ├── NEXT_STEPS.md  (711 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -752,7 +752,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1448 стр)
+│   ├── USER_GUIDE.md  (1452 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -820,7 +820,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── files.py  (109 стр)
 │   ├── first_run.py  (26 стр)
 │   ├── goals.py  (194 стр)
-│   ├── gui.py  (2741 стр)
+│   ├── gui.py  (2746 стр)
 │   ├── gui_audio.py  (438 стр)
 │   ├── gui_cloud.py  (550 стр)
 │   ├── gui_commands.py  (492 стр)
@@ -924,7 +924,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── registry.py  (182 стр)
 │   ├── reply.py  (26 стр)
 │   ├── safety.py  (213 стр)
-│   ├── secrets_store.py  (168 стр)
+│   ├── secrets_store.py  (169 стр)
 │   ├── skills.py  (351 стр)
 │   ├── steam.py  (67 стр)
 │   ├── stt.py  (1050 стр)
@@ -937,7 +937,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── tts_engines/
 │   │   ├── __init__.py  (12 стр)
 │   │   ├── base.py  (73 стр)
-│   │   ├── factory.py  (167 стр)
+│   │   ├── factory.py  (191 стр)
+│   │   ├── fish.py  (253 стр)
 │   │   ├── piper.py  (244 стр)
 │   │   ├── sapi.py  (180 стр)
 │   │   ├── silero.py  (244 стр)
@@ -946,7 +947,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── updater.py  (790 стр)
 │   ├── vad.py  (584 стр)
 │   ├── vectormem.py  (788 стр)
-│   ├── voices.py  (215 стр)
+│   ├── voices.py  (228 стр)
 │   ├── weather.py  (400 стр)
 ├── jarvis-fenix.code-workspace  (8 стр)
 ├── launcher.py  (853 стр)
@@ -1063,7 +1064,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_echo_loopback.py  (140 стр)
 │   ├── test_echo_multibackend.py  (162 стр)
 │   ├── test_echo_trace.py  (264 стр)
-│   ├── test_engine_probe.py  (100 стр)
+│   ├── test_engine_probe.py  (103 стр)
 │   ├── test_engines.py  (253 стр)
 │   ├── test_eventbus.py  (317 стр)
 │   ├── test_execute_honesty.py  (75 стр)
@@ -1071,6 +1072,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_exit_watchdog.py  (35 стр)
 │   ├── test_fact_gate.py  (193 стр)
 │   ├── test_fast_registry.py  (79 стр)
+│   ├── test_fish_tts.py  (259 стр)
 │   ├── test_git_hygiene.py  (348 стр)
 │   ├── test_goals.py  (352 стр)
 │   ├── test_goals_pipeline.py  (109 стр)
@@ -3289,6 +3291,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 ```
   # Секреты Феникса: ключи облачных провайдеров, зашифрованные Windows DPAPI.
   CLOUD_LLM_KEY = ...
+  FISH_API_KEY = ...
   _ENTROPY = ...
   _CRYPTPROTECT_UI_FORBIDDEN = ...
   _MAX_SECRET_BYTES = ...
@@ -3516,6 +3519,28 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def get_engine(backend: str, voice: str, quality: str='medium', rate: float=1.15)
   _ENGINE_CACHE: ...
   def list_engines()
+```
+
+**`jarvis/tts_engines/fish.py`**
+
+```
+  # Fish Audio — облачный TTS (api.fish.audio/v1/tts).
+  API_URL = ...
+  DEFAULT_MODEL = ...
+  SAMPLE_RATE = ...
+  TIMEOUT_SEC = ...
+  _MAX_RESPONSE_BYTES = ...
+  _MAX_TEXT_CHARS = ...
+  _SENTENCE_END = ...
+  _REFERENCE_RE = ...
+  class FishEngine(BaseEngine)
+    def __init__(self, voice='anastasia', quality='medium', rate=1.15)
+    def probe_available(cls)
+    def is_available(self)
+    def set_voice(self, voice)
+    def set_rate(self, rate)
+    def synthesize(self, text, voice=None, rate=None)
+    def speak_stream(self, text_iter, voice, rate, token)
 ```
 
 **`jarvis/tts_engines/piper.py`**
@@ -5216,6 +5241,33 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_goals_sit_above_tasks()
   def test_registry_is_stable_across_calls()
   def test_repeated_fill_does_not_duplicate()
+```
+
+**`tests/test_fish_tts.py`**
+
+```
+  # Fish Audio TTS: движок, разбор потокового WAV, фабрика, голоса.
+  KEY = ...
+  class _FakeResponse
+    def __init__(self, data, content_type='audio/wav')
+    def read(self, size=-1)
+  def test_fish_declares_russian_voices()
+  def test_fish_without_key_is_unavailable(monkeypatch)
+  def test_fish_secret_constant_and_probe_with_key(monkeypatch)
+  def test_fish_synthesize_request_headers_and_wav_repair(monkeypatch)
+  def test_fish_rate_1_has_no_prosody(monkeypatch)
+  def test_fish_raw_reference_id_and_unknown_voice(monkeypatch)
+  def test_fish_rejects_text_answer(monkeypatch)
+  def test_fish_rejects_broken_wav(monkeypatch)
+  def test_fish_http_error_mentions_status_not_key(monkeypatch)
+  def test_fish_network_error(monkeypatch)
+  def test_fish_speak_stream_splits_sentences(monkeypatch)
+  def test_fish_speak_stream_stops_on_token(monkeypatch)
+  def test_factory_registers_fish_and_checks_key(monkeypatch)
+  def test_factory_creates_fish_with_default_voice(monkeypatch)
+  def test_list_engines_filters_by_availability(monkeypatch)
+  def test_voices_for_backend_fish(monkeypatch)
+  def test_gui_tts_backends_include_fish()
 ```
 
 **`tests/test_git_hygiene.py`**
@@ -7747,7 +7799,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/files.py` | 109 | code | Файлы и папки: открыть, посмотреть содержимое, создать. |
 | `jarvis/first_run.py` | 26 | code | Первый запуск — знакомство через LLM-диалог. |
 | `jarvis/goals.py` | 194 | code | Цели пользователя: короткий список того, что он решил сделать. |
-| `jarvis/gui.py` | 2741 | code | GUI Феникса — интерактивное окно на Flet 1.0.3. |
+| `jarvis/gui.py` | 2746 | code | GUI Феникса — интерактивное окно на Flet 1.0.3. |
 | `jarvis/gui_audio.py` | 438 | code | Native sound settings. Diagnostics use the existing listener/Speaker,  |
 | `jarvis/gui_cloud.py` | 550 | code | Вкладка «Облако»: провайдер, ключ, приватность и проверка ключа. |
 | `jarvis/gui_commands.py` | 492 | code | Flet editor for the existing custom_commands pipeline. Never executes  |
@@ -7847,7 +7899,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/registry.py` | 182 | code | Типизированные реестры компонентов. |
 | `jarvis/reply.py` | 26 | code | Reply — результат IntentHandler.handle(). |
 | `jarvis/safety.py` | 213 | code | Постфильтр ответов LLM — вторая линия «красной черты». |
-| `jarvis/secrets_store.py` | 168 | code | Секреты Феникса: ключи облачных провайдеров, зашифрованные Windows DPA |
+| `jarvis/secrets_store.py` | 169 | code | Секреты Феникса: ключи облачных провайдеров, зашифрованные Windows DPA |
 | `jarvis/skills.py` | 351 | code | Навыки Феникса: папка с манифестом, инструкцией и правами. |
 | `jarvis/steam.py` | 67 | code | Индекс установленных игр Steam: appmanifest -> (название, appid). |
 | `jarvis/stt.py` | 1050 | code | Распознавание речи. |
@@ -7859,7 +7911,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/tts.py` | 502 | code | Синтез речи — фасад над tts_engines. |
 | `jarvis/tts_engines/__init__.py` | 12 | code | TTS-движки Феникса — абстракция над Piper, Silero, SAPI. |
 | `jarvis/tts_engines/base.py` | 73 | code | Базовый класс TTS-движка. |
-| `jarvis/tts_engines/factory.py` | 167 | code | Фабрика TTS-движков. |
+| `jarvis/tts_engines/factory.py` | 191 | code | Фабрика TTS-движков. |
+| `jarvis/tts_engines/fish.py` | 253 | code | Fish Audio — облачный TTS (api.fish.audio/v1/tts). |
 | `jarvis/tts_engines/piper.py` | 244 | code | Piper TTS — быстрый, ~60 МБ, 4 голоса для русского. |
 | `jarvis/tts_engines/sapi.py` | 180 | code | Windows SAPI: all pyttsx3/COM calls belong to one dedicated thread. |
 | `jarvis/tts_engines/silero.py` | 244 | code | Silero TTS v5_5 — русский голос, ~150 МБ, требует PyTorch. |
@@ -7868,7 +7921,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/updater.py` | 790 | code | Обновление Феникса с GitHub Releases: проверка, скачивание, помощник у |
 | `jarvis/vad.py` | 584 | code | Silero VAD — детекция речи в аудио-потоке с адаптивным порогом. |
 | `jarvis/vectormem.py` | 788 | code | Векторная память фактов (RAG) — на профиль. |
-| `jarvis/voices.py` | 215 | code | Управление голосами TTS — работает через tts_engines. |
+| `jarvis/voices.py` | 228 | code | Управление голосами TTS — работает через tts_engines. |
 | `jarvis/weather.py` | 400 | code | Погода и курс валют. |
 | `scripts/__init__.py` | 7 | code | Пакет scripts: утилиты разработчика. |
 | `scripts/audio_regression.py` | 11 | code | Run optional local audio regression tools; ordinary pytest never loads |
@@ -7944,7 +7997,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_echo_loopback.py` | 140 | code | Эталон для AEC: проба loopback, буфер задержки и выбор источника. |
 | `tests/test_echo_multibackend.py` | 162 | code | Diagnostic-only PCM support; normal production backend scope stays unc |
 | `tests/test_echo_trace.py` | 264 | code | Local diagnostic contracts: no devices or external services. |
-| `tests/test_engine_probe.py` | 100 | code | Заглушка движка TTS (factory._probe_engine). |
+| `tests/test_engine_probe.py` | 103 | code | Заглушка движка TTS (factory._probe_engine). |
 | `tests/test_engines.py` | 253 | code | Каталог движков: статусы по файлам/пакетам и установка через явный выз |
 | `tests/test_eventbus.py` | 317 | code | Тесты шины событий: асинхронность, изоляция подписчиков, переполнение. |
 | `tests/test_execute_honesty.py` | 75 | code | Неудача действия — честный ответ, а не тихий уход в свободный чат. |
@@ -7952,6 +8005,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_exit_watchdog.py` | 35 | code | «Выход» из трея обязан завершать процесс даже при зависшем Flet. |
 | `tests/test_fact_gate.py` | 193 | code | Тесты гейта фактов: что можно писать в память, а что нельзя. |
 | `tests/test_fast_registry.py` | 79 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
+| `tests/test_fish_tts.py` | 259 | code | Fish Audio TTS: движок, разбор потокового WAV, фабрика, голоса. |
 | `tests/test_git_hygiene.py` | 348 | code | Exercise real temporary Git indexes/hooks; never commit or alter the u |
 | `tests/test_goals.py` | 352 | code | Цели: хранение в профиле и голосовые команды. |
 | `tests/test_goals_pipeline.py` | 109 | code | Цели через настоящий конвейер: реестр быстрых обработчиков, не вызов ф |
@@ -17225,7 +17279,7 @@ LLM_MODELS = [
     "gemma2:2b", "gemma2:9b", "llama3.1:8b", "mistral:7b",
 ]
 
-TTS_BACKENDS = ["auto", "piper", "silero", "sapi"]
+TTS_BACKENDS = ["auto", "piper", "silero", "sapi", "fish"]
 
 
 @lru_cache(maxsize=32)
@@ -19599,6 +19653,11 @@ class FenixGUI:
             self._show_status("Piper: голоса ruslan/dmitri/irina/denis, ~60 МБ.")
         elif backend == "sapi":
             self._show_status("SAPI: старые системные голоса Windows.")
+        elif backend == "fish":
+            self._show_status(
+                "Fish Audio: облачный синтез, текст ответа уходит на api.fish.audio. "
+                "Ключ хранится в DPAPI (fish_api_key); в auto движок не входит."
+            )
 
         try:
             self._rebuild_ui_for_theme()
@@ -37410,6 +37469,7 @@ from pathlib import Path
 log = logging.getLogger("jarvis.secrets_store")
 
 CLOUD_LLM_KEY = "cloud_llm_key"
+FISH_API_KEY = "fish_api_key"
 
 # Энтропия DPAPI: тот же пользователь, но другое приложение — уже не расшифрует.
 _ENTROPY = b"Phoenix/cloud-llm/v1"
@@ -40596,13 +40656,16 @@ _ENGINE_IMPORTS = {
     "silero": ("jarvis.tts_engines.silero", "SileroEngine"),
     "piper":  ("jarvis.tts_engines.piper", "PiperEngine"),
     "sapi":   ("jarvis.tts_engines.sapi", "SAPIEngine"),
+    "fish":   ("jarvis.tts_engines.fish", "FishEngine"),
 }
 
 # Пакет, без которого движок не работает (проверка дешёвая, без импорта).
+# fish — только stdlib + ключ в DPAPI, поэтому пакет не требуется.
 _ENGINE_REQUIRES = {
     "silero": "torch",
     "piper":  "piper",
     "sapi":   "pyttsx3",
+    "fish":   None,
 }
 
 
@@ -40611,11 +40674,19 @@ class _EngineProbe:
 
     def __init__(self, name: str, cls) -> None:
         self.name = name
+        self._cls = cls
         self.voices = dict(getattr(cls, "voices", {}) or {})
         self.default_quality = getattr(cls, "default_quality", "medium")
         self.default_rate = getattr(cls, "default_rate", 1.15)
 
     def is_available(self) -> bool:
+        checker = getattr(self._cls, "probe_available", None)
+        if callable(checker):
+            try:
+                return bool(checker())
+            except Exception:
+                log.debug("TTS: probe_available для %s упал", self.name, exc_info=True)
+                return False
         return bool(self.voices)
 
     def __repr__(self) -> str:
@@ -40708,6 +40779,9 @@ def _try_create(name: str, voice: str, quality: str, rate: float):
         elif name == "sapi":
             from jarvis.tts_engines.sapi import SAPIEngine
             engine = SAPIEngine(voice or "auto", quality, rate)
+        elif name == "fish":
+            from jarvis.tts_engines.fish import FishEngine
+            engine = FishEngine(voice or "anastasia", quality, rate)
     except ImportError as e:
         log.debug("TTS: движок %s не установлен (%s)", name, e)
     except Exception:
@@ -40719,12 +40793,257 @@ def _try_create(name: str, voice: str, quality: str, rate: float):
 
 
 def list_engines() -> list[str]:
-    """Список доступных движков (по факту импорта)."""
+    """Список доступных движков. ... [5 строк]"""
     available = []
-    for name in ("silero", "piper", "sapi"):
-        if _try_create(name, "", "medium", 1.15) is not None:
-            available.append(name)
+    for name in ("silero", "piper", "sapi", "fish"):
+        probe = _try_create(name, "", "medium", 1.15)
+        if probe is None:
+            continue
+        check = getattr(probe, "is_available", None)
+        if callable(check) and not check():
+            continue
+        available.append(name)
     return available
+```
+
+### `jarvis/tts_engines/fish.py`
+
+```python
+"""Fish Audio — облачный TTS (api.fish.audio/v1/tts). ... [12 строк]"""
+
+import json
+import logging
+import re
+import urllib.error
+import urllib.request
+
+from jarvis.tts_engines.base import BaseEngine
+
+log = logging.getLogger("jarvis.tts")
+
+API_URL = "https://api.fish.audio/v1/tts"
+DEFAULT_MODEL = "s3-pro-free"
+SAMPLE_RATE = 24000
+TIMEOUT_SEC = 30.0
+_MAX_RESPONSE_BYTES = 12 * 1024 * 1024
+_MAX_TEXT_CHARS = 1500
+
+_SENTENCE_END = re.compile(r"[.!?…]+\s+")
+_REFERENCE_RE = re.compile(r"^[0-9a-f]{32}$")
+
+
+class FishEngine(BaseEngine):
+    name = "fish"
+
+    #: Голоса «на прослушивание» из библиотеки Fish Audio (русские женские).
+    voices = {
+        "anastasia": "Анастасия — русский женский (Fish Audio)",
+        "young_female": "Молодой женский голос",
+        "female_voice": "Женский голос",
+        "girl": "Девушка",
+        "molly": "Молли",
+        "zhensky": "Женский",
+    }
+
+    #: Ключ голоса → reference_id из библиотеки Fish Audio.
+    VOICE_IDS = {
+        "anastasia": "ef7303ce0aaa4ffeb518b86afb6c5c9c",
+        "young_female": "d567e990d9ad433892ed15ecfd70ce54",
+        "female_voice": "aa615eaff73f417e91cfbb4ea0e42df8",
+        "girl": "0786b17418a146dfa037e87e5f112953",
+        "molly": "036fa03501204feeace433d2a0f46bcf",
+        "zhensky": "b8eb94494a8f4f698201f5d14f70f535",
+    }
+
+    default_quality = "medium"
+    default_rate = 1.15
+
+    def __init__(self, voice="anastasia", quality="medium", rate=1.15):
+        key = self._load_key()
+        if not key:
+            raise RuntimeError(
+                "Fish TTS: API-ключ не найден в хранилище секретов (fish_api_key)."
+            )
+        self._key = key
+        self.voice = voice if voice in self.voices else "anastasia"
+        self.quality = quality
+        self.rate = float(rate)
+
+    @staticmethod
+    def _load_key():
+        try:
+            from jarvis import secrets_store
+            return secrets_store.load_secret(secrets_store.FISH_API_KEY)
+        except Exception:
+            log.debug("Fish TTS: секрет недоступен", exc_info=True)
+            return None
+
+    @classmethod
+    def probe_available(cls):
+        """Дешёвая проверка для списка движков: файл секрета на месте."""
+        try:
+            from jarvis import secrets_store
+            return bool(secrets_store.has_secret(secrets_store.FISH_API_KEY))
+        except Exception:
+            return False
+
+    def is_available(self):
+        return bool(self._key)
+
+    def set_voice(self, voice):
+        if voice in self.voices:
+            self.voice = voice
+
+    def set_rate(self, rate):
+        self.rate = float(rate)
+
+    def _model(self):
+        try:
+            from jarvis import config_manager
+            model = str(config_manager.load().get("fish_tts_model") or DEFAULT_MODEL)
+        except Exception:
+            model = DEFAULT_MODEL
+        return model.strip() or DEFAULT_MODEL
+
+    def _reference_id(self, voice):
+        key = voice or self.voice
+        if key in self.VOICE_IDS:
+            return self.VOICE_IDS[key]
+        if _REFERENCE_RE.match(str(key)):
+            return str(key)
+        return self.VOICE_IDS["anastasia"]
+
+    def synthesize(self, text, voice=None, rate=None):
+        from jarvis.text_utils import prepare_text
+
+        text = str(text or "").strip()
+        if not text:
+            raise ValueError("Fish TTS: пустой текст")
+        if len(text) > _MAX_TEXT_CHARS:
+            text = text[:_MAX_TEXT_CHARS]
+        text = prepare_text(text)
+        if not text.strip():
+            raise ValueError("Fish TTS: после подготовки текста ничего не осталось")
+        rate = float(self.rate if rate is None else rate)
+        payload = {
+            "text": text,
+            "reference_id": self._reference_id(voice),
+            "format": "wav",
+            "sample_rate": SAMPLE_RATE,
+        }
+        if abs(rate - 1.0) > 0.02:
+            payload["prosody"] = {"speed": max(0.5, min(2.0, rate))}
+        headers = {
+            "Authorization": f"Bearer {self._key}",
+            "Content-Type": "application/json",
+            "model": self._model(),
+        }
+        data, content_type = self._post(API_URL, headers, payload)
+        data = self._repair_wav(data, content_type)
+        return data
+
+    def _post(self, url, headers, payload):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(url, data=body, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as response:
+                content_type = str(response.headers.get("Content-Type") or "")
+                data = response.read(_MAX_RESPONSE_BYTES + 1)
+        except urllib.error.HTTPError as exc:
+            try:
+                detail = exc.read(600).decode("utf-8", "replace")
+            except Exception:
+                detail = ""
+            raise RuntimeError(
+                f"Fish TTS: HTTP {exc.code}. Проверьте ключ, модель и баланс."
+                f" Ответ: {detail[:200]}"
+            ) from None
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            raise RuntimeError(
+                f"Fish TTS: сеть недоступна ({type(exc).__name__}: {exc})."
+            ) from None
+        if len(data) > _MAX_RESPONSE_BYTES:
+            raise RuntimeError("Fish TTS: ответ больше допустимого размера")
+        return data, content_type
+
+    @staticmethod
+    def _repair_wav(data, content_type):
+        """Проверяет и чинит WAV-заголовок потокового ответа Fish. ... [6 строк]"""
+        import struct
+
+        if "text/" in (content_type or "").lower() or "json" in (content_type or "").lower():
+            raise RuntimeError(
+                "Fish TTS: вместо аудио пришёл текст; проверьте ключ и модель."
+            )
+        if len(data) < 44 or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+            raise RuntimeError("Fish TTS: ответ не является WAV-файлом")
+        out = bytearray(data)
+        off = 12
+        fmt_ok = False
+        data_off = None
+        while off + 8 <= len(out):
+            cid = bytes(out[off:off + 4])
+            size = struct.unpack_from("<I", out, off + 4)[0]
+            if cid == b"fmt " and size >= 16:
+                afmt, channels, rate, _br, _al, bits = struct.unpack_from(
+                    "<HHIIHH", out, off + 8)
+                fmt_ok = (afmt == 1 and 1 <= channels <= 2
+                          and 8000 <= rate <= 192000
+                          and bits in (8, 16, 24, 32))
+            elif cid == b"data":
+                data_off = off
+                break
+            off += 8 + size + (size & 1)
+        if data_off is None or not fmt_ok:
+            raise RuntimeError("Fish TTS: в WAV нет пригодного PCM-потока")
+        data_size = len(out) - (data_off + 8)
+        if data_size <= 0:
+            raise RuntimeError("Fish TTS: пустой WAV")
+        struct.pack_into("<I", out, data_off + 4, data_size)
+        struct.pack_into("<I", out, 4, len(out) - 8)
+        return bytes(out)
+
+    def speak_stream(self, text_iter, voice, rate, token):
+        buffer = ""
+        full_parts = []
+
+        def _flush(force=False):
+            nonlocal buffer
+            while True:
+                match = _SENTENCE_END.search(buffer)
+                if match is None:
+                    break
+                sentence = buffer[:match.end()].strip()
+                buffer = buffer[match.end():]
+                if sentence and not token.is_set():
+                    self._play(sentence, voice, rate, token)
+            if force and buffer.strip() and not token.is_set():
+                self._play(buffer.strip(), voice, rate, token)
+                buffer = ""
+
+        for chunk in text_iter:
+            if chunk:
+                full_parts.append(chunk)
+                buffer += chunk
+            if token.is_set():
+                break
+            _flush()
+        if not token.is_set():
+            _flush(force=True)
+        return "".join(full_parts).strip()
+
+    def _play(self, sentence, voice, rate, token):
+        from jarvis.text_utils import prepare_text
+
+        text = prepare_text(sentence)
+        if not text.strip().strip("\u200b\u200c\u200d\ufeff\u00ad"):
+            return
+        if token.is_set():
+            return
+        wav = self.synthesize(text, voice, rate)
+        if not wav or token.is_set():
+            return
+        self._output_wav(wav, token)
 ```
 
 ### `jarvis/tts_engines/piper.py`
@@ -44405,6 +44724,7 @@ _BACKEND_HINT = {
     "piper":  "Piper: ruslan, dmitri, irina, denis",
     "silero": "Silero: aidar, baya, kseniya, xenia, eugene",
     "sapi":   "SAPI: зависит от системы",
+    "fish":   "Fish Audio: anastasia, young_female, female_voice, girl, molly, zhensky",
 }
 
 
@@ -44429,6 +44749,10 @@ _VOICE_ALIASES = {
     "евгений": "eugene", "евгения": "eugene",
     # SAPI (системные голоса Windows, ключи с заглавной)
     "павел": "pavel", "павла": "pavel",
+    # Fish Audio (русские женские голоса из библиотеки)
+    "анастасия": "anastasia", "анастасию": "anastasia",
+    "молли": "molly",
+    "девушка": "girl",
 }
 
 
@@ -44457,6 +44781,14 @@ _FALLBACK_VOICES = {
         "eugene":  "Евгений",
     },
     "sapi": {"auto": "Авто"},
+    "fish": {
+        "anastasia": "Анастасия — русский женский (Fish Audio)",
+        "young_female": "Молодой женский голос",
+        "female_voice": "Женский голос",
+        "girl": "Девушка",
+        "molly": "Молли",
+        "zhensky": "Женский",
+    },
 }
 
 
@@ -56726,8 +57058,11 @@ def test_real_voice_does_not_use_probe(monkeypatch):
 
 def test_list_engines_matches_probes():
     engines = factory.list_engines()
-    expected = [name for name in ("silero", "piper", "winrt", "sapi")
-                if factory._probe_engine(name) is not None]
+    expected = []
+    for name in ("silero", "piper", "winrt", "sapi", "fish"):
+        probe = factory._probe_engine(name)
+        if probe is not None and probe.is_available():
+            expected.append(name)
     assert engines == expected
 ```
 
@@ -57766,6 +58101,267 @@ def test_repeated_fill_does_not_duplicate():
     fast.build_registry(object())
     assert FastHandlerRegistry.size() == len(EXPECTED_ORDER)
     assert len(FastHandlerRegistry.keys()) == len(set(FastHandlerRegistry.keys()))
+```
+
+### `tests/test_fish_tts.py`
+
+```python
+"""Fish Audio TTS: движок, разбор потокового WAV, фабрика, голоса. ... [3 строк]"""
+
+import io
+import json
+import struct
+import threading
+import urllib.error
+import wave
+
+import pytest
+
+from jarvis import secrets_store, voices
+from jarvis.tts_engines import factory, fish
+from jarvis.tts_engines.fish import FishEngine
+
+KEY = "sk-fish-test-key-not-real-0000000000"
+
+
+def _fmt(rate=24000):
+    return struct.pack("<HHIIHH", 1, 1, rate, rate * 2, 2, 16)
+
+
+def _stream_wav(payload=b"\x01\x00" * 2400, rate=24000):
+    """WAV как у Fish: размеры RIFF/data — плейсхолдеры 0xFFFFFFxx."""
+    return (
+        b"RIFF" + struct.pack("<I", 0xFFFFFF24) + b"WAVE"
+        + b"fmt " + struct.pack("<I", 16) + _fmt(rate)
+        + b"data" + struct.pack("<I", 0xFFFFFF00) + payload
+    )
+
+
+class _FakeResponse:
+    def __init__(self, data, content_type="audio/wav"):
+        self._data = data
+        self.headers = {"Content-Type": content_type}
+
+    def read(self, size=-1):
+        return self._data if size < 0 else self._data[:size]
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _engine(monkeypatch, key=KEY):
+    monkeypatch.setattr(FishEngine, "_load_key", staticmethod(lambda: key))
+    monkeypatch.setattr(FishEngine, "_model", lambda self: "s3-pro-free")
+    return FishEngine("anastasia", "medium", 1.15)
+
+
+def test_fish_declares_russian_voices():
+    assert FishEngine.name == "fish"
+    assert "anastasia" in FishEngine.voices
+    assert FishEngine.VOICE_IDS["anastasia"] == "ef7303ce0aaa4ffeb518b86afb6c5c9c"
+    assert set(FishEngine.VOICE_IDS) <= set(FishEngine.voices)
+    for ref in FishEngine.VOICE_IDS.values():
+        assert len(ref) == 32 and all(c in "0123456789abcdef" for c in ref)
+
+
+def test_fish_without_key_is_unavailable(monkeypatch):
+    monkeypatch.setattr(FishEngine, "_load_key", staticmethod(lambda: None))
+    with pytest.raises(RuntimeError, match="fish_api_key"):
+        FishEngine()
+    monkeypatch.setattr(secrets_store, "has_secret", lambda name: False)
+    assert FishEngine.probe_available() is False
+
+
+def test_fish_secret_constant_and_probe_with_key(monkeypatch):
+    assert secrets_store.FISH_API_KEY == "fish_api_key"
+    monkeypatch.setattr(secrets_store, "has_secret",
+                        lambda name: name == "fish_api_key")
+    assert FishEngine.probe_available() is True
+
+
+def test_fish_synthesize_request_headers_and_wav_repair(monkeypatch):
+    engine = _engine(monkeypatch)
+    calls = []
+
+    def fake_urlopen(request, timeout=None):
+        calls.append((request, timeout))
+        return _FakeResponse(_stream_wav())
+
+    monkeypatch.setattr(fish.urllib.request, "urlopen", fake_urlopen)
+    wav_bytes = engine.synthesize("Привет, Максим!", "anastasia", 1.15)
+
+    assert len(calls) == 1
+    request, timeout = calls[0]
+    assert request.full_url == fish.API_URL
+    assert request.get_header("Authorization") == f"Bearer {KEY}"
+    assert request.get_header("Content-type") == "application/json"
+    assert request.get_header("Model") == "s3-pro-free"
+    assert 0 < timeout <= 60
+    body = json.loads(request.data.decode("utf-8"))
+    assert body["reference_id"] == FishEngine.VOICE_IDS["anastasia"]
+    assert body["format"] == "wav"
+    assert body["sample_rate"] == 24000
+    assert body["prosody"]["speed"] == pytest.approx(1.15)
+    assert "Привет, Максим!" in body["text"]
+
+    # Заголовок починен: файл открывается штатным wave и длится ровно 0.1 с.
+    with wave.open(io.BytesIO(wav_bytes), "rb") as wf:
+        assert wf.getnframes() == 2400
+        assert wf.getframerate() == 24000
+        assert wf.getnchannels() == 1
+    assert struct.unpack("<I", wav_bytes[4:8])[0] == len(wav_bytes) - 8
+    data_off = wav_bytes.index(b"data")
+    assert struct.unpack("<I", wav_bytes[data_off + 4:data_off + 8])[0] == 4800
+    assert wav_bytes[data_off + 8:] == b"\x01\x00" * 2400
+
+
+def test_fish_rate_1_has_no_prosody(monkeypatch):
+    engine = _engine(monkeypatch)
+    seen = {}
+
+    def fake_urlopen(request, timeout=None):
+        seen["body"] = json.loads(request.data.decode("utf-8"))
+        return _FakeResponse(_stream_wav())
+
+    monkeypatch.setattr(fish.urllib.request, "urlopen", fake_urlopen)
+    engine.synthesize("Текст.", "anastasia", 1.0)
+    assert "prosody" not in seen["body"]
+
+
+def test_fish_raw_reference_id_and_unknown_voice(monkeypatch):
+    engine = _engine(monkeypatch)
+    raw = "0123456789abcdef0123456789abcdef"
+    assert engine._reference_id(raw) == raw
+    assert engine._reference_id("нет_такого") == FishEngine.VOICE_IDS["anastasia"]
+
+
+def test_fish_rejects_text_answer(monkeypatch):
+    engine = _engine(monkeypatch)
+    monkeypatch.setattr(
+        fish.urllib.request, "urlopen",
+        lambda request, timeout=None: _FakeResponse(b'{"error":"bad"}', "application/json"))
+    with pytest.raises(RuntimeError, match="вместо аудио"):
+        engine.synthesize("Текст.")
+
+
+def test_fish_rejects_broken_wav(monkeypatch):
+    engine = _engine(monkeypatch)
+    monkeypatch.setattr(
+        fish.urllib.request, "urlopen",
+        lambda request, timeout=None: _FakeResponse(b"not a wav at all", "audio/wav"))
+    with pytest.raises(RuntimeError, match="не является WAV"):
+        engine.synthesize("Текст.")
+
+
+def test_fish_http_error_mentions_status_not_key(monkeypatch):
+    engine = _engine(monkeypatch)
+
+    def fake_urlopen(request, timeout=None):
+        raise urllib.error.HTTPError(
+            fish.API_URL, 401, "Unauthorized", None,
+            io.BytesIO(b'{"message":"invalid api key"}'))
+
+    monkeypatch.setattr(fish.urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(RuntimeError) as info:
+        engine.synthesize("Текст.")
+    text = str(info.value)
+    assert "401" in text
+    assert KEY not in text
+
+
+def test_fish_network_error(monkeypatch):
+    engine = _engine(monkeypatch)
+
+    def fake_urlopen(request, timeout=None):
+        raise urllib.error.URLError("offline")
+
+    monkeypatch.setattr(fish.urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(RuntimeError, match="сеть недоступна"):
+        engine.synthesize("Текст.")
+
+
+def test_fish_speak_stream_splits_sentences(monkeypatch):
+    engine = _engine(monkeypatch)
+    played = []
+    engine.synthesize = lambda text, voice=None, rate=None: b"WAV" + text.encode("utf-8")
+    engine._output_wav = lambda wav, token: played.append(wav.decode("utf-8")[3:])
+    out = engine.speak_stream(
+        iter(["Привет. ", "Как дела? ", "Хвост без точки"]),
+        "anastasia", 1.15, threading.Event())
+    assert out == "Привет. Как дела? Хвост без точки"
+    assert played == ["Привет.", "Как дела?", "Хвост без точки"]
+
+
+def test_fish_speak_stream_stops_on_token(monkeypatch):
+    engine = _engine(monkeypatch)
+    token = threading.Event()
+    played = []
+
+    def synth(text, voice=None, rate=None):
+        token.set()
+        return b"WAV"
+
+    engine.synthesize = synth
+    engine._output_wav = lambda wav, tok: played.append(wav)
+    engine.speak_stream(iter(["Первое. ", "Второе. ", "Третье"]), "anastasia", 1.15, token)
+    assert len(played) <= 1
+
+
+def test_factory_registers_fish_and_checks_key(monkeypatch):
+    monkeypatch.setattr(factory, "_PROBE_CACHE", {})
+    monkeypatch.setattr(secrets_store, "has_secret",
+                        lambda name: name == "fish_api_key")
+    probe = factory._try_create("fish", "", "medium", 1.15)
+    assert probe is not None and "anastasia" in probe.voices
+    assert probe.is_available() is True
+
+    monkeypatch.setattr(factory, "_PROBE_CACHE", {})
+    monkeypatch.setattr(secrets_store, "has_secret", lambda name: False)
+    probe = factory._probe_engine("fish")
+    assert probe is not None and probe.is_available() is False
+
+
+def test_factory_creates_fish_with_default_voice(monkeypatch):
+    monkeypatch.setattr(factory, "_ENGINE_CACHE", {})
+    monkeypatch.setattr(FishEngine, "_load_key", staticmethod(lambda: KEY))
+    engine = factory._try_create("fish", "", "medium", 1.15)
+    assert not isinstance(engine, FishEngine)  # пустой голос — заглушка
+    assert "anastasia" in engine.voices
+    engine = factory._try_create("fish", "molly", "medium", 1.15)
+    assert isinstance(engine, FishEngine) and engine.voice == "molly"
+
+
+def test_list_engines_filters_by_availability(monkeypatch):
+    class Probe:
+        def __init__(self, ok):
+            self.ok = ok
+
+        def is_available(self):
+            return self.ok
+
+    probes = {"silero": Probe(True), "piper": Probe(False),
+              "sapi": Probe(True), "fish": Probe(False)}
+    monkeypatch.setattr(factory, "_try_create", lambda name, *a: probes.get(name))
+    assert factory.list_engines() == ["silero", "sapi"]
+    probes["fish"] = Probe(True)
+    assert factory.list_engines() == ["silero", "sapi", "fish"]
+
+
+def test_voices_for_backend_fish(monkeypatch):
+    monkeypatch.setattr(voices, "_VOICES_CACHE", {})
+    monkeypatch.setattr(factory, "_PROBE_CACHE", {})
+    result = voices._voices_for_backend("fish")
+    assert "anastasia" in result and "molly" in result
+    assert voices._normalize_voice("анастасия") == "anastasia"
+
+
+def test_gui_tts_backends_include_fish():
+    pytest.importorskip("flet")
+    from jarvis import gui
+    assert "fish" in gui.TTS_BACKENDS
 ```
 
 ### `tests/test_git_hygiene.py`
@@ -77404,7 +78000,7 @@ def test_auto_and_list_have_no_winrt_even_if_all_engines_available(monkeypatch):
         calls.append(name)
         return NS(name=name)
     monkeypatch.setattr(factory, '_try_create', create)
-    assert factory.list_engines() == ['silero', 'piper', 'sapi']
+    assert factory.list_engines() == ['silero', 'piper', 'sapi', 'fish']
     assert factory.get_engine('auto', 'ruslan').name == 'silero'
     assert 'winrt' not in calls
 
@@ -77434,7 +78030,7 @@ def test_removed_module_is_an_explicit_overlay_marker():
 
 def test_gui_and_runtime_dependencies_do_not_offer_speech_winrt():
     from jarvis.gui import TTS_BACKENDS
-    assert TTS_BACKENDS == ['auto', 'piper', 'silero', 'sapi']
+    assert TTS_BACKENDS == ['auto', 'piper', 'silero', 'sapi', 'fish']
     requirements = (Path(__file__).parents[1] / 'requirements.txt').read_text(encoding="utf-8")
     assert 'winrt-Windows.Media.SpeechSynthesis' not in requirements
     assert 'winrt-Windows.Media.Control' in requirements  # media controls are not TTS
@@ -82710,7 +83306,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 32 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 33 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -82727,6 +83323,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: режимы доступа (№11 очереди §0в)
     - Срез 05.12.2026: навыки (№8 очереди §0в)
     - Срез 15.12.2026: живой запуск GUI и doctor без приложения
+    - Срез 16.12.2026: озвучка Fish Audio (облако)
     - Срез 08.12.2026: аудит-7/8 — гость: погода без записи, режим без смены
     - Срез 08.12.2026: аудит-6 — «Режим доступа и навыки» в настройках
     - Срез 08.12.2026: аудит-5 — doctor видит режим доступа и навыки
@@ -82777,7 +83374,7 @@ certifi>=2024.8.30
   - Что нужно для выбора
   - Первоисточники
 
-#### `docs/NEXT_STEPS.md` — 18 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/NEXT_STEPS.md` — 19 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Ближайшие действия: R0 / подготовка R1
   - 0. Что подготовлено и что ещё не принято
@@ -82786,6 +83383,7 @@ certifi>=2024.8.30
     - Сделано 05.12.2026
   - 0г. Аудит 08.12.2026: найденное и исправленное
     - Живая проверка после аудита (Windows, человек)
+    - Озвучка Fish Audio (16.12.2026)
   - 0б. Стадии по списку задач от 07.11.2026 (вертикальная полоса, ASR, API, плагины)
   - 1. Когда вернёмся к аудио: диагностика и один подтверждённый дефект
   - 2. Следующий функциональный этап: baseline → ограниченный потоковый TTS
@@ -83019,4 +83617,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 334, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 336, data: 60, doc: 57, pack: 5. Режим `lean`._

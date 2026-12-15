@@ -95,6 +95,9 @@ def test_real_voice_does_not_use_probe(monkeypatch):
 
 def test_list_engines_matches_probes():
     engines = factory.list_engines()
-    expected = [name for name in ("silero", "piper", "winrt", "sapi")
-                if factory._probe_engine(name) is not None]
+    expected = []
+    for name in ("silero", "piper", "winrt", "sapi", "fish"):
+        probe = factory._probe_engine(name)
+        if probe is not None and probe.is_available():
+            expected.append(name)
     assert engines == expected

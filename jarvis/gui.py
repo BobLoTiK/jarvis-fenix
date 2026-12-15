@@ -140,7 +140,7 @@ LLM_MODELS = [
     "gemma2:2b", "gemma2:9b", "llama3.1:8b", "mistral:7b",
 ]
 
-TTS_BACKENDS = ["auto", "piper", "silero", "sapi"]
+TTS_BACKENDS = ["auto", "piper", "silero", "sapi", "fish"]
 
 
 @lru_cache(maxsize=32)
@@ -2588,6 +2588,11 @@ class FenixGUI:
             self._show_status("Piper: голоса ruslan/dmitri/irina/denis, ~60 МБ.")
         elif backend == "sapi":
             self._show_status("SAPI: старые системные голоса Windows.")
+        elif backend == "fish":
+            self._show_status(
+                "Fish Audio: облачный синтез, текст ответа уходит на api.fish.audio. "
+                "Ключ хранится в DPAPI (fish_api_key); в auto движок не входит."
+            )
 
         try:
             self._rebuild_ui_for_theme()

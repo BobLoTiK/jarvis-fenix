@@ -26,7 +26,7 @@ portable preflight не считается подтверждением Windows 
 |---|---|---|
 | Запуск Windows | Bootstrap Python/Ollama, VC++/HTTPS/Flet preparation, TTS readiness и Whisper CPU fallback | Чистая установка/новые EXE/Setup; полный GUI-readiness handshake ещё не реализован |
 | Аудио | Optional Piper AEC3, bounded capture worker/epoch/gap/pre-roll; диагностика Piper/Silero | Последний пакет пользователь ещё не проверял; живое AEC не принято |
-| TTS | Silero → Piper → SAPI, общий PCM и per-call token; WinRT TTS удалён | Новый bounded streaming и fade-out не реализованы; применение Silero rate проверить |
+| TTS | auto: Silero → Piper → SAPI; явно — облачный `fish` (Fish Audio, ключ в DPAPI `fish_api_key`, WAV 24 кГц, голоса `anastasia` и ещё 5 русских); общий PCM и per-call token; WinRT TTS удалён | Звук Fish через колонки и смена голосов в GUI не проверены (живой синтез API — да); новый bounded streaming и fade-out не реализованы; применение Silero rate проверить |
 | GUI/команды | Flet, Главная/Диалог/редактор/звук/профиль/настройки, typed static steps и уточнения | Целевая Windows UI/DPI/tray/audio-приёмка остаётся |
 | Память | JSON, ограниченный контекст, опциональный local RAG/Observer | SQLite/SQLCipher/DPAPI, целевые embeddings и контролируемое обучение по R4 |
 | Целевая архитектура | Рабочие внутренние модули и существующий pipeline | voice_core/Event Bus/SDK/биометрия/Trust/новый GUI/router — план R2–R6 |

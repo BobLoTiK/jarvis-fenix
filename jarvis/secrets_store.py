@@ -34,6 +34,7 @@ from pathlib import Path
 log = logging.getLogger("jarvis.secrets_store")
 
 CLOUD_LLM_KEY = "cloud_llm_key"
+FISH_API_KEY = "fish_api_key"
 
 # Энтропия DPAPI: тот же пользователь, но другое приложение — уже не расшифрует.
 _ENTROPY = b"Phoenix/cloud-llm/v1"

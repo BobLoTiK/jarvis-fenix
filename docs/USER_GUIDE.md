@@ -884,14 +884,18 @@ LLM: «запиши цель …», «какие цели», «закрой це
 <a id="voices"></a>
 ## 🎙 Голоса
 
-Движок выбирается через `"tts_backend"` (`auto` → Silero → Piper → WinRT → SAPI).
+Движок выбирается через `"tts_backend"` (`auto` → Silero → Piper → SAPI; `fish`
+только явным выбором). `fish` — облачная озвучка Fish Audio: текст ответа
+уходит на `api.fish.audio`, поэтому в `auto` движок не входит. API-ключ лежит
+только в хранилище секретов Windows (DPAPI, имя `fish_api_key`), не в
+`config.json`; без ключа движок не считается доступным.
 
 | Движок | Голоса |
 |---|---|
 | Silero | `aidar`, `baya`, `kseniya`, `xenia`, `eugene` |
 | Piper | `ruslan`, `dmitri`, `irina`, `denis` |
-| WinRT | `Pavel`, `Irina` |
 | SAPI | зависит от системы |
+| Fish Audio (облако) | `anastasia`, `young_female`, `female_voice`, `girl`, `molly`, `zhensky` (русские женские; голос — `reference_id` из библиотеки Fish, сырой 32-hex тоже принимается) |
 
 - «смени голос на Ирину» / «какой голос» / «какие голоса».
 - Во вкладке **Голос и звук** — движок, голос, скорость и **Послушать голос**.
