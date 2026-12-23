@@ -22,7 +22,7 @@ _BACKEND_HINT = {
     "piper":  "Piper: ruslan, dmitri, irina, denis",
     "silero": "Silero: aidar, baya, kseniya, xenia, eugene",
     "sapi":   "SAPI: зависит от системы",
-    "fish":   "Fish Audio: anastasia, molly, zhensky",
+    "fish":   "Fish Audio: anastasia, molly, zhensky, jarvis",
 }
 
 
@@ -47,9 +47,10 @@ _VOICE_ALIASES = {
     "евгений": "eugene", "евгения": "eugene",
     # SAPI (системные голоса Windows, ключи с заглавной)
     "павел": "pavel", "павла": "pavel",
-    # Fish Audio (русские женские голоса из библиотеки)
+    # Fish Audio (русские женские голоса из библиотеки + мужской Jarvis)
     "анастасия": "anastasia", "анастасию": "anastasia",
     "молли": "molly",
+    "джарвис": "jarvis",
 }
 
 
@@ -85,6 +86,7 @@ _FALLBACK_VOICES = {
         "anastasia": "Анастасия — русский женский (Fish Audio)",
         "molly": "Молли",
         "zhensky": "Женский",
+        "jarvis": "Jarvis — спокойный мужской (Fish Audio)",
     },
 }
 

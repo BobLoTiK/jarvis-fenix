@@ -36,15 +36,15 @@ _REFERENCE_RE = re.compile(r"^[0-9a-f]{32}$")
 class FishEngine(BaseEngine):
     name = "fish"
 
-    #: Голоса «на прослушивание» из библиотеки Fish Audio (русские женские).
-    #: Оставлены только прошедшие живое прослушивание 23.12.2026:
-    #: 1 Анастасия, 5 Молли, 6 Женский; young_female/female_voice/girl
-    #: не понравились и убраны из выбора. Сырой reference_id (32 hex)
-    #: всё ещё принимается — библиотека Fish этим списком не ограничена.
+    #: Голоса, прошедшие живое прослушивание пользователем 23.12.2026:
+    #: женские — 1 Анастасия, 5 Молли, 6 Женский; мужской — 8 Jarvis
+    #: («джарвиса оставляй»). Остальные прослушанные голоса не понравились
+    #: и в выбор не входят; сырой reference_id (32 hex) всё ещё принимается.
     voices = {
         "anastasia": "Анастасия — русский женский (Fish Audio)",
         "molly": "Молли",
         "zhensky": "Женский",
+        "jarvis": "Jarvis — спокойный мужской (Fish Audio)",
     }
 
     #: Ключ голоса → reference_id из библиотеки Fish Audio.
@@ -52,6 +52,7 @@ class FishEngine(BaseEngine):
         "anastasia": "ef7303ce0aaa4ffeb518b86afb6c5c9c",
         "molly": "036fa03501204feeace433d2a0f46bcf",
         "zhensky": "b8eb94494a8f4f698201f5d14f70f535",
+        "jarvis": "bcc0c8f4345b413e81177a07d0212f71",
     }
 
     default_quality = "medium"
