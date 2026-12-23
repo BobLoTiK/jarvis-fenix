@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=2cba5ac07c469495` · режим `lean` · файлов `458` · строк `87522` · источник `4044 КБ`
+`sha256=a0a95726f54dcd51` · режим `lean` · файлов `458` · строк `87542` · источник `4047 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -39,7 +39,7 @@ portable preflight не считается подтверждением Windows 
 |---|---|---|
 | Запуск Windows | Bootstrap Python/Ollama, VC++/HTTPS/Flet preparation, TTS readiness и Whisper CPU fallback | Чистая установка/новые EXE/Setup; полный GUI-readiness handshake ещё не реализован |
 | Аудио | Optional Piper AEC3, bounded capture worker/epoch/gap/pre-roll; диагностика Piper/Silero | Последний пакет пользователь ещё не проверял; живое AEC не принято |
-| TTS | auto: Silero → Piper → SAPI; явно — облачный `fish` (Fish Audio, ключ в DPAPI `fish_api_key`, WAV 24 кГц, голоса `anastasia` и ещё 5 русских); общий PCM и per-call token; WinRT TTS удалён | Звук Fish через колонки и смена голосов в GUI не проверены (живой синтез API — да); новый bounded streaming и fade-out не реализованы; применение Silero rate проверить |
+| TTS | auto: Silero → Piper → SAPI; явно — облачный `fish` (Fish Audio, ключ в DPAPI `fish_api_key`, WAV 24 кГц, голоса `anastasia`, `molly`, `zhensky` — отобраны на слух 23.12); общий PCM и per-call token; WinRT TTS удалён | Звук Fish через колонки прослушан 23.12 (скрипт, не GUI-проба); смена голоса в GUI и обычный ответ Феникса голосом Fish не проверены; новый bounded streaming и fade-out не реализованы; применение Silero rate проверить |
 | GUI/команды | Flet, Главная/Диалог/редактор/звук/профиль/настройки, typed static steps и уточнения | Целевая Windows UI/DPI/tray/audio-приёмка остаётся |
 | Память | JSON, ограниченный контекст, опциональный local RAG/Observer | SQLite/SQLCipher/DPAPI, целевые embeddings и контролируемое обучение по R4 |
 | Целевая архитектура | Рабочие внутренние модули и существующий pipeline | voice_core/Event Bus/SDK/биометрия/Trust/новый GUI/router — план R2–R6 |
@@ -731,11 +731,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (628 стр)
+│   ├── HANDOFF_VALIDATION.md  (639 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (711 стр)
+│   ├── NEXT_STEPS.md  (726 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -938,7 +938,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── __init__.py  (12 стр)
 │   │   ├── base.py  (73 стр)
 │   │   ├── factory.py  (191 стр)
-│   │   ├── fish.py  (253 стр)
+│   │   ├── fish.py  (251 стр)
 │   │   ├── piper.py  (244 стр)
 │   │   ├── sapi.py  (180 стр)
 │   │   ├── silero.py  (244 стр)
@@ -947,7 +947,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── updater.py  (790 стр)
 │   ├── vad.py  (584 стр)
 │   ├── vectormem.py  (788 стр)
-│   ├── voices.py  (228 стр)
+│   ├── voices.py  (224 стр)
 │   ├── weather.py  (400 стр)
 ├── jarvis-fenix.code-workspace  (8 стр)
 ├── launcher.py  (853 стр)
@@ -7912,7 +7912,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/tts_engines/__init__.py` | 12 | code | TTS-движки Феникса — абстракция над Piper, Silero, SAPI. |
 | `jarvis/tts_engines/base.py` | 73 | code | Базовый класс TTS-движка. |
 | `jarvis/tts_engines/factory.py` | 191 | code | Фабрика TTS-движков. |
-| `jarvis/tts_engines/fish.py` | 253 | code | Fish Audio — облачный TTS (api.fish.audio/v1/tts). |
+| `jarvis/tts_engines/fish.py` | 251 | code | Fish Audio — облачный TTS (api.fish.audio/v1/tts). |
 | `jarvis/tts_engines/piper.py` | 244 | code | Piper TTS — быстрый, ~60 МБ, 4 голоса для русского. |
 | `jarvis/tts_engines/sapi.py` | 180 | code | Windows SAPI: all pyttsx3/COM calls belong to one dedicated thread. |
 | `jarvis/tts_engines/silero.py` | 244 | code | Silero TTS v5_5 — русский голос, ~150 МБ, требует PyTorch. |
@@ -7921,7 +7921,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/updater.py` | 790 | code | Обновление Феникса с GitHub Releases: проверка, скачивание, помощник у |
 | `jarvis/vad.py` | 584 | code | Silero VAD — детекция речи в аудио-потоке с адаптивным порогом. |
 | `jarvis/vectormem.py` | 788 | code | Векторная память фактов (RAG) — на профиль. |
-| `jarvis/voices.py` | 228 | code | Управление голосами TTS — работает через tts_engines. |
+| `jarvis/voices.py` | 224 | code | Управление голосами TTS — работает через tts_engines. |
 | `jarvis/weather.py` | 400 | code | Погода и курс валют. |
 | `scripts/__init__.py` | 7 | code | Пакет scripts: утилиты разработчика. |
 | `scripts/audio_regression.py` | 11 | code | Run optional local audio regression tools; ordinary pytest never loads |
@@ -40836,11 +40836,12 @@ class FishEngine(BaseEngine):
     name = "fish"
 
     #: Голоса «на прослушивание» из библиотеки Fish Audio (русские женские).
+    #: Оставлены только прошедшие живое прослушивание 23.12.2026:
+    #: 1 Анастасия, 5 Молли, 6 Женский; young_female/female_voice/girl
+    #: не понравились и убраны из выбора. Сырой reference_id (32 hex)
+    #: всё ещё принимается — библиотека Fish этим списком не ограничена.
     voices = {
         "anastasia": "Анастасия — русский женский (Fish Audio)",
-        "young_female": "Молодой женский голос",
-        "female_voice": "Женский голос",
-        "girl": "Девушка",
         "molly": "Молли",
         "zhensky": "Женский",
     }
@@ -40848,9 +40849,6 @@ class FishEngine(BaseEngine):
     #: Ключ голоса → reference_id из библиотеки Fish Audio.
     VOICE_IDS = {
         "anastasia": "ef7303ce0aaa4ffeb518b86afb6c5c9c",
-        "young_female": "d567e990d9ad433892ed15ecfd70ce54",
-        "female_voice": "aa615eaff73f417e91cfbb4ea0e42df8",
-        "girl": "0786b17418a146dfa037e87e5f112953",
         "molly": "036fa03501204feeace433d2a0f46bcf",
         "zhensky": "b8eb94494a8f4f698201f5d14f70f535",
     }
@@ -44724,7 +44722,7 @@ _BACKEND_HINT = {
     "piper":  "Piper: ruslan, dmitri, irina, denis",
     "silero": "Silero: aidar, baya, kseniya, xenia, eugene",
     "sapi":   "SAPI: зависит от системы",
-    "fish":   "Fish Audio: anastasia, young_female, female_voice, girl, molly, zhensky",
+    "fish":   "Fish Audio: anastasia, molly, zhensky",
 }
 
 
@@ -44752,7 +44750,6 @@ _VOICE_ALIASES = {
     # Fish Audio (русские женские голоса из библиотеки)
     "анастасия": "anastasia", "анастасию": "anastasia",
     "молли": "molly",
-    "девушка": "girl",
 }
 
 
@@ -44783,9 +44780,6 @@ _FALLBACK_VOICES = {
     "sapi": {"auto": "Авто"},
     "fish": {
         "anastasia": "Анастасия — русский женский (Fish Audio)",
-        "young_female": "Молодой женский голос",
-        "female_voice": "Женский голос",
-        "girl": "Девушка",
         "molly": "Молли",
         "zhensky": "Женский",
     },
@@ -58160,9 +58154,9 @@ def _engine(monkeypatch, key=KEY):
 
 def test_fish_declares_russian_voices():
     assert FishEngine.name == "fish"
-    assert "anastasia" in FishEngine.voices
+    assert set(FishEngine.voices) == {"anastasia", "molly", "zhensky"}
     assert FishEngine.VOICE_IDS["anastasia"] == "ef7303ce0aaa4ffeb518b86afb6c5c9c"
-    assert set(FishEngine.VOICE_IDS) <= set(FishEngine.voices)
+    assert set(FishEngine.VOICE_IDS) == set(FishEngine.voices)
     for ref in FishEngine.VOICE_IDS.values():
         assert len(ref) == 32 and all(c in "0123456789abcdef" for c in ref)
 

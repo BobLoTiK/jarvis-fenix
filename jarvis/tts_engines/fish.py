@@ -37,11 +37,12 @@ class FishEngine(BaseEngine):
     name = "fish"
 
     #: Голоса «на прослушивание» из библиотеки Fish Audio (русские женские).
+    #: Оставлены только прошедшие живое прослушивание 23.12.2026:
+    #: 1 Анастасия, 5 Молли, 6 Женский; young_female/female_voice/girl
+    #: не понравились и убраны из выбора. Сырой reference_id (32 hex)
+    #: всё ещё принимается — библиотека Fish этим списком не ограничена.
     voices = {
         "anastasia": "Анастасия — русский женский (Fish Audio)",
-        "young_female": "Молодой женский голос",
-        "female_voice": "Женский голос",
-        "girl": "Девушка",
         "molly": "Молли",
         "zhensky": "Женский",
     }
@@ -49,9 +50,6 @@ class FishEngine(BaseEngine):
     #: Ключ голоса → reference_id из библиотеки Fish Audio.
     VOICE_IDS = {
         "anastasia": "ef7303ce0aaa4ffeb518b86afb6c5c9c",
-        "young_female": "d567e990d9ad433892ed15ecfd70ce54",
-        "female_voice": "aa615eaff73f417e91cfbb4ea0e42df8",
-        "girl": "0786b17418a146dfa037e87e5f112953",
         "molly": "036fa03501204feeace433d2a0f46bcf",
         "zhensky": "b8eb94494a8f4f698201f5d14f70f535",
     }

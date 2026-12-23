@@ -55,9 +55,9 @@ def _engine(monkeypatch, key=KEY):
 
 def test_fish_declares_russian_voices():
     assert FishEngine.name == "fish"
-    assert "anastasia" in FishEngine.voices
+    assert set(FishEngine.voices) == {"anastasia", "molly", "zhensky"}
     assert FishEngine.VOICE_IDS["anastasia"] == "ef7303ce0aaa4ffeb518b86afb6c5c9c"
-    assert set(FishEngine.VOICE_IDS) <= set(FishEngine.voices)
+    assert set(FishEngine.VOICE_IDS) == set(FishEngine.voices)
     for ref in FishEngine.VOICE_IDS.values():
         assert len(ref) == 32 and all(c in "0123456789abcdef" for c in ref)
 

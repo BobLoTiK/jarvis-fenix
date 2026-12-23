@@ -22,7 +22,7 @@ _BACKEND_HINT = {
     "piper":  "Piper: ruslan, dmitri, irina, denis",
     "silero": "Silero: aidar, baya, kseniya, xenia, eugene",
     "sapi":   "SAPI: зависит от системы",
-    "fish":   "Fish Audio: anastasia, young_female, female_voice, girl, molly, zhensky",
+    "fish":   "Fish Audio: anastasia, molly, zhensky",
 }
 
 
@@ -50,7 +50,6 @@ _VOICE_ALIASES = {
     # Fish Audio (русские женские голоса из библиотеки)
     "анастасия": "anastasia", "анастасию": "anastasia",
     "молли": "molly",
-    "девушка": "girl",
 }
 
 
@@ -84,9 +83,6 @@ _FALLBACK_VOICES = {
     "sapi": {"auto": "Авто"},
     "fish": {
         "anastasia": "Анастасия — русский женский (Fish Audio)",
-        "young_female": "Молодой женский голос",
-        "female_voice": "Женский голос",
-        "girl": "Девушка",
         "molly": "Молли",
         "zhensky": "Женский",
     },
