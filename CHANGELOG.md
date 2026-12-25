@@ -39,6 +39,23 @@
   оставил `jarvis` («Jarvis» — спокойный мужской), остальные 7 не понравились.
   `jarvis` добавлен в `FishEngine.voices`/`VOICE_IDS`, алиас «джарвис» и
   подсказки в `voices.py`; остальные мужские ID сохранены в `docs/NEXT_STEPS.md`.
+- 23.12.2026 (ночь, подготовка демо): `FishEngine._post` повторяет сетевые
+  сбои до 3 попыток (паузы 0.6/1.4 с; HTTP-ошибки не повторяются) — Fish рвёт
+  соединение с WinError 10054; тесты `test_fish_network_error_retries_then_succeeds`
+  и проверка числа попыток (18 тестов Fish). В «Движки» добавлена карточка
+  `fish` (`engines.fish_info`: ключ в DPAPI, голос из конфига, ничего не
+  скачивает); `test_engines.py` обновлён. Написаны `docs/SYSTEM_REQUIREMENTS.md`
+  (замеры текущего ПК и профили) и `docs/MANAGER_DEMO.md` (демо, бесплатные
+  облачные маршруты, запасные пути); в `docs/CLOUD_LLM.md` — проверка
+  Pollinations/Coarena/LLM7 на 23.12.
+- 25.12.2026 (ночной прогон): выяснилось, почему `config.json` снова и снова
+  становился `piper/ruslan` — `tests/test_intents.py` и `tests/stress_intents.py`
+  работали с реальным `%APPDATA%\Phoenix\config.json` (тесты смены голоса и
+  настроек сохраняли его) и `check_all.py` сбрасывал выбор пользователя.
+  Оба раннера теперь изолируют `APPDATA` во временном каталоге до первого
+  обращения к `jarvis.paths` (`isolate_user_dir`); прогон проверен — после
+  intents/stress и полного `check_all.py` конфиг остаётся `fish/anastasia`.
+  Голос возвращён через `config_manager.update`.
 
 Шесть вертикальных срезов из очереди заимствований
 ([NEXT_STEPS §0в](docs/NEXT_STEPS.md)): шина событий, типизированные

@@ -312,6 +312,30 @@ def sapi_info(config=None) -> EngineInfo:
         hint="Системный голос Windows: скачивать нечего.")
 
 
+def fish_info(config=None) -> EngineInfo:
+    """Fish Audio: состояние по наличию ключа в DPAPI (сеть не трогаем)."""
+    try:
+        from jarvis.tts_engines.fish import FishEngine
+        has_key = bool(FishEngine.probe_available())
+    except Exception:
+        has_key = False
+    voice = "anastasia"
+    if config is not None:
+        try:
+            voice = str(config.get("tts_voice") or voice)
+        except Exception:
+            pass
+    active = active_tts_engine(config) == "fish"
+    return EngineInfo(
+        "fish", GROUP_TTS, "Fish Audio (облако)",
+        "Облачный синтез из библиотеки Fish Audio; ключ в DPAPI, модель не скачивается.",
+        has_key, active,
+        (f"Ключ в DPAPI (fish_api_key), голос: {voice}." if has_key
+         else "Ключа fish_api_key нет в хранилище секретов."),
+        installable=False,
+        hint="Ключ хранится в DPAPI (fish_api_key); в auto движок не входит.")
+
+
 def ollama_info(config=None, names: list[str] | None = None) -> EngineInfo:
     model = "qwen2.5:7b-instruct"
     url = "http://127.0.0.1:11434"
@@ -377,7 +401,7 @@ def catalog(config=None, *, ollama_names: list[str] | None = None) -> list[Engin
     return [
         vad_info(config), vosk_info(config), whisper_info(config),
         piper_info(config), silero_info(config), sapi_info(config),
-        ollama_info(config, ollama_names), cloud_info(config),
+        fish_info(config), ollama_info(config, ollama_names), cloud_info(config),
     ]
 
 

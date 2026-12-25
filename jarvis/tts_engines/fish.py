@@ -15,6 +15,7 @@ WAV 24 кГц mono PCM16 отдаётся в общий WAV-путь (play_wav):
 import json
 import logging
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -26,6 +27,11 @@ API_URL = "https://api.fish.audio/v1/tts"
 DEFAULT_MODEL = "s3-pro-free"
 SAMPLE_RATE = 24000
 TIMEOUT_SEC = 30.0
+#: Fish периодически рвёт соединение на TLS/чтении (WinError 10054, таймаут
+#: handshake): 23.12.2026 из 8 запросов подряд прошёл 1. Повторяем только
+#: сетевые сбои; HTTP-ошибки (401/402/5xx) не повторяем и не ждём.
+_NET_ATTEMPTS = 3
+_RETRY_PAUSES = (0.6, 1.4)
 _MAX_RESPONSE_BYTES = 12 * 1024 * 1024
 _MAX_TEXT_CHARS = 1500
 
@@ -144,27 +150,40 @@ class FishEngine(BaseEngine):
 
     def _post(self, url, headers, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        request = urllib.request.Request(url, data=body, headers=headers, method="POST")
-        try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as response:
-                content_type = str(response.headers.get("Content-Type") or "")
-                data = response.read(_MAX_RESPONSE_BYTES + 1)
-        except urllib.error.HTTPError as exc:
+        last_exc = None
+        for attempt in range(_NET_ATTEMPTS):
+            request = urllib.request.Request(url, data=body, headers=headers, method="POST")
             try:
-                detail = exc.read(600).decode("utf-8", "replace")
-            except Exception:
-                detail = ""
-            raise RuntimeError(
-                f"Fish TTS: HTTP {exc.code}. Проверьте ключ, модель и баланс."
-                f" Ответ: {detail[:200]}"
-            ) from None
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise RuntimeError(
-                f"Fish TTS: сеть недоступна ({type(exc).__name__}: {exc})."
-            ) from None
-        if len(data) > _MAX_RESPONSE_BYTES:
-            raise RuntimeError("Fish TTS: ответ больше допустимого размера")
-        return data, content_type
+                with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as response:
+                    content_type = str(response.headers.get("Content-Type") or "")
+                    data = response.read(_MAX_RESPONSE_BYTES + 1)
+            except urllib.error.HTTPError as exc:
+                try:
+                    detail = exc.read(600).decode("utf-8", "replace")
+                except Exception:
+                    detail = ""
+                raise RuntimeError(
+                    f"Fish TTS: HTTP {exc.code}. Проверьте ключ, модель и баланс."
+                    f" Ответ: {detail[:200]}"
+                ) from None
+            except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                last_exc = exc
+                if attempt + 1 < _NET_ATTEMPTS:
+                    pause = _RETRY_PAUSES[min(attempt, len(_RETRY_PAUSES) - 1)]
+                    log.warning(
+                        "Fish TTS: сетевой сбой (%s), повтор %d/%d через %.1f с",
+                        type(exc).__name__, attempt + 2, _NET_ATTEMPTS, pause,
+                    )
+                    time.sleep(pause)
+                    continue
+                raise RuntimeError(
+                    f"Fish TTS: сеть недоступна ({type(exc).__name__}: {exc})."
+                ) from None
+            if len(data) > _MAX_RESPONSE_BYTES:
+                raise RuntimeError("Fish TTS: ответ больше допустимого размера")
+            return data, content_type
+        # Сюда не попадаем: цикл всегда выходит через return или raise.
+        raise RuntimeError(f"Fish TTS: сеть недоступна ({last_exc})")
 
     @staticmethod
     def _repair_wav(data, content_type):

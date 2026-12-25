@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=feb09784e1e02a6d` · режим `lean` · файлов `458` · строк `87562` · источник `4049 КБ`
+`sha256=659828ff863606e9` · режим `lean` · файлов `460` · строк `87969` · источник `4081 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -39,7 +39,7 @@ portable preflight не считается подтверждением Windows 
 |---|---|---|
 | Запуск Windows | Bootstrap Python/Ollama, VC++/HTTPS/Flet preparation, TTS readiness и Whisper CPU fallback | Чистая установка/новые EXE/Setup; полный GUI-readiness handshake ещё не реализован |
 | Аудио | Optional Piper AEC3, bounded capture worker/epoch/gap/pre-roll; диагностика Piper/Silero | Последний пакет пользователь ещё не проверял; живое AEC не принято |
-| TTS | auto: Silero → Piper → SAPI; явно — облачный `fish` (Fish Audio, ключ в DPAPI `fish_api_key`, WAV 24 кГц, голоса `anastasia`, `molly`, `zhensky`, мужской `jarvis` — отобраны на слух 23.12); общий PCM и per-call token; WinRT TTS удалён | Звук Fish через колонки прослушан 23.12 (скрипт, не GUI-проба); смена голоса в GUI и обычный ответ Феникса голосом Fish не проверены; API Fish рвёт соединения — нужны повторы; новый bounded streaming и fade-out не реализованы; применение Silero rate проверить |
+| TTS | auto: Silero → Piper → SAPI; явно — облачный `fish` (Fish Audio, ключ в DPAPI `fish_api_key`, WAV 24 кГц, голоса `anastasia`, `molly`, `zhensky`, мужской `jarvis` — отобраны на слух 23.12); в `_post` 3 попытки на сетевые сбои (паузы 0.6/1.4 с), HTTP-ошибки без повторов; карточка `fish` в «Движках» (`engines.fish_info`); общий PCM и per-call token; WinRT TTS удалён | Звук Fish через колонки прослушан 23.12 (скрипт, не GUI-проба); смена голоса в GUI и обычный ответ Феникса голосом Fish не проверены; headless `Speaker.speak_stream` с Fish/Jarvis проверен 23.12 (2 фразы, звук перехвачен); новый bounded streaming и fade-out не реализованы; применение Silero rate проверить |
 | GUI/команды | Flet, Главная/Диалог/редактор/звук/профиль/настройки, typed static steps и уточнения | Целевая Windows UI/DPI/tray/audio-приёмка остаётся |
 | Память | JSON, ограниченный контекст, опциональный local RAG/Observer | SQLite/SQLCipher/DPAPI, целевые embeddings и контролируемое обучение по R4 |
 | Целевая архитектура | Рабочие внутренние модули и существующий pipeline | voice_core/Event Bus/SDK/биометрия/Trust/новый GUI/router — план R2–R6 |
@@ -719,7 +719,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── AEC_SAMPLE_ALIGNMENT_UPDATE.md  (55 стр)
 │   ├── BOOTSTRAP_PYTHON_OLLAMA_UPDATE.md  (119 стр)
 │   ├── BOOTSTRAP_WINDOW_UPDATE.md  (50 стр)
-│   ├── CLOUD_LLM.md  (140 стр)
+│   ├── CLOUD_LLM.md  (162 стр)
 │   ├── FULL_NUITKA_BUILD.md  (293 стр)
 │   ├── GUI_HOME_ACTION_RING.md  (45 стр)
 │   ├── GUI_HOME_UPDATE.md  (47 стр)
@@ -731,17 +731,18 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (653 стр)
+│   ├── HANDOFF_VALIDATION.md  (694 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
 │   ├── INSTALLER_UPDATE.md  (47 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
-│   ├── NEXT_STEPS.md  (728 стр)
+│   ├── MANAGER_DEMO.md  (115 стр)
+│   ├── NEXT_STEPS.md  (743 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
 │   ├── PHOENIX_JASTIN_RECONCILIATION.md  (270 стр)
 │   ├── PYTHON_BOOTSTRAP_TLS_FIX.md  (98 стр)
-│   ├── README.md  (67 стр)
+│   ├── README.md  (69 стр)
 │   ├── reference/
 │   │   ├── README.md  (20 стр)
 │   ├── releases/
@@ -751,6 +752,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── v2.1.3.md  (90 стр)
 │   │   ├── v2.2.0.md  (103 стр)
 │   ├── REVIEW_FIXES.md  (68 стр)
+│   ├── SYSTEM_REQUIREMENTS.md  (98 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
 │   ├── USER_GUIDE.md  (1452 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
@@ -814,7 +816,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── echo.py  (512 стр)
 │   ├── echo_loopback.py  (178 стр)
 │   ├── echo_trace.py  (229 стр)
-│   ├── engines.py  (533 стр)
+│   ├── engines.py  (557 стр)
 │   ├── eventbus.py  (346 стр)
 │   ├── fact_gate.py  (240 стр)
 │   ├── files.py  (109 стр)
@@ -938,7 +940,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── __init__.py  (12 стр)
 │   │   ├── base.py  (73 стр)
 │   │   ├── factory.py  (191 стр)
-│   │   ├── fish.py  (252 стр)
+│   │   ├── fish.py  (271 стр)
 │   │   ├── piper.py  (244 стр)
 │   │   ├── sapi.py  (180 стр)
 │   │   ├── silero.py  (244 стр)
@@ -968,7 +970,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 ├── PROJECT.md  (655 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
-├── README.md  (332 стр)
+├── README.md  (333 стр)
 ├── requirements-aec.txt  (3 стр)
 ├── requirements-ci.txt  (40 стр)
 ├── requirements-dev.txt  (20 стр)
@@ -1027,7 +1029,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── vad_debug.py  (61 стр)
 │   │   ├── vad_live.py  (41 стр)
 │   ├── README.md  (665 стр)
-│   ├── stress_intents.py  (552 стр)
+│   ├── stress_intents.py  (553 стр)
 │   ├── test_access.py  (213 стр)
 │   ├── test_actions_brightness.py  (61 стр)
 │   ├── test_aec_backend.py  (57 стр)
@@ -1065,14 +1067,14 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_echo_multibackend.py  (162 стр)
 │   ├── test_echo_trace.py  (264 стр)
 │   ├── test_engine_probe.py  (103 стр)
-│   ├── test_engines.py  (253 стр)
+│   ├── test_engines.py  (271 стр)
 │   ├── test_eventbus.py  (317 стр)
 │   ├── test_execute_honesty.py  (75 стр)
 │   ├── test_execute_taint.py  (97 стр)
 │   ├── test_exit_watchdog.py  (35 стр)
 │   ├── test_fact_gate.py  (193 стр)
 │   ├── test_fast_registry.py  (79 стр)
-│   ├── test_fish_tts.py  (260 стр)
+│   ├── test_fish_tts.py  (287 стр)
 │   ├── test_git_hygiene.py  (348 стр)
 │   ├── test_goals.py  (352 стр)
 │   ├── test_goals_pipeline.py  (109 стр)
@@ -1098,7 +1100,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_gui_widgets.py  (259 стр)
 │   ├── test_gui_wiring.py  (591 стр)
 │   ├── test_history_search.py  (268 стр)
-│   ├── test_intents.py  (487 стр)
+│   ├── test_intents.py  (511 стр)
 │   ├── test_launcher_download.py  (233 стр)
 │   ├── test_launcher_ollama.py  (400 стр)
 │   ├── test_launcher_runtime.py  (122 стр)
@@ -1719,9 +1721,10 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def piper_info(config=None)
   def silero_info(config=None)
   def sapi_info(config=None)
+  def fish_info(config=None)
   def ollama_info(config=None, names: list[str] | None=None)
   def cloud_info(config=None)
-  def catalog(config=None, *, ollama_names: list[str] | None=None) -> [vad_info(config), vosk_info(config), whisper_info(config), piper_info(config), silero_info(config), sapi_info(config), ollama_info(config, ollama_names), cloud_info(config)]
+  def catalog(config=None, *, ollama_names: list[str] | None=None) -> [vad_info(config), vosk_info(config), whisper_info(config), piper_info(config), silero_info(config), sapi_info(config), fish_info(config), ollama_info(config, ollama_names), cloud_info(config)]
   class _NoRedirect(urllib.request.HTTPRedirectHandler)
     def redirect_request(self, req, fp, code, msg, headers, newurl)
   def local_ollama_url(url: str)
@@ -3529,6 +3532,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   DEFAULT_MODEL = ...
   SAMPLE_RATE = ...
   TIMEOUT_SEC = ...
+  _NET_ATTEMPTS = ...
+  _RETRY_PAUSES = ...
   _MAX_RESPONSE_BYTES = ...
   _MAX_TEXT_CHARS = ...
   _SENTENCE_END = ...
@@ -5126,6 +5131,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_whisper_reports_missing_package(tree, monkeypatch)
   def test_vad_status_uses_found_file(tree, monkeypatch)
   def test_tts_active_follows_config_and_availability(tree, monkeypatch)
+  def test_fish_info_follows_key_and_active_config(tree, monkeypatch)
   def test_piper_cached_only_when_model_and_config_present(tree, monkeypatch)
   def test_ollama_status_needs_server_and_model(tree, monkeypatch)
   def test_cloud_status_needs_key_and_switch(tree, monkeypatch)
@@ -5261,6 +5267,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_fish_rejects_broken_wav(monkeypatch)
   def test_fish_http_error_mentions_status_not_key(monkeypatch)
   def test_fish_network_error(monkeypatch)
+  def test_fish_network_error_retries_then_succeeds(monkeypatch)
   def test_fish_speak_stream_splits_sentences(monkeypatch)
   def test_fish_speak_stream_stops_on_token(monkeypatch)
   def test_factory_registers_fish_and_checks_key(monkeypatch)
@@ -6033,6 +6040,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def no_real_browser()
   def reset_handler_state(handler)
   def run_one(handler, speaker, name, cmd, expected, hooks=None)
+  def isolate_user_dir()
   def main()
 ```
 
@@ -7793,7 +7801,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/echo.py` | 512 | code | Opt-in Piper AEC prototype. No devices, drivers or downloads. |
 | `jarvis/echo_loopback.py` | 178 | code | Эталонный сигнал для AEC, когда звук идёт не через наш PCM (этап 4). |
 | `jarvis/echo_trace.py` | 229 | code | Explicitly opted-in, bounded local AEC trace; never uploads audio. |
-| `jarvis/engines.py` | 533 | code | Каталог движков Феникса: что скачано, что включено и чем доустановить. |
+| `jarvis/engines.py` | 557 | code | Каталог движков Феникса: что скачано, что включено и чем доустановить. |
 | `jarvis/eventbus.py` | 346 | code | Шина событий Феникса — асинхронная, с ограниченной очередью. |
 | `jarvis/fact_gate.py` | 240 | code | Гейт фактов: что из извлечённого моделью можно писать в память Феникса |
 | `jarvis/files.py` | 109 | code | Файлы и папки: открыть, посмотреть содержимое, создать. |
@@ -7912,7 +7920,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/tts_engines/__init__.py` | 12 | code | TTS-движки Феникса — абстракция над Piper, Silero, SAPI. |
 | `jarvis/tts_engines/base.py` | 73 | code | Базовый класс TTS-движка. |
 | `jarvis/tts_engines/factory.py` | 191 | code | Фабрика TTS-движков. |
-| `jarvis/tts_engines/fish.py` | 252 | code | Fish Audio — облачный TTS (api.fish.audio/v1/tts). |
+| `jarvis/tts_engines/fish.py` | 271 | code | Fish Audio — облачный TTS (api.fish.audio/v1/tts). |
 | `jarvis/tts_engines/piper.py` | 244 | code | Piper TTS — быстрый, ~60 МБ, 4 голоса для русского. |
 | `jarvis/tts_engines/sapi.py` | 180 | code | Windows SAPI: all pyttsx3/COM calls belong to one dedicated thread. |
 | `jarvis/tts_engines/silero.py` | 244 | code | Silero TTS v5_5 — русский голос, ~150 МБ, требует PyTorch. |
@@ -7960,7 +7968,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/manual/uia_manual.py` | 61 | code | Ручная проверка UIA в браузере — без хардкода конкретного браузера. |
 | `tests/manual/vad_debug.py` | 61 | code | Отладка Silero VAD — прогон на синтетике. |
 | `tests/manual/vad_live.py` | 41 | code | Живой тест VAD: пишет 5 сек с микрофона, показывает prob. |
-| `tests/stress_intents.py` | 552 | code | Стресс-тест Феникса: ровно 102 разных ситуаций без микрофона и сети. |
+| `tests/stress_intents.py` | 553 | code | Стресс-тест Феникса: ровно 102 разных ситуаций без микрофона и сети. |
 | `tests/test_access.py` | 213 | code | Режим доступа: отказ явный, одинаковый и не обходится повтором. |
 | `tests/test_actions_brightness.py` | 61 | code | Яркость: опрос DDC/CI не должен подвешивать голосовой ответ. |
 | `tests/test_aec_backend.py` | 57 | code | Выбор backend'а AEC: native по умолчанию, честный отказ от webrtc. |
@@ -7998,14 +8006,14 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_echo_multibackend.py` | 162 | code | Diagnostic-only PCM support; normal production backend scope stays unc |
 | `tests/test_echo_trace.py` | 264 | code | Local diagnostic contracts: no devices or external services. |
 | `tests/test_engine_probe.py` | 103 | code | Заглушка движка TTS (factory._probe_engine). |
-| `tests/test_engines.py` | 253 | code | Каталог движков: статусы по файлам/пакетам и установка через явный выз |
+| `tests/test_engines.py` | 271 | code | Каталог движков: статусы по файлам/пакетам и установка через явный выз |
 | `tests/test_eventbus.py` | 317 | code | Тесты шины событий: асинхронность, изоляция подписчиков, переполнение. |
 | `tests/test_execute_honesty.py` | 75 | code | Неудача действия — честный ответ, а не тихий уход в свободный чат. |
 | `tests/test_execute_taint.py` | 97 | code | Стоки действий: секрет в аргументах не доходит до обработчика. |
 | `tests/test_exit_watchdog.py` | 35 | code | «Выход» из трея обязан завершать процесс даже при зависшем Flet. |
 | `tests/test_fact_gate.py` | 193 | code | Тесты гейта фактов: что можно писать в память, а что нельзя. |
 | `tests/test_fast_registry.py` | 79 | code | Тесты реестра быстрых обработчиков: порядок приоритетов — контракт. |
-| `tests/test_fish_tts.py` | 260 | code | Fish Audio TTS: движок, разбор потокового WAV, фабрика, голоса. |
+| `tests/test_fish_tts.py` | 287 | code | Fish Audio TTS: движок, разбор потокового WAV, фабрика, голоса. |
 | `tests/test_git_hygiene.py` | 348 | code | Exercise real temporary Git indexes/hooks; never commit or alter the u |
 | `tests/test_goals.py` | 352 | code | Цели: хранение в профиле и голосовые команды. |
 | `tests/test_goals_pipeline.py` | 109 | code | Цели через настоящий конвейер: реестр быстрых обработчиков, не вызов ф |
@@ -8031,7 +8039,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_gui_widgets.py` | 259 | code | Opt-in layouts, exact task IDs, safe command path, atomic saves and li |
 | `tests/test_gui_wiring.py` | 591 | code | GUI → config: каждый элемент окна реально отсылает изменение. |
 | `tests/test_history_search.py` | 268 | code | Тесты поиска по своей истории разговоров. |
-| `tests/test_intents.py` | 487 | code | Автотест Феникса без микрофона. |
+| `tests/test_intents.py` | 511 | code | Автотест Феникса без микрофона. |
 | `tests/test_launcher_download.py` | 233 | code | Python bootstrap: no network/install in default tests; native Windows  |
 | `tests/test_launcher_ollama.py` | 400 | code | Optional model setup + real loopback HTTP protocol. No models/inferenc |
 | `tests/test_launcher_runtime.py` | 122 | code | Prerequisite contracts: no real downloads, native installer or system  |
@@ -16073,6 +16081,30 @@ def sapi_info(config=None) -> EngineInfo:
         hint="Системный голос Windows: скачивать нечего.")
 
 
+def fish_info(config=None) -> EngineInfo:
+    """Fish Audio: состояние по наличию ключа в DPAPI (сеть не трогаем)."""
+    try:
+        from jarvis.tts_engines.fish import FishEngine
+        has_key = bool(FishEngine.probe_available())
+    except Exception:
+        has_key = False
+    voice = "anastasia"
+    if config is not None:
+        try:
+            voice = str(config.get("tts_voice") or voice)
+        except Exception:
+            pass
+    active = active_tts_engine(config) == "fish"
+    return EngineInfo(
+        "fish", GROUP_TTS, "Fish Audio (облако)",
+        "Облачный синтез из библиотеки Fish Audio; ключ в DPAPI, модель не скачивается.",
+        has_key, active,
+        (f"Ключ в DPAPI (fish_api_key), голос: {voice}." if has_key
+         else "Ключа fish_api_key нет в хранилище секретов."),
+        installable=False,
+        hint="Ключ хранится в DPAPI (fish_api_key); в auto движок не входит.")
+
+
 def ollama_info(config=None, names: list[str] | None = None) -> EngineInfo:
     model = "qwen2.5:7b-instruct"
     url = "http://127.0.0.1:11434"
@@ -16138,7 +16170,7 @@ def catalog(config=None, *, ollama_names: list[str] | None = None) -> list[Engin
     return [
         vad_info(config), vosk_info(config), whisper_info(config),
         piper_info(config), silero_info(config), sapi_info(config),
-        ollama_info(config, ollama_names), cloud_info(config),
+        fish_info(config), ollama_info(config, ollama_names), cloud_info(config),
     ]
 
 
@@ -40814,6 +40846,7 @@ def list_engines() -> list[str]:
 import json
 import logging
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -40825,6 +40858,11 @@ API_URL = "https://api.fish.audio/v1/tts"
 DEFAULT_MODEL = "s3-pro-free"
 SAMPLE_RATE = 24000
 TIMEOUT_SEC = 30.0
+#: Fish периодически рвёт соединение на TLS/чтении (WinError 10054, таймаут
+#: handshake): 23.12.2026 из 8 запросов подряд прошёл 1. Повторяем только
+#: сетевые сбои; HTTP-ошибки (401/402/5xx) не повторяем и не ждём.
+_NET_ATTEMPTS = 3
+_RETRY_PAUSES = (0.6, 1.4)
 _MAX_RESPONSE_BYTES = 12 * 1024 * 1024
 _MAX_TEXT_CHARS = 1500
 
@@ -40943,27 +40981,40 @@ class FishEngine(BaseEngine):
 
     def _post(self, url, headers, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        request = urllib.request.Request(url, data=body, headers=headers, method="POST")
-        try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as response:
-                content_type = str(response.headers.get("Content-Type") or "")
-                data = response.read(_MAX_RESPONSE_BYTES + 1)
-        except urllib.error.HTTPError as exc:
+        last_exc = None
+        for attempt in range(_NET_ATTEMPTS):
+            request = urllib.request.Request(url, data=body, headers=headers, method="POST")
             try:
-                detail = exc.read(600).decode("utf-8", "replace")
-            except Exception:
-                detail = ""
-            raise RuntimeError(
-                f"Fish TTS: HTTP {exc.code}. Проверьте ключ, модель и баланс."
-                f" Ответ: {detail[:200]}"
-            ) from None
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise RuntimeError(
-                f"Fish TTS: сеть недоступна ({type(exc).__name__}: {exc})."
-            ) from None
-        if len(data) > _MAX_RESPONSE_BYTES:
-            raise RuntimeError("Fish TTS: ответ больше допустимого размера")
-        return data, content_type
+                with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as response:
+                    content_type = str(response.headers.get("Content-Type") or "")
+                    data = response.read(_MAX_RESPONSE_BYTES + 1)
+            except urllib.error.HTTPError as exc:
+                try:
+                    detail = exc.read(600).decode("utf-8", "replace")
+                except Exception:
+                    detail = ""
+                raise RuntimeError(
+                    f"Fish TTS: HTTP {exc.code}. Проверьте ключ, модель и баланс."
+                    f" Ответ: {detail[:200]}"
+                ) from None
+            except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                last_exc = exc
+                if attempt + 1 < _NET_ATTEMPTS:
+                    pause = _RETRY_PAUSES[min(attempt, len(_RETRY_PAUSES) - 1)]
+                    log.warning(
+                        "Fish TTS: сетевой сбой (%s), повтор %d/%d через %.1f с",
+                        type(exc).__name__, attempt + 2, _NET_ATTEMPTS, pause,
+                    )
+                    time.sleep(pause)
+                    continue
+                raise RuntimeError(
+                    f"Fish TTS: сеть недоступна ({type(exc).__name__}: {exc})."
+                ) from None
+            if len(data) > _MAX_RESPONSE_BYTES:
+                raise RuntimeError("Fish TTS: ответ больше допустимого размера")
+            return data, content_type
+        # Сюда не попадаем: цикл всегда выходит через return или raise.
+        raise RuntimeError(f"Fish TTS: сеть недоступна ({last_exc})")
 
     @staticmethod
     def _repair_wav(data, content_type):
@@ -49621,7 +49672,7 @@ for _p in (str(BASE_DIR), str(TESTS_DIR)):
 
 # Харнес сборки IntentHandler общий с test_intents.py — не дублируем.
 # no_real_browser — чтобы «открой ютуб» не открывал настоящую вкладку.
-from test_intents import build_handler, no_real_browser  # noqa: E402
+from test_intents import build_handler, isolate_user_dir, no_real_browser  # noqa: E402
 
 LOGS_DIR = BASE_DIR / "logs"
 LOGS_DIR.mkdir(exist_ok=True)
@@ -50007,6 +50058,7 @@ def main() -> None:
     parser.add_argument("--list", action="store_true", dest="list_only",
                         help="Показать список ситуаций и выйти")
     args = parser.parse_args()
+    isolate_user_dir()
 
     # Набор — ровно 102 ситуаций; если кто-то дописал/удалил, узнаем сразу.
     if len(CASES) != EXPECTED_CASES:
@@ -57137,7 +57189,8 @@ def packages_present(monkeypatch):
 def test_catalog_lists_every_group_and_engine(tree):
     items = engines.catalog(Config())
     keys = [item.key for item in items]
-    assert keys == ["vad", "vosk", "whisper", "piper", "silero", "sapi", "ollama", "cloud"]
+    assert keys == ["vad", "vosk", "whisper", "piper", "silero", "sapi", "fish",
+                    "ollama", "cloud"]
     assert {item.group for item in items} == {engines.GROUP_STT, engines.GROUP_TTS,
                                               engines.GROUP_LLM}
 
@@ -57197,6 +57250,23 @@ def test_tts_active_follows_config_and_availability(tree, monkeypatch):
     assert engines.active_tts_engine(Config({"tts_backend": "sapi"})) == "sapi"
     monkeypatch.setattr(engines, "_tts_available", lambda: [])
     assert engines.active_tts_engine(Config()) == ""
+
+
+def test_fish_info_follows_key_and_active_config(tree, monkeypatch):
+    from jarvis.tts_engines.fish import FishEngine
+
+    monkeypatch.setattr(FishEngine, "probe_available", classmethod(lambda cls: True))
+    monkeypatch.setattr(engines, "active_tts_engine", lambda config=None: "fish")
+    info = engines.fish_info(Config({"tts_voice": "jarvis"}))
+    assert info.key == "fish" and info.group == engines.GROUP_TTS
+    assert info.installed and info.active and "jarvis" in info.detail
+    assert info.installable is False
+
+    monkeypatch.setattr(FishEngine, "probe_available", classmethod(lambda cls: False))
+    monkeypatch.setattr(engines, "active_tts_engine", lambda config=None: "sapi")
+    hidden = engines.fish_info(Config({"tts_backend": "fish"}))
+    assert not hidden.installed and not hidden.active
+    assert "fish_api_key" in hidden.detail
 
 
 def test_piper_cached_only_when_model_and_config_present(tree, monkeypatch):
@@ -58256,8 +58326,10 @@ def test_fish_rejects_broken_wav(monkeypatch):
 
 def test_fish_http_error_mentions_status_not_key(monkeypatch):
     engine = _engine(monkeypatch)
+    calls = []
 
     def fake_urlopen(request, timeout=None):
+        calls.append(1)
         raise urllib.error.HTTPError(
             fish.API_URL, 401, "Unauthorized", None,
             io.BytesIO(b'{"message":"invalid api key"}'))
@@ -58268,17 +58340,42 @@ def test_fish_http_error_mentions_status_not_key(monkeypatch):
     text = str(info.value)
     assert "401" in text
     assert KEY not in text
+    assert len(calls) == 1  # HTTP-ошибка не повторяется
 
 
 def test_fish_network_error(monkeypatch):
     engine = _engine(monkeypatch)
+    calls = []
+    pauses = []
 
     def fake_urlopen(request, timeout=None):
+        calls.append(1)
         raise urllib.error.URLError("offline")
 
     monkeypatch.setattr(fish.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(fish.time, "sleep", lambda s: pauses.append(s))
     with pytest.raises(RuntimeError, match="сеть недоступна"):
         engine.synthesize("Текст.")
+    assert len(calls) == fish._NET_ATTEMPTS == 3
+    assert pauses == [0.6, 1.4]
+
+
+def test_fish_network_error_retries_then_succeeds(monkeypatch):
+    engine = _engine(monkeypatch)
+    calls = []
+
+    def fake_urlopen(request, timeout=None):
+        calls.append(1)
+        if len(calls) < 3:
+            raise urllib.error.URLError(
+                "[WinError 10054] Удаленный хост принудительно разорвал соединение")
+        return _FakeResponse(_stream_wav())
+
+    monkeypatch.setattr(fish.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(fish.time, "sleep", lambda s: None)
+    wav_bytes = engine.synthesize("Текст.", "jarvis", 1.15)
+    assert len(calls) == 3
+    assert wav_bytes[:4] == b"RIFF"
 
 
 def test_fish_speak_stream_splits_sentences(monkeypatch):
@@ -60840,7 +60937,7 @@ def test_engines_tab_lists_every_engine_and_is_wired(screen):
     window = screen.window
     assert window._tabs[module.ENGINES_TAB] is screen
     assert [item.key for item in screen.items] == [
-        "vad", "vosk", "whisper", "piper", "silero", "sapi", "ollama", "cloud"]
+        "vad", "vosk", "whisper", "piper", "silero", "sapi", "fish", "ollama", "cloud"]
     assert module.NAV_ITEMS[module.ENGINES_TAB][0] == "Движки"
     assert screen.is_busy() is False
 
@@ -65199,6 +65296,23 @@ def run_one(handler, speaker, name, cmd, expected, hooks=None):
     return r
 
 
+def isolate_user_dir():
+    """Изолирует тестовый прогон от реального config/профиля пользователя. ... [6 строк]"""
+    import os
+    import tempfile
+
+    root = Path(tempfile.mkdtemp(prefix="feniks-intents-"))
+    appdata = root / "Roaming"
+    appdata.mkdir(parents=True, exist_ok=True)
+    os.environ["APPDATA"] = str(appdata)
+    try:
+        from jarvis import paths
+        paths._USER_DIR = None
+    except Exception:
+        pass
+    return root
+
+
 def main():
     parser = argparse.ArgumentParser(description="Автотест Феникса")
     parser.add_argument("--llm", action="store_true",
@@ -65214,6 +65328,7 @@ def main():
     args = parser.parse_args()
 
     setup_logging()
+    isolate_user_dir()
 
     log.info("=" * 70)
     log.info("АВТОТЕСТ ФЕНИКСА")
@@ -83205,7 +83320,7 @@ certifi>=2024.8.30
   - Что не менялось
   - Как собрать и проверить
 
-#### `docs/CLOUD_LLM.md` — 10 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/CLOUD_LLM.md` — 11 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Облачная LLM в Фениксе
   - Как включить
@@ -83217,6 +83332,7 @@ certifi>=2024.8.30
   - Проверка без Ollama (сценарий «чистая машина»)
   - Откат
   - Тесты
+  - Бесплатные маршруты (проверено 23.12.2026)
 
 #### `docs/FULL_NUITKA_BUILD.md` — 12 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -83304,7 +83420,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 33 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 34 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -83322,6 +83438,7 @@ certifi>=2024.8.30
     - Срез 05.12.2026: навыки (№8 очереди §0в)
     - Срез 15.12.2026: живой запуск GUI и doctor без приложения
     - Срез 16.12.2026: озвучка Fish Audio (облако)
+    - Ночь 23.12.2026: подготовка демо — Fish повторы/карточка, требования, бесплатное облако
     - Срез 08.12.2026: аудит-7/8 — гость: погода без записи, режим без смены
     - Срез 08.12.2026: аудит-6 — «Режим доступа и навыки» в настройках
     - Срез 08.12.2026: аудит-5 — doctor видит режим доступа и навыки
@@ -83371,6 +83488,16 @@ certifi>=2024.8.30
   - Копирование тембра по небольшому отрывку
   - Что нужно для выбора
   - Первоисточники
+
+#### `docs/MANAGER_DEMO.md` — 7 заголовков, полный текст не включён (дублирует PROJECT.md)
+
+- Демо для руководителя: голоса, облако, риски
+  - Голоса Fish Audio
+  - Что показывать (10–15 минут)
+  - Бесплатные облачные варианты — что проверено 23.12.2026
+  - План, чтобы демо не сломалось
+  - Известные ограничения (честно)
+  - Чек-лист за день до демо
 
 #### `docs/NEXT_STEPS.md` — 19 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -83481,6 +83608,15 @@ certifi>=2024.8.30
   - Применение архива с заменами
   - Запуск на Windows
   - Проверки
+
+#### `docs/SYSTEM_REQUIREMENTS.md` — 6 заголовков, полный текст не включён (дублирует PROJECT.md)
+
+- Системные требования Феникса
+  - Коротко
+  - Что где лежит и сколько занимает (замеры 23.12.2026)
+  - Три профиля
+  - Текущий ПК пользователя
+  - Что уточнить у руководителя до демо
 
 #### `docs/TTS_LIFECYCLE_FIX.md` — 7 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -83615,4 +83751,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 336, data: 60, doc: 57, pack: 5. Режим `lean`._
+_Итого по категориям — code: 336, data: 60, doc: 59, pack: 5. Режим `lean`._

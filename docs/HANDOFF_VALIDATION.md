@@ -405,6 +405,47 @@ WinError 10054 / таймаут TLS; со 4 попытками и `TIMEOUT_SEC=1
 `config.json` по-прежнему `tts_backend=fish`, `tts_voice=anastasia`:
 голос по умолчанию не менялся, пока пользователь не подтвердил.
 
+### Ночь 23.12.2026: подготовка демо — Fish повторы/карточка, требования, бесплатное облако
+
+- `FishEngine._post`: 3 попытки на сетевые сбои (паузы 0.6 и 1.4 с), HTTP-ошибки
+  (401/402/5xx) сразу без повторов; причина — 23.12 из 8 запросов подряд прошёл
+  1 (WinError 10054 / таймаут TLS). `tests/test_fish_tts.py`: 18 passed, в т.ч.
+  успех с 3-й попытки и ровно 3 попытки с паузами 0.6/1.4.
+- `engines.fish_info` и карточка «Fish Audio (облако)» в «Движках»: installed по
+  ключу в DPAPI, active по конфигу, голос в detail, установка не предлагается;
+  `tests/test_engines.py` — 35 passed вместе с Fish-тестами (каталог теперь
+  `vad, vosk, whisper, piper, silero, sapi, fish, ollama, cloud`).
+- Headless-проверка конвейера озвучки (`build/_diag/fish_speaker_check.py`):
+  `Speaker` с `tts_backend=fish`, `tts_voice=jarvis` поднял движок `fish`,
+  `speak_stream` вернул «Привет, Максим! Это проверка голоса Феникса.», перехват
+  `audio_output.play_wav` получил 2 WAV (50 160 и 86 940 Б) — звук не
+  проигрывался, окно Феникса не запускалось; GUI-путь остаётся не проверенным.
+- Причину возврата конфига в `piper/ruslan` нашли 25.12 (ночной прогон):
+  `tests/test_intents.py` и `tests/stress_intents.py` читали/писали реальный
+  `%APPDATA%\Phoenix\config.json` (команды смены голоса и настроек), поэтому
+  `check_all.py` сбрасывал выбор пользователя. В оба раннера добавлен
+  `isolate_user_dir()` — `APPDATA` подменяется на временный каталог до первого
+  обращения к `jarvis.paths`. Проверено: после intents/stress и полного
+  `check_all.py` в конфиге остаётся `fish/anastasia` (quality medium, rate
+  1.15); голос возвращён через `config_manager.update`.
+- Бесплатные облачные маршруты, живая проверка 23.12: Fish TTS работает (ключ
+  в DPAPI, сбои сети лечатся повторами); Pollinations `openai-fast` без
+  регистрации работает (не-стрим 3.1 с; стрим через `CloudLLM` — 11 чанков за
+  1.4 с после паузы 50 с), но анонимный лимит 1 ответ/45 с на сеть → 402;
+  Coarena-пул жив, но бесплатные модели GPT-6* запрещены по региону RU (400),
+  а `deepseek-v4-1-flash-1017` уходит в платный `grok-4-7` (402); LLM7 — 401.
+- Замеры для требований: Vosk +183 МБ RSS; Whisper large-v3-turbo при загрузке
+  +~2.1 ГБ VRAM (3698 против 1603 МиБ), пик RSS процесса 1,92 ГБ; Ollama
+  `qwen2.5:14b-instruct` — 9,47 ГБ на диске, `size_vram` 8,82 ГБ; HF-кэш 3,0 ГБ;
+  `.venv311` 1,76 ГБ; все модели Ollama 26,3 ГБ. Текущий ПК: Ryzen 5 5600,
+  32 ГБ RAM, RTX 5070 12 ГБ, Win11 Pro 10.0.26100, SSD 1 ТБ (свободно 189 ГБ).
+  Новые документы: [SYSTEM_REQUIREMENTS](SYSTEM_REQUIREMENTS.md),
+  [MANAGER_DEMO](MANAGER_DEMO.md); в [CLOUD_LLM](CLOUD_LLM.md) добавлен раздел о
+  бесплатных маршрутах. Полный прогон `check_all.py` после правок ночи и
+  изоляции раннеров: 4/4 за 146.7 с (2896 passed, 3 skipped, 240 warnings;
+  синтаксис — все 335 файлов), целевой прогон Fish/Engines/GUI-движков —
+  44 passed; конфиг после прогона проверен — `fish/anastasia`.
+
 ### Срез 08.12.2026: аудит-7/8 — гость: погода без записи, режим без смены
 
 `PendingStage` в гостя не пишет `default_city` в профиль (погода

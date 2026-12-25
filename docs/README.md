@@ -22,6 +22,8 @@
 | [NUITKA_BUILD](NUITKA_BUILD.md) · [FULL_NUITKA_BUILD](FULL_NUITKA_BUILD.md) | автономная сборка Nuitka |
 | [WINDOWS_STARTUP_RELIABILITY](WINDOWS_STARTUP_RELIABILITY.md) | надёжность запуска на Windows |
 | [ACCEPTANCE_CHECKLIST](ACCEPTANCE_CHECKLIST.md) | чек-лист приёмки сборки |
+| [SYSTEM_REQUIREMENTS](SYSTEM_REQUIREMENTS.md) | системные требования и замеры текущего ПК |
+| [MANAGER_DEMO](MANAGER_DEMO.md) | демо для руководителя: голоса, бесплатное облако, запасные пути |
 
 ## Интерфейс
 

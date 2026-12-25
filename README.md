@@ -49,6 +49,7 @@
 
 **Windows 10/11 x64 · Python 3.11.9 · без обязательной NVIDIA.**
 Микрофон нужен для голоса; текстом можно пользоваться и без него.
+Подробные требования и замеры — в [SYSTEM_REQUIREMENTS](docs/SYSTEM_REQUIREMENTS.md).
 
 1. **Скачай установщик** из [Releases](https://github.com/BobLoTiK/jarvis-fenix/releases):
    - `Feniks_Fast_Setup_2.2.0.exe` — **~310 МБ**, автономно: свой Python и библиотеки внутри;

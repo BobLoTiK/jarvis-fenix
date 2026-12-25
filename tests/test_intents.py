@@ -389,6 +389,29 @@ def run_one(handler, speaker, name, cmd, expected, hooks=None):
     return r
 
 
+def isolate_user_dir():
+    """Изолирует тестовый прогон от реального config/профиля пользователя.
+
+    test_intents и stress_intents вызывают команды смены голоса/настроек,
+    которые пишут в config.json. Без изоляции check_all сбрасывает голос
+    пользователя (ловилось 25.12.2026: fish/anastasia → piper/ruslan).
+    Подменяем APPDATA на временный каталог до первого обращения к paths.
+    """
+    import os
+    import tempfile
+
+    root = Path(tempfile.mkdtemp(prefix="feniks-intents-"))
+    appdata = root / "Roaming"
+    appdata.mkdir(parents=True, exist_ok=True)
+    os.environ["APPDATA"] = str(appdata)
+    try:
+        from jarvis import paths
+        paths._USER_DIR = None
+    except Exception:
+        pass
+    return root
+
+
 def main():
     parser = argparse.ArgumentParser(description="Автотест Феникса")
     parser.add_argument("--llm", action="store_true",
@@ -404,6 +427,7 @@ def main():
     args = parser.parse_args()
 
     setup_logging()
+    isolate_user_dir()
 
     log.info("=" * 70)
     log.info("АВТОТЕСТ ФЕНИКСА")

@@ -80,7 +80,8 @@ def packages_present(monkeypatch):
 def test_catalog_lists_every_group_and_engine(tree):
     items = engines.catalog(Config())
     keys = [item.key for item in items]
-    assert keys == ["vad", "vosk", "whisper", "piper", "silero", "sapi", "ollama", "cloud"]
+    assert keys == ["vad", "vosk", "whisper", "piper", "silero", "sapi", "fish",
+                    "ollama", "cloud"]
     assert {item.group for item in items} == {engines.GROUP_STT, engines.GROUP_TTS,
                                               engines.GROUP_LLM}
 
@@ -140,6 +141,23 @@ def test_tts_active_follows_config_and_availability(tree, monkeypatch):
     assert engines.active_tts_engine(Config({"tts_backend": "sapi"})) == "sapi"
     monkeypatch.setattr(engines, "_tts_available", lambda: [])
     assert engines.active_tts_engine(Config()) == ""
+
+
+def test_fish_info_follows_key_and_active_config(tree, monkeypatch):
+    from jarvis.tts_engines.fish import FishEngine
+
+    monkeypatch.setattr(FishEngine, "probe_available", classmethod(lambda cls: True))
+    monkeypatch.setattr(engines, "active_tts_engine", lambda config=None: "fish")
+    info = engines.fish_info(Config({"tts_voice": "jarvis"}))
+    assert info.key == "fish" and info.group == engines.GROUP_TTS
+    assert info.installed and info.active and "jarvis" in info.detail
+    assert info.installable is False
+
+    monkeypatch.setattr(FishEngine, "probe_available", classmethod(lambda cls: False))
+    monkeypatch.setattr(engines, "active_tts_engine", lambda config=None: "sapi")
+    hidden = engines.fish_info(Config({"tts_backend": "fish"}))
+    assert not hidden.installed and not hidden.active
+    assert "fish_api_key" in hidden.detail
 
 
 def test_piper_cached_only_when_model_and_config_present(tree, monkeypatch):

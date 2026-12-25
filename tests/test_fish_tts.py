@@ -154,8 +154,10 @@ def test_fish_rejects_broken_wav(monkeypatch):
 
 def test_fish_http_error_mentions_status_not_key(monkeypatch):
     engine = _engine(monkeypatch)
+    calls = []
 
     def fake_urlopen(request, timeout=None):
+        calls.append(1)
         raise urllib.error.HTTPError(
             fish.API_URL, 401, "Unauthorized", None,
             io.BytesIO(b'{"message":"invalid api key"}'))
@@ -166,17 +168,42 @@ def test_fish_http_error_mentions_status_not_key(monkeypatch):
     text = str(info.value)
     assert "401" in text
     assert KEY not in text
+    assert len(calls) == 1  # HTTP-ошибка не повторяется
 
 
 def test_fish_network_error(monkeypatch):
     engine = _engine(monkeypatch)
+    calls = []
+    pauses = []
 
     def fake_urlopen(request, timeout=None):
+        calls.append(1)
         raise urllib.error.URLError("offline")
 
     monkeypatch.setattr(fish.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(fish.time, "sleep", lambda s: pauses.append(s))
     with pytest.raises(RuntimeError, match="сеть недоступна"):
         engine.synthesize("Текст.")
+    assert len(calls) == fish._NET_ATTEMPTS == 3
+    assert pauses == [0.6, 1.4]
+
+
+def test_fish_network_error_retries_then_succeeds(monkeypatch):
+    engine = _engine(monkeypatch)
+    calls = []
+
+    def fake_urlopen(request, timeout=None):
+        calls.append(1)
+        if len(calls) < 3:
+            raise urllib.error.URLError(
+                "[WinError 10054] Удаленный хост принудительно разорвал соединение")
+        return _FakeResponse(_stream_wav())
+
+    monkeypatch.setattr(fish.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(fish.time, "sleep", lambda s: None)
+    wav_bytes = engine.synthesize("Текст.", "jarvis", 1.15)
+    assert len(calls) == 3
+    assert wav_bytes[:4] == b"RIFF"
 
 
 def test_fish_speak_stream_splits_sentences(monkeypatch):

@@ -65,7 +65,7 @@ for _p in (str(BASE_DIR), str(TESTS_DIR)):
 
 # Харнес сборки IntentHandler общий с test_intents.py — не дублируем.
 # no_real_browser — чтобы «открой ютуб» не открывал настоящую вкладку.
-from test_intents import build_handler, no_real_browser  # noqa: E402
+from test_intents import build_handler, isolate_user_dir, no_real_browser  # noqa: E402
 
 LOGS_DIR = BASE_DIR / "logs"
 LOGS_DIR.mkdir(exist_ok=True)
@@ -463,6 +463,7 @@ def main() -> None:
     parser.add_argument("--list", action="store_true", dest="list_only",
                         help="Показать список ситуаций и выйти")
     args = parser.parse_args()
+    isolate_user_dir()
 
     # Набор — ровно 102 ситуаций; если кто-то дописал/удалил, узнаем сразу.
     if len(CASES) != EXPECTED_CASES:

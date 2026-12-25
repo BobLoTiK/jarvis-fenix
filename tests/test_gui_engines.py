@@ -66,7 +66,7 @@ def test_engines_tab_lists_every_engine_and_is_wired(screen):
     window = screen.window
     assert window._tabs[module.ENGINES_TAB] is screen
     assert [item.key for item in screen.items] == [
-        "vad", "vosk", "whisper", "piper", "silero", "sapi", "ollama", "cloud"]
+        "vad", "vosk", "whisper", "piper", "silero", "sapi", "fish", "ollama", "cloud"]
     assert module.NAV_ITEMS[module.ENGINES_TAB][0] == "Движки"
     assert screen.is_busy() is False
 
