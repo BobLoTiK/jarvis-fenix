@@ -1,6 +1,6 @@
 # SNAPSHOT проекта «Феникс»
 
-`sha256=659828ff863606e9` · режим `lean` · файлов `460` · строк `87969` · источник `4081 КБ`
+`sha256=a7eb94138de82158` · режим `lean` · файлов `462` · строк `88720` · источник `4133 КБ`
 
 > Генерируется `snapshot.py`. Вывод детерминированный: содержимое меняется только когда меняются файлы.
 >
@@ -182,9 +182,17 @@ SHA-256 из того же релиза — защита от битого фа�
 версия: 2.2.0.» (при исчерпании анонимного лимита 60 запросов/час на 403 честно
 отвечает «GitHub временно ограничил запросы. Повторите позже.»). Локальная цепочка
 проверена 12.11.2026 сквозным e2e с настоящим Inno-установщиком (в том числе на
-каталоге с пробелом в пути); живьём не проверены установка опубликованной 2.2.0
-поверх 2.1.2, установка автономной Nuitka-сборки через UAC и её self-test на
-реальном артефакте, откат на предыдущую сборку и подписи.
+каталоге с пробелом в пути). 25.12.2026 на чистой Hyper-V ВМ проверены:
+локальный лёгкий установщик с исправлениями ночи (14 302 618 байт,
+SHA-256 `c14dcba2…01de68`) — установка, первый запуск и GUI, автообновление
+копии с версией 2.1.9 до опубликованной 2.2.0, удаление без остатка каталогов;
+опубликованный Fast 2.2.0 — self-test (32 проверки) и gui-smoke, удаление.
+Подробности и ограничения — [VM_ACCEPTANCE_2026-12-25.md](docs/VM_ACCEPTANCE_2026-12-25.md).
+Исправления этой ночи (`certifi` в апдейтере, зеркало Vosk, повтор pip,
+очистка при удалении) в опубликованный 2.2.0 и Fast ещё не входят — нужен
+новый релиз. Живьём не проверены: установка опубликованной 2.2.0 поверх 2.1.2,
+живой клик UAC и полный первый запуск Fast, автообновление Fast, откат на
+предыдущую сборку и подписи.
 
 Этапы 3–4 и 6 тоже есть в исходниках, всё за выключенными по умолчанию
 флагами: `jarvis/asr_router.py` (`asr_escalate_enabled`) — второй движок при
@@ -731,12 +739,12 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── GUI_SOLAR_AURA_UPDATE.md  (52 стр)
 │   ├── GUI_STARTUP_TRAY_FIX.md  (55 стр)
 │   ├── GUI_WIDGETS_UPDATE.md  (58 стр)
-│   ├── HANDOFF_VALIDATION.md  (694 стр)
+│   ├── HANDOFF_VALIDATION.md  (758 стр)
 │   ├── IMPROVEMENT_BACKLOG.md  (120 стр)
-│   ├── INSTALLER_UPDATE.md  (47 стр)
+│   ├── INSTALLER_UPDATE.md  (75 стр)
 │   ├── LOCAL_VOICE_OPTIONS.md  (67 стр)
 │   ├── MANAGER_DEMO.md  (115 стр)
-│   ├── NEXT_STEPS.md  (743 стр)
+│   ├── NEXT_STEPS.md  (751 стр)
 │   ├── NIGHT_REPORT.md  (63 стр)
 │   ├── NUITKA_BUILD.md  (123 стр)
 │   ├── OPENJARVIS_REVIEW.md  (264 стр)
@@ -754,7 +762,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── REVIEW_FIXES.md  (68 стр)
 │   ├── SYSTEM_REQUIREMENTS.md  (98 стр)
 │   ├── TTS_LIFECYCLE_FIX.md  (89 стр)
-│   ├── USER_GUIDE.md  (1452 стр)
+│   ├── USER_GUIDE.md  (1467 стр)
+│   ├── VM_ACCEPTANCE_2026-12-25.md  (321 стр)
 │   ├── WHISPER_STARTUP_DLL_FIX.md  (85 стр)
 │   ├── WINDOWS_STARTUP_RELIABILITY.md  (108 стр)
 │   ├── WINRT_TTS_REMOVAL.md  (43 стр)
@@ -765,7 +774,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   │   ├── plugin.json  (15 стр)
 ├── install.bat  (342 стр)
 ├── install_aec.bat  (27 стр)
-├── installer.iss  (106 стр)
+├── installer.iss  (123 стр)
 ├── installer_nuitka.iss  (60 стр)
 ├── jarvis/
 │   ├── __init__.py  (8 стр)
@@ -909,7 +918,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── memory.py  (147 стр)
 │   ├── memory_context.py  (124 стр)
 │   ├── memory_policy.py  (364 стр)
-│   ├── model.py  (175 стр)
+│   ├── model.py  (213 стр)
 │   ├── modes.py  (51 стр)
 │   ├── mood.py  (388 стр)
 │   ├── nonverbal.py  (93 стр)
@@ -946,13 +955,13 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   │   ├── silero.py  (244 стр)
 │   │   ├── winrt.py  (6 стр)
 │   ├── uia.py  (1226 стр)
-│   ├── updater.py  (790 стр)
+│   ├── updater.py  (823 стр)
 │   ├── vad.py  (584 стр)
 │   ├── vectormem.py  (788 стр)
 │   ├── voices.py  (226 стр)
 │   ├── weather.py  (400 стр)
 ├── jarvis-fenix.code-workspace  (8 стр)
-├── launcher.py  (853 стр)
+├── launcher.py  (865 стр)
 ├── launcher_download.py  (156 стр)
 ├── launcher_ollama.py  (327 стр)
 ├── launcher_runtime.py  (116 стр)
@@ -967,10 +976,10 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── work.json  (11 стр)
 ├── phoenix_app.py  (11 стр)
 ├── PLAN.md  (146 стр)
-├── PROJECT.md  (655 стр)
+├── PROJECT.md  (663 стр)
 ├── PROMPT.md  (72 стр)
 ├── pytest.ini  (20 стр)
-├── README.md  (333 стр)
+├── README.md  (336 стр)
 ├── requirements-aec.txt  (3 стр)
 ├── requirements-ci.txt  (40 стр)
 ├── requirements-dev.txt  (20 стр)
@@ -1133,8 +1142,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_registry.py  (131 стр)
 │   ├── test_release_assets.py  (82 стр)
 │   ├── test_release_install_guards.py  (124 стр)
-│   ├── test_release_payload.py  (287 стр)
-│   ├── test_review_regressions.py  (334 стр)
+│   ├── test_release_payload.py  (351 стр)
+│   ├── test_review_regressions.py  (339 стр)
 │   ├── test_safety.py  (170 стр)
 │   ├── test_sapi_owner.py  (123 стр)
 │   ├── test_skills.py  (322 стр)
@@ -1153,10 +1162,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 │   ├── test_uia.py  (783 стр)
 │   ├── test_uia_fast.py  (240 стр)
 │   ├── test_uia_native.py  (133 стр)
-│   ├── test_updater.py  (596 стр)
+│   ├── test_updater.py  (625 стр)
 │   ├── test_vad.py  (333 стр)
 │   ├── test_vad_model.py  (314 стр)
 │   ├── test_vectormem.py  (405 стр)
+│   ├── test_vosk_model.py  (106 стр)
 │   ├── test_weather.py  (237 стр)
 │   ├── test_whisper_cpu_fallback.py  (92 стр)
 │   ├── test_window_targets.py  (294 стр)
@@ -2992,6 +3002,9 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   # Скачивание и распаковка модели Vosk для русского языка (~45 МБ).
   MODEL_NAME = ...
   MODEL_URL = ...
+  MODEL_MIRROR_URL = ...
+  MODEL_MIRROR_SHA256 = ...
+  MODEL_SOURCES = ...
   REQUIRED_MODEL_FILES = ...
   def model_is_ready(model_dir: Path)
   def ensure_model(local_models_dir: Path | None=None, *, reporthook: Callable[[int, int, int], None] | None=None)
@@ -6808,12 +6821,15 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_preflight_never_compiles(monkeypatch)
   def test_preflight_requires_installer(monkeypatch, tmp_path)
   def test_installer_curated_and_both_mutexes()
+  def test_installer_uninstall_removes_launcher_generated_dirs()
   def test_receipt_changed_requirements_and_corrupt_receipt(tmp_path, monkeypatch)
   def test_caps_atomic_failure_preserves_old(tmp_path, monkeypatch)
   def test_caps_skip_valid_only(tmp_path, monkeypatch)
   def test_caps_probe_failure_does_not_block_launch(monkeypatch, tmp_path)
   def test_cancel_dependencies_has_no_network(tmp_path, monkeypatch)
   def test_cancel_dependencies_problems_are_logged(tmp_path, monkeypatch, caplog)
+  def test_transient_pip_failure_is_retried_once_and_succeeds(tmp_path, monkeypatch)
+  def test_permanent_pip_failure_stops_after_two_attempts(tmp_path, monkeypatch)
   def test_launcher_sets_certifi_bundle_for_https(tmp_path, monkeypatch)
   def test_launcher_survives_missing_certifi(monkeypatch)
   def test_launcher_configures_https_before_network()
@@ -7331,6 +7347,9 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_check_reports_update_current_and_error()
   def test_describe_is_honest_for_each_status()
   def test_foreign_url_is_rejected()
+  def test_ssl_context_adds_certifi_roots(monkeypatch)
+  def test_ssl_context_without_certifi_uses_system_store(monkeypatch)
+  def test_ssl_context_loads_real_certifi_bundle()
   def test_parse_sums_reads_published_format()
   def test_download_verifies_hash_and_keeps_only_final_file(tmp_path, monkeypatch)
   def test_download_refuses_wrong_hash_and_leaves_nothing(tmp_path, monkeypatch)
@@ -7449,6 +7468,16 @@ Non-verbal/микрофон/установщик по-прежнему треб�
   def test_old_ollama_falls_back_to_legacy_endpoint(cfg, tmp_path, monkeypatch)
   def test_prefixes_only_for_nomic(cfg, tmp_path, monkeypatch)
   def test_concurrent_sync_keeps_index_valid(cfg, tmp_path, monkeypatch)
+```
+
+**`tests/test_vosk_model.py`**
+
+```
+  # Загрузка модели Vosk: официальный сайт, зеркало и проверка SHA-256.
+  def test_model_sources_primary_is_official_and_mirror_is_pinned()
+  def test_ensure_model_falls_back_to_mirror_when_primary_fails(tmp_path, monkeypatch)
+  def test_ensure_model_rejects_mirror_with_wrong_hash(tmp_path, monkeypatch)
+  def test_ensure_model_reports_all_sources_failed(tmp_path, monkeypatch)
 ```
 
 **`tests/test_weather.py`**
@@ -7890,7 +7919,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/memory.py` | 147 | code | Память диалога — на профиль. |
 | `jarvis/memory_context.py` | 124 | code | Query-scoped personal memory. Absence/uncertainty never means 'send ev |
 | `jarvis/memory_policy.py` | 364 | code | Политика памяти фактов: категории, нормализация ключей, дубли. |
-| `jarvis/model.py` | 175 | code | Скачивание и распаковка модели Vosk для русского языка (~45 МБ). |
+| `jarvis/model.py` | 213 | code | Скачивание и распаковка модели Vosk для русского языка (~45 МБ). |
 | `jarvis/modes.py` | 51 | code | Режимы работы Феникса: commands, llm, combo. |
 | `jarvis/mood.py` | 388 | code | Mood — эмоциональное состояние ассистента. |
 | `jarvis/nonverbal.py` | 93 | code | Optional, bounded reaction policy. No LLM tags, text rewriting or extr |
@@ -7926,7 +7955,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `jarvis/tts_engines/silero.py` | 244 | code | Silero TTS v5_5 — русский голос, ~150 МБ, требует PyTorch. |
 | `jarvis/tts_engines/winrt.py` | 6 | code | Retired WinRT speech backend. |
 | `jarvis/uia.py` | 1226 | code | UI Automation — видим окна и элементы интерфейса. |
-| `jarvis/updater.py` | 790 | code | Обновление Феникса с GitHub Releases: проверка, скачивание, помощник у |
+| `jarvis/updater.py` | 823 | code | Обновление Феникса с GitHub Releases: проверка, скачивание, помощник у |
 | `jarvis/vad.py` | 584 | code | Silero VAD — детекция речи в аудио-потоке с адаптивным порогом. |
 | `jarvis/vectormem.py` | 788 | code | Векторная память фактов (RAG) — на профиль. |
 | `jarvis/voices.py` | 226 | code | Управление голосами TTS — работает через tts_engines. |
@@ -8072,8 +8101,8 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_registry.py` | 131 | code | Тесты типизированных реестров: изоляция, приоритеты, запрет дубликатов |
 | `tests/test_release_assets.py` | 82 | code | Страж: имена вложений релиза не разъезжаются с тем, что ждёт обновлято |
 | `tests/test_release_install_guards.py` | 124 | code | Стражи установщика: пины, файлы данных и понятные падения Silero. |
-| `tests/test_release_payload.py` | 287 | code | Public payload, reproducible manifest and bootstrap regression checks. |
-| `tests/test_review_regressions.py` | 334 | code | Archive-review regressions: no network, native audio or system automat |
+| `tests/test_release_payload.py` | 351 | code | Public payload, reproducible manifest and bootstrap regression checks. |
+| `tests/test_review_regressions.py` | 339 | code | Archive-review regressions: no network, native audio or system automat |
 | `tests/test_safety.py` | 170 | code | Тесты jarvis.safety — постфильтр «красной черты». |
 | `tests/test_sapi_owner.py` | 123 | code | COM ownership and cooperative cancellation without Windows/audio hardw |
 | `tests/test_skills.py` | 322 | code | Навыки: манифест, права, постепенное раскрытие и включение команд. |
@@ -8092,10 +8121,11 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `tests/test_uia.py` | 783 | code | Тесты jarvis.uia — логика обёртки. С моками. |
 | `tests/test_uia_fast.py` | 240 | code | Тесты быстрых UIA-команд — `jarvis/intents/fast/uia.py`. |
 | `tests/test_uia_native.py` | 133 | code | Нативный слой UIA: окно, браузер и заголовки без ожидания провайдера. |
-| `tests/test_updater.py` | 596 | code | Обновления: версии, строгий разбор релиза, SHA-256, помощник, карточка |
+| `tests/test_updater.py` | 625 | code | Обновления: версии, строгий разбор релиза, SHA-256, помощник, карточка |
 | `tests/test_vad.py` | 333 | code | Тесты jarvis.vad — Silero VAD ONNX. |
 | `tests/test_vad_model.py` | 314 | code | Авто-скачивание модели Silero VAD (jarvis.vad). |
 | `tests/test_vectormem.py` | 405 | code | Векторная память фактов (jarvis.vectormem, №51–53). |
+| `tests/test_vosk_model.py` | 106 | code | Загрузка модели Vosk: официальный сайт, зеркало и проверка SHA-256. |
 | `tests/test_weather.py` | 237 | code | Тесты weather: структура ответов, describe_*, geocode с моками. |
 | `tests/test_whisper_cpu_fallback.py` | 92 | code | CUDA iterator failure -> same locally cached CPU model -> unchanged qu |
 | `tests/test_window_targets.py` | 294 | code | Тесты выбора окна: голосовое имя → процессы → окно. |
@@ -8103,7 +8133,7 @@ Non-verbal/микрофон/установщик по-прежнему треб�
 | `check_all.py` | 170 | code | Единый прогон всех проверок Феникса — движок для check_all.bat. |
 | `check_syntax.py` | 60 | code | Проверяет синтаксис всех .py файлов в проекте. |
 | `examples/plugins/hello/main.py` | 28 | code | Пример плагина Феникса: читает JSON из stdin, пишет JSON в stdout. |
-| `launcher.py` | 853 | code | Лаунчер Феникса — полный автозапуск. |
+| `launcher.py` | 865 | code | Лаунчер Феникса — полный автозапуск. |
 | `launcher_download.py` | 156 | code | Verified Python bootstrap download using Windows HTTPS (no third-party |
 | `launcher_ollama.py` | 327 | code | Optional Ollama setup: explicit consent, local inventory/pull, safe co |
 | `launcher_runtime.py` | 116 | code | Consented Microsoft VC++ x64 prerequisite; no silent installs or TLS b |
@@ -34272,6 +34302,7 @@ __all__ = [
 ```python
 """Скачивание и распаковка модели Vosk для русского языка (~45 МБ). ... [5 строк]"""
 
+import hashlib
 import logging
 import shutil
 import stat
@@ -34288,6 +34319,19 @@ log = logging.getLogger("jarvis.model")
 
 MODEL_NAME = "vosk-model-small-ru-0.22"
 MODEL_URL = f"https://alphacephei.com/vosk/models/{MODEL_NAME}.zip"
+# Официальный сайт не всегда доступен (25.12.2026 не отвечал ни с хоста, ни с
+# чистой ВМ). Зеркало rhasspy/vosk-models на Hugging Face отдаёт тот же архив;
+# SHA-256 закрепляет проверенную копию, чтобы подмена зеркала не прошла.
+# Содержимое сверено с локальной официальной моделью: 14 файлов, 0 расхождений.
+MODEL_MIRROR_URL = (
+    "https://huggingface.co/rhasspy/vosk-models/resolve/main/ru/"
+    f"{MODEL_NAME}.zip"
+)
+MODEL_MIRROR_SHA256 = "961d5ff98a17f4aa6de69864d0aa71fa5bac682301d2b5d17a3f24c5c99a46d4"
+MODEL_SOURCES = (
+    (MODEL_URL, None),
+    (MODEL_MIRROR_URL, MODEL_MIRROR_SHA256),
+)
 
 # Required payload of this specific Vosk model, not merely its directory names.
 REQUIRED_MODEL_FILES = (
@@ -34418,17 +34462,41 @@ def ensure_model(
                     return _publish_model(staged, safe_dir)
 
         zip_path = Path(temp) / "model.zip"
-        log.info("Скачиваю модель Vosk: %s", MODEL_URL)
+        errors = []
         try:
-            urllib.request.urlretrieve(
-                MODEL_URL, zip_path,
-                reporthook=reporthook if reporthook is not None else _progress,
+            for url, expected_sha256 in MODEL_SOURCES:
+                log.info("Скачиваю модель Vosk: %s", url)
+                try:
+                    if zip_path.exists():
+                        zip_path.unlink()
+                    if staged.exists():
+                        shutil.rmtree(staged)
+                    urllib.request.urlretrieve(
+                        url, zip_path,
+                        reporthook=reporthook if reporthook is not None else _progress,
+                    )
+                    if sys.stdout is not None:
+                        sys.stdout.write("\n")
+                    if expected_sha256 is not None:
+                        digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+                        if digest != expected_sha256:
+                            raise ValueError(
+                                f"SHA-256 модели Vosk не совпадает: {digest}"
+                            )
+                    staged.mkdir()
+                    _extract_model_archive(zip_path, staged)
+                except Exception as exc:
+                    log.warning("Не удалось скачать модель Vosk с %s: %s", url, exc)
+                    errors.append(f"{url}: {exc}")
+                    if staged.exists():
+                        shutil.rmtree(staged, ignore_errors=True)
+                    continue
+                return _publish_model(staged, safe_dir)
+            details = "; ".join(errors)
+            log.error("Не удалось скачать модель Vosk: %s", details)
+            raise RuntimeError(
+                "Не удалось скачать модель Vosk ни с одного адреса: " + details
             )
-            if sys.stdout is not None:
-                sys.stdout.write("\n")
-            staged.mkdir()
-            _extract_model_archive(zip_path, staged)
-            return _publish_model(staged, safe_dir)
         except Exception:
             log.exception("Не удалось подготовить модель Vosk")
             raise
@@ -42820,12 +42888,13 @@ import logging
 import os
 import re
 import shutil
+import ssl
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 from jarvis import __version__, paths
 
@@ -42968,8 +43037,30 @@ class _SafeRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def _ssl_context():
+    """HTTPS-контекст с корнями certifi, если пакет есть; иначе системный. ... [10 строк]"""
+    context = None
+    try:
+        context = ssl.create_default_context()
+    except Exception:
+        context = None
+    try:
+        import certifi
+        if context is None:
+            context = ssl.create_default_context(cafile=certifi.where())
+        else:
+            context.load_verify_locations(cafile=certifi.where())
+    except Exception:
+        pass
+    return context
+
+
 def _opener():
-    return build_opener(_SafeRedirect())
+    handlers = [_SafeRedirect()]
+    context = _ssl_context()
+    if context is not None:
+        handlers.append(HTTPSHandler(context=context))
+    return build_opener(*handlers)
 
 
 def _error_kind(error) -> str:
@@ -71782,6 +71873,16 @@ def test_installer_curated_and_both_mutexes():
     assert 'Source: "jarvis\\*"' not in s
 
 
+def test_installer_uninstall_removes_launcher_generated_dirs():
+    """Пути, созданные после установки, должны уходить вместе с программой."""
+    s = (ROOT/'installer.iss').read_text(encoding="utf-8")
+    assert '[UninstallDelete]' in s
+    for name in ('.venv311', 'models', 'runtime', 'logs', 'jarvis', 'scripts',
+                 '__pycache__', 'torch', 'vad', 'whisper-cache'):
+        assert 'filesandordirs; Name: "{app}\\%s"' % name in s
+    assert 'filesandordirs; Name: "{app}"' not in s  # чужой файл не трогаем
+
+
 def test_receipt_changed_requirements_and_corrupt_receipt(tmp_path, monkeypatch):
     (tmp_path/'.venv311').mkdir()
     req = tmp_path/'requirements.txt'
@@ -71850,6 +71951,60 @@ def test_cancel_dependencies_problems_are_logged(tmp_path, monkeypatch, caplog):
         assert not launcher.install_dependencies(tmp_path, logging.getLogger('test'))
     assert 'pip install упал' in caplog.text
     assert 'charmap' in caplog.text
+
+
+def test_transient_pip_failure_is_retried_once_and_succeeds(tmp_path, monkeypatch):
+    """Сбой сборки wheel во время проверки Defender лечится повтором."""
+    (tmp_path / 'requirements.txt').write_text('test', encoding='utf-8')
+    calls = []
+
+    class Failed:
+        returncode = 1
+        stdout = 'Failed to build srt'
+        stderr = "error: [Errno 2] No such file or directory: 'srt_tools\\\\srt'"
+
+    class Ok:
+        returncode = 0
+        stdout = 'Successfully installed'
+        stderr = ''
+
+    def fake_run(*args, **kwargs):
+        calls.append(args)
+        return Failed() if len(calls) == 1 else Ok()
+
+    monkeypatch.setattr(launcher, 'msg_box', lambda *_: 1)
+    monkeypatch.setattr(launcher.subprocess, 'run', fake_run)
+    monkeypatch.setattr(launcher, '_probe_dependencies', lambda *_: True)
+    monkeypatch.setattr(launcher, 'record_dependency_receipt', lambda *_: True)
+    monkeypatch.setattr(launcher, 'info', lambda *_: None)
+    monkeypatch.setattr(launcher, 'error', lambda *a, **k: pytest.fail('unexpected error'))
+
+    assert launcher.install_dependencies(tmp_path, logging.getLogger('test'))
+    assert len(calls) == 2
+    assert calls[0] == calls[1]
+
+
+def test_permanent_pip_failure_stops_after_two_attempts(tmp_path, monkeypatch):
+    (tmp_path / 'requirements.txt').write_text('test', encoding='utf-8')
+    calls = []
+    errors = []
+
+    class Failed:
+        returncode = 1
+        stdout = 'Failed to build srt'
+        stderr = 'ERROR: Failed building wheel for srt'
+
+    def fake_run(*args, **kwargs):
+        calls.append(args)
+        return Failed()
+
+    monkeypatch.setattr(launcher, 'msg_box', lambda *_: 1)
+    monkeypatch.setattr(launcher.subprocess, 'run', fake_run)
+    monkeypatch.setattr(launcher, 'error', lambda *a, **k: errors.append(a))
+
+    assert not launcher.install_dependencies(tmp_path, logging.getLogger('test'))
+    assert len(calls) == 2
+    assert len(errors) == 1
 
 
 def test_launcher_sets_certifi_bundle_for_https(tmp_path, monkeypatch):
@@ -72058,6 +72213,10 @@ def fake_download(monkeypatch, missing=None, extra=None):
 
     retrieve = Mock(side_effect=retrieve)
     monkeypatch.setattr(model.urllib.request, "urlretrieve", retrieve)
+    # Здесь проверяются распаковка и публикация одного архива; перебор
+    # официального сайта и зеркала вынесен в tests/test_vosk_model.py,
+    # чтобы модульные тесты не ходили в настоящую сеть.
+    monkeypatch.setattr(model, "MODEL_SOURCES", ((model.MODEL_URL, None),))
     return retrieve
 
 
@@ -72112,7 +72271,7 @@ def test_vosk_complete_model_does_not_download(models_dir, monkeypatch):
 ])
 def test_vosk_zip_rejects_unsafe_paths(models_dir, monkeypatch, entry):
     fake_download(monkeypatch, extra=entry)
-    with pytest.raises(ValueError):
+    with pytest.raises(RuntimeError, match="Небезопасный путь"):
         model.ensure_model()
     assert not (models_dir / model.MODEL_NAME).exists()
     assert not (models_dir / "escaped.txt").exists()
@@ -72125,7 +72284,7 @@ def test_vosk_zip_rejects_symlinks(models_dir, monkeypatch):
     link.create_system = 3
     link.external_attr = (stat.S_IFLNK | 0o777) << 16
     fake_download(monkeypatch, extra=link)
-    with pytest.raises(ValueError):
+    with pytest.raises(RuntimeError, match="Небезопасный путь"):
         model.ensure_model()
     assert list(models_dir.iterdir()) == []
 
@@ -72144,7 +72303,8 @@ def test_vosk_failed_download_preserves_previous_directory(models_dir, monkeypat
     marker.write_bytes(b"keep")
     retrieve = Mock(side_effect=OSError("offline"))
     monkeypatch.setattr(model.urllib.request, "urlretrieve", retrieve)
-    with pytest.raises(OSError, match="offline"):
+    monkeypatch.setattr(model, "MODEL_SOURCES", ((model.MODEL_URL, None),))
+    with pytest.raises(RuntimeError, match="offline"):
         model.ensure_model()
     assert marker.read_bytes() == b"keep"
     assert list(models_dir.iterdir()) == [target]
@@ -72156,7 +72316,7 @@ def test_vosk_unsafe_zip_preserves_previous_directory(models_dir, monkeypatch):
     marker = target / "previous.txt"
     marker.write_bytes(b"keep")
     fake_download(monkeypatch, extra=f"{model.MODEL_NAME}/../escaped.txt")
-    with pytest.raises(ValueError):
+    with pytest.raises(RuntimeError, match="Небезопасный путь"):
         model.ensure_model()
     assert marker.read_bytes() == b"keep"
     assert list(models_dir.iterdir()) == [target]
@@ -75846,6 +76006,7 @@ def test_active_browser_process_from_foreground_any_browser(process):
 # -*- coding: utf-8 -*-
 """Обновления: версии, строгий разбор релиза, SHA-256, помощник, карточка GUI. ... [4 строк]"""
 import queue
+import sys
 import threading
 import time
 from pathlib import Path
@@ -76004,6 +76165,34 @@ def test_foreign_url_is_rejected():
     with pytest.raises(updater.UpdateError):
         updater._check_url("https://user:pw@github.com/x")
     assert updater._check_url(LIGHT) == LIGHT
+
+
+def test_ssl_context_adds_certifi_roots(monkeypatch):
+    from urllib.request import HTTPSHandler
+    calls = {}
+
+    class Context:
+        def load_verify_locations(self, cafile=None):
+            calls["cafile"] = cafile
+
+    context = Context()
+    monkeypatch.setattr(updater.ssl, "create_default_context", lambda *a, **k: context)
+    monkeypatch.setitem(sys.modules, "certifi",
+                        NS(where=lambda: "C:/certifi/cacert.pem"))
+    assert updater._ssl_context() is context
+    assert calls == {"cafile": "C:/certifi/cacert.pem"}
+    assert any(isinstance(item, HTTPSHandler) for item in updater._opener().handlers)
+
+
+def test_ssl_context_without_certifi_uses_system_store(monkeypatch):
+    monkeypatch.setitem(sys.modules, "certifi", None)
+    assert updater._ssl_context() is not None
+
+
+def test_ssl_context_loads_real_certifi_bundle():
+    context = updater._ssl_context()
+    assert context is not None
+    assert context.cert_store_stats()["x509_ca"] > 0
 
 
 # ---------------------------------------------------------------- скачивание
@@ -77433,6 +77622,117 @@ def test_concurrent_sync_keeps_index_valid(cfg, tmp_path, monkeypatch):
     keys = [it["key"] for it in data["items"]]
     assert sorted(keys) == sorted(set(keys))
     assert len(keys) == 4
+```
+
+### `tests/test_vosk_model.py`
+
+```python
+"""Загрузка модели Vosk: официальный сайт, зеркало и проверка SHA-256."""
+
+import zipfile
+
+import pytest
+
+from jarvis import model
+
+
+def _write_archive(path):
+    with zipfile.ZipFile(path, "w") as archive:
+        for name in model.REQUIRED_MODEL_FILES:
+            archive.writestr(f"{model.MODEL_NAME}/{name}", "payload:" + name)
+
+
+def _setup_target(tmp_path, monkeypatch):
+    models = tmp_path / "program" / "models"
+    models.mkdir(parents=True)
+    monkeypatch.setattr(model.paths, "program_models_dir", lambda: models)
+    return models
+
+
+def test_model_sources_primary_is_official_and_mirror_is_pinned():
+    assert model.MODEL_SOURCES[0] == (model.MODEL_URL, None)
+    assert model.MODEL_URL.startswith("https://alphacephei.com/")
+    url, digest = model.MODEL_SOURCES[1]
+    assert url == model.MODEL_MIRROR_URL
+    assert url != model.MODEL_URL and url.startswith("https://")
+    assert len(digest) == 64
+    int(digest, 16)
+    assert digest == model.MODEL_MIRROR_SHA256
+
+
+def test_ensure_model_falls_back_to_mirror_when_primary_fails(tmp_path, monkeypatch):
+    models = _setup_target(tmp_path, monkeypatch)
+    calls = []
+
+    def urlretrieve(url, path, reporthook=None):
+        calls.append(url)
+        if url == "https://primary.invalid/model.zip":
+            raise TimeoutError("primary timed out")
+        _write_archive(path)
+
+    monkeypatch.setattr(model.urllib.request, "urlretrieve", urlretrieve)
+    monkeypatch.setattr(model, "MODEL_SOURCES", (
+        ("https://primary.invalid/model.zip", None),
+        ("https://mirror.invalid/model.zip", None),
+    ))
+
+    result = model.ensure_model()
+
+    assert result == models / model.MODEL_NAME
+    assert model.model_is_ready(result)
+    assert calls == [
+        "https://primary.invalid/model.zip",
+        "https://mirror.invalid/model.zip",
+    ]
+
+
+def test_ensure_model_rejects_mirror_with_wrong_hash(tmp_path, monkeypatch):
+    models = _setup_target(tmp_path, monkeypatch)
+    calls = []
+
+    def urlretrieve(url, path, reporthook=None):
+        calls.append(url)
+        _write_archive(path)
+
+    monkeypatch.setattr(model.urllib.request, "urlretrieve", urlretrieve)
+    monkeypatch.setattr(model, "MODEL_SOURCES", (
+        ("https://bad-mirror.invalid/model.zip", "0" * 64),
+        ("https://good-mirror.invalid/model.zip", None),
+    ))
+
+    result = model.ensure_model()
+
+    assert result == models / model.MODEL_NAME
+    assert model.model_is_ready(result)
+    assert calls == [
+        "https://bad-mirror.invalid/model.zip",
+        "https://good-mirror.invalid/model.zip",
+    ]
+
+
+def test_ensure_model_reports_all_sources_failed(tmp_path, monkeypatch):
+    models = _setup_target(tmp_path, monkeypatch)
+    calls = []
+
+    def urlretrieve(url, path, reporthook=None):
+        calls.append(url)
+        raise TimeoutError("no route")
+
+    monkeypatch.setattr(model.urllib.request, "urlretrieve", urlretrieve)
+    monkeypatch.setattr(model, "MODEL_SOURCES", (
+        ("https://primary.invalid/model.zip", None),
+        ("https://mirror.invalid/model.zip", None),
+    ))
+
+    with pytest.raises(RuntimeError, match="ни с одного адреса"):
+        model.ensure_model()
+
+    assert calls == [
+        "https://primary.invalid/model.zip",
+        "https://mirror.invalid/model.zip",
+    ]
+    assert not (models / model.MODEL_NAME).exists()
+    assert list(models.iterdir()) == []
 ```
 
 ### `tests/test_weather.py`
@@ -78959,15 +79259,20 @@ def install_dependencies(project_dir: Path, logger) -> bool:
         "Феникс — установка", MB_OKCANCEL | MB_ICONQUESTION) != IDOK:
         return False
 
-    logger.info("pip install -r requirements.txt")
+    command = [str(python), "-m", "pip", "install", "-r", str(req)]
+    attempts = 2
     try:
-        result = subprocess.run(
-            [str(python), "-m", "pip", "install", "-r", str(req)],
-            cwd=str(project_dir), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", creationflags=CREATE_NO_WINDOW,
-        )
-        if result.returncode != 0:
-            logger.error("pip install упал: returncode=%d", result.returncode)
+        for attempt in range(1, attempts + 1):
+            logger.info("pip install -r requirements.txt (попытка %d из %d)", attempt, attempts)
+            result = subprocess.run(
+                command,
+                cwd=str(project_dir), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", creationflags=CREATE_NO_WINDOW,
+            )
+            if result.returncode == 0:
+                break
+            logger.error("pip install упал: returncode=%d (попытка %d из %d)",
+                         result.returncode, attempt, attempts)
             # Без хвоста вывода причину не видно: pip может упасть ещё на чтении
             # requirements.txt (например, на кодировке файла), и в отчёте
             # пользователь видит только «нет интернета».
@@ -78977,6 +79282,13 @@ def install_dependencies(project_dir: Path, logger) -> bool:
             stdout_tail = (result.stdout or "").strip()
             if stdout_tail:
                 logger.error("pip stdout (хвост):\n%s", stdout_tail[-800:])
+            if attempt < attempts:
+                # На свежей Windows быстрая проверка Defender совпадает со
+                # сборкой wheel: srt теряет файлы исходников в Temp, и pip
+                # завершается ошибкой сборки. Повтор с кэшем проходит; вторая
+                # попытка избавляет пользователя от ручного «Повторить».
+                logger.warning("Повторяю pip install один раз (сбой сборки или сети)")
+                continue
             error(
                 "Не удалось установить зависимости.\n\n"
                 "Возможные причины:\n"
@@ -82224,6 +82536,23 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Запустить {#MyAppName}
 [Registry]
 ; Автозапуск (если выбран)
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#MyAppName}"; ValueData: """{app}\{#MyAppExeName}"""; Flags: uninsdeletevalue; Tasks: autostart
+
+[UninstallDelete]
+; Установщик знает только свои файлы. Всё, что создали лаунчер и запуск,
+; удаляем явно: иначе после удаления в C:\ProgramData\Phoenix остаются
+; .venv311, модель Vosk, кэши torch/VAD/Whisper, логи и __pycache__
+; (проверено на чистой ВМ 25.12.2026). Пользовательские данные в
+; %APPDATA%\Phoenix не трогаем.
+Type: filesandordirs; Name: "{app}\.venv311"
+Type: filesandordirs; Name: "{app}\models"
+Type: filesandordirs; Name: "{app}\runtime"
+Type: filesandordirs; Name: "{app}\logs"
+Type: filesandordirs; Name: "{app}\jarvis"
+Type: filesandordirs; Name: "{app}\scripts"
+Type: filesandordirs; Name: "{app}\__pycache__"
+Type: filesandordirs; Name: "{app}\torch"
+Type: filesandordirs; Name: "{app}\vad"
+Type: filesandordirs; Name: "{app}\whisper-cache"
 ```
 
 ### `installer_nuitka.iss`
@@ -83420,7 +83749,7 @@ certifi>=2024.8.30
   - Нагрузка
   - Что проверить на Windows
 
-#### `docs/HANDOFF_VALIDATION.md` — 34 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/HANDOFF_VALIDATION.md` — 35 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Проверка комплекта передачи Феникса
   - Текущее состояние: выпуск 2.2.0 (13.11.2026)
@@ -83439,6 +83768,7 @@ certifi>=2024.8.30
     - Срез 15.12.2026: живой запуск GUI и doctor без приложения
     - Срез 16.12.2026: озвучка Fish Audio (облако)
     - Ночь 23.12.2026: подготовка демо — Fish повторы/карточка, требования, бесплатное облако
+    - Ночь 25.12.2026: чистая Windows — установка, автообновление, Vosk, удаление
     - Срез 08.12.2026: аудит-7/8 — гость: погода без записи, режим без смены
     - Срез 08.12.2026: аудит-6 — «Режим доступа и навыки» в настройках
     - Срез 08.12.2026: аудит-5 — doctor видит режим доступа и навыки
@@ -83469,7 +83799,7 @@ certifi>=2024.8.30
   - Источники обзора
   - Сборка в текущей среде
 
-#### `docs/INSTALLER_UPDATE.md` — 7 заголовков, полный текст не включён (дублирует PROJECT.md)
+#### `docs/INSTALLER_UPDATE.md` — 8 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Поставка и обновление Феникса
   - Что изменено
@@ -83478,6 +83808,7 @@ certifi>=2024.8.30
   - Что проверить на Windows
   - Что не менялось
   - Новое окно подготовки (Unreleased)
+  - Ночь 25.12.2026: чистая Windows, зеркало Vosk, сертификаты, удаление
 
 #### `docs/LOCAL_VOICE_OPTIONS.md` — 7 заголовков, полный текст не включён (дублирует PROJECT.md)
 
@@ -83671,6 +84002,23 @@ certifi>=2024.8.30
   - 🎙 Голоса
   - Эксперимент: эхо колонок с Piper
 
+#### `docs/VM_ACCEPTANCE_2026-12-25.md` — 14 заголовков, полный текст не включён (дублирует PROJECT.md)
+
+- Приёмка на чистой Windows: установка, автообновление, удаление (25.12.2026)
+  - Среда
+  - Артефакты
+  - Чистая установка лёгкого установщика
+    - Первый запуск
+  - Автообновление
+  - Удаление
+  - Автономная (Fast) сборка
+  - Найденные дефекты и что исправлено
+    - 1. Свежая Windows не доверяет GitHub для Python
+    - 2. Удаление лёгкого установщика оставляло созданные лаунчером каталоги
+    - 3. Официальный сайт Vosk не отвечает — модель не скачивалась
+    - 4. Сбой pip при быстрой проверке Defender
+  - Что не проверено
+
 #### `docs/WHISPER_STARTUP_DLL_FIX.md` — 6 заголовков, полный текст не включён (дублирует PROJECT.md)
 
 - Запуск без рабочего Whisper: DLL-ошибка CTranslate2
@@ -83751,4 +84099,4 @@ certifi>=2024.8.30
 
 ---
 
-_Итого по категориям — code: 336, data: 60, doc: 59, pack: 5. Режим `lean`._
+_Итого по категориям — code: 337, data: 60, doc: 60, pack: 5. Режим `lean`._

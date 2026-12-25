@@ -144,6 +144,10 @@ def fake_download(monkeypatch, missing=None, extra=None):
 
     retrieve = Mock(side_effect=retrieve)
     monkeypatch.setattr(model.urllib.request, "urlretrieve", retrieve)
+    # Здесь проверяются распаковка и публикация одного архива; перебор
+    # официального сайта и зеркала вынесен в tests/test_vosk_model.py,
+    # чтобы модульные тесты не ходили в настоящую сеть.
+    monkeypatch.setattr(model, "MODEL_SOURCES", ((model.MODEL_URL, None),))
     return retrieve
 
 
@@ -198,7 +202,7 @@ def test_vosk_complete_model_does_not_download(models_dir, monkeypatch):
 ])
 def test_vosk_zip_rejects_unsafe_paths(models_dir, monkeypatch, entry):
     fake_download(monkeypatch, extra=entry)
-    with pytest.raises(ValueError):
+    with pytest.raises(RuntimeError, match="Небезопасный путь"):
         model.ensure_model()
     assert not (models_dir / model.MODEL_NAME).exists()
     assert not (models_dir / "escaped.txt").exists()
@@ -211,7 +215,7 @@ def test_vosk_zip_rejects_symlinks(models_dir, monkeypatch):
     link.create_system = 3
     link.external_attr = (stat.S_IFLNK | 0o777) << 16
     fake_download(monkeypatch, extra=link)
-    with pytest.raises(ValueError):
+    with pytest.raises(RuntimeError, match="Небезопасный путь"):
         model.ensure_model()
     assert list(models_dir.iterdir()) == []
 
@@ -230,7 +234,8 @@ def test_vosk_failed_download_preserves_previous_directory(models_dir, monkeypat
     marker.write_bytes(b"keep")
     retrieve = Mock(side_effect=OSError("offline"))
     monkeypatch.setattr(model.urllib.request, "urlretrieve", retrieve)
-    with pytest.raises(OSError, match="offline"):
+    monkeypatch.setattr(model, "MODEL_SOURCES", ((model.MODEL_URL, None),))
+    with pytest.raises(RuntimeError, match="offline"):
         model.ensure_model()
     assert marker.read_bytes() == b"keep"
     assert list(models_dir.iterdir()) == [target]
@@ -242,7 +247,7 @@ def test_vosk_unsafe_zip_preserves_previous_directory(models_dir, monkeypatch):
     marker = target / "previous.txt"
     marker.write_bytes(b"keep")
     fake_download(monkeypatch, extra=f"{model.MODEL_NAME}/../escaped.txt")
-    with pytest.raises(ValueError):
+    with pytest.raises(RuntimeError, match="Небезопасный путь"):
         model.ensure_model()
     assert marker.read_bytes() == b"keep"
     assert list(models_dir.iterdir()) == [target]

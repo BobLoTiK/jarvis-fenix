@@ -446,6 +446,70 @@ WinError 10054 / таймаут TLS; со 4 попытками и `TIMEOUT_SEC=1
   синтаксис — все 335 файлов), целевой прогон Fish/Engines/GUI-движков —
   44 passed; конфиг после прогона проверен — `fish/anastasia`.
 
+### Ночь 25.12.2026: чистая Windows — установка, автообновление, Vosk, удаление
+
+Подробный отчёт с размерами, SHA-256, логами и границами —
+[VM_ACCEPTANCE_2026-12-25.md](VM_ACCEPTANCE_2026-12-25.md).
+
+- `jarvis/updater.py`: `_ssl_context()` добавляет корни `certifi` к системному
+  хранилищу. На свежей LTSC-ВМ системный контекст (13 CA) не проверял
+  `api.github.com`/`github.com`/`release-assets...`; контекст апдейтера (123 CA)
+  прошёл живую проверку и полное обновление. Тесты `tests/test_updater.py` +3.
+- `jarvis/model.py`: список источников Vosk — официальный `alphacephei.com`
+  первым, зеркало `rhasspy/vosk-models` на Hugging Face вторым, SHA-256 архива
+  закреплён (`961d5ff9…c99a46d4`). Ошибка/неверный хеш ведёт к следующему
+  источнику; неполный каталог и ZIP удаляются. Содержимое зеркала сверено с
+  официальной моделью: 14 файлов, 0 расхождений. Тесты `tests/test_vosk_model.py`
+  (4). Старые тесты распаковки в `tests/test_review_regressions.py` теперь явно
+  подменяют список источников одним архивом и ожидают `RuntimeError` с текстом
+  причины, чтобы не ходить в сеть.
+- `launcher.py`: `install_dependencies` делает до двух попыток `pip install`;
+  в журнал пишутся обе попытки и хвосты вывода. На двух чистых ВМ первый прогон
+  падал на сборке `srt` во время быстрой проверки Defender (`srt.py ... not
+  found`, `srt_tools\\srt` отсутствует); повтор с кэшем проходил. В финальном
+  чистом прогоне pip прошёл с первой попытки, поэтому автоповтор вживую не
+  наблюдался — он покрыт тестами `test_transient_pip_failure_is_retried_once_and_succeeds`
+  и `test_permanent_pip_failure_stops_after_two_attempts`.
+- `installer.iss`: `[UninstallDelete]` для `.venv311`, `models`, `runtime`,
+  `logs`, `jarvis`, `scripts`, `__pycache__`, `torch`, `vad`, `whisper-cache`.
+  Первый вариант из семи каталогов оставлял три кэша и пустой корень — это
+  выявил прогон удаления; тест
+  `test_installer_uninstall_removes_launcher_generated_dirs` проверяет все
+  десять. `installer_nuitka.iss` не менялся: тест запрещает там
+  `[UninstallDelete]`.
+- На Hyper-V `CleanWin11` (Windows 11 Enterprise LTSC 10.0.26100, 4 vCPU, 6 ГБ):
+  - промежуточная сборка `dist/Феникс_Setup.exe` (14 302 502 байт,
+    SHA-256 `60e94378…08b65ab`) установлена с нуля: 305 файлов, `Феникс.exe`
+    2.2.0; первый запуск: VC++ 14.52.37025, `.venv311` 31 001 файл/1190 МБ,
+    Vosk 14 файлов/87,1 МБ, Flet-клиент, отказ от Ollama, GUI открылся
+    (скриншоты 05:56:42/05:56:52), `config.json` и профиль `tester` созданы;
+  - автообновление: копия в `Desktop\\Upd Test\\Phoenix` с версией 2.1.9,
+    системный SSL 13 CA (GitHub не проходит), контекст апдейтера 123 CA,
+    `check()` → `update`, скачан опубликованный `Feniks_Setup_2.2.0.exe`
+    (15 197 214 байт, SHA-256 `3f88fde7…a5eb1`), помощник установил его
+    (код 0, 05:58:04), `last_update.json` `status=ok`, установщик удалён,
+    Феникс перезапущен; системное хранилище после обновления всё ещё 13 CA;
+  - финальная сборка `dist/Феникс_Setup.exe` (14 302 618 байт,
+    SHA-256 `c14dcba2…01de68`) установлена с нуля и удалена тихо: код 0,
+    `C:\\ProgramData\\Phoenix` отсутствует, ярлык и запись реестра удалены,
+    `%APPDATA%\\Phoenix` сохранён (7 элементов);
+  - опубликованный Fast `Feniks_Fast_Setup_2.2.0.exe` (SHA-256
+    `a9eff46d…c2512`): тихая установка в `C:\\Program Files\\Phoenix`
+    (11 106 файлов, 1333,1 МБ, без `.venv311` и `python.exe`), `--self-test`
+    → `ok: true` (32 проверки, `external_python_required: false`),
+    `--gui-smoke` в интерактивной сессии → `ok: true`
+    (`session_opened: true`, `window_close_awaited: true`), удаление чистое,
+    `%APPDATA%` сохранён. Fast не пересобирался; исправления ночи в него и в
+    опубликованную 2.2.0 не входят.
+- Полный `check_all.py` после правок: 4/4 за 153.3 с (2906 passed, 3 skipped,
+  240 warnings; синтаксис — все файлы). Целевые прогоны
+  `test_release_payload.py`, `test_review_regressions.py`, `test_updater.py`,
+  `test_vosk_model.py` — 127 passed, 1 skipped.
+- Не проверено: живой клик UAC Fast и полный первый запуск Fast, ветка
+  отсутствующего Python (ставили вручную), голос/микрофон/аудио/Ollama на ВМ,
+  обновление настоящей 2.1.2 (только копия с подменённой версией), откат,
+  подписи. См. отчёт.
+
 ### Срез 08.12.2026: аудит-7/8 — гость: погода без записи, режим без смены
 
 `PendingStage` в гостя не пишет `default_city` в профиль (погода

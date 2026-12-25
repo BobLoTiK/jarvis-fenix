@@ -57,6 +57,46 @@
   intents/stress и полного `check_all.py` конфиг остаётся `fish/anastasia`.
   Голос возвращён через `config_manager.update`.
 
+### Установка и обновление на чистой Windows (25.12.2026)
+
+- `jarvis/updater.py`: `_ssl_context()` создаёт системный SSL-контекст и
+  дополнительно загружает в него корни `certifi`. На свежей Windows 11 LTSC
+  системное хранилище (13 CA) не проверяло `api.github.com`, `github.com` и
+  `release-assets.githubusercontent.com` — скачивание обновления падало с
+  `unable to get local issuer certificate`. При отсутствии `certifi` остаётся
+  системное хранилище. Тесты: `tests/test_updater.py` (+3).
+- `jarvis/model.py`: загрузка модели Vosk перебирает источники. Официальный
+  `alphacephei.com` 25.12.2026 не отвечал ни с хоста, ни с ВМ (`WinError 10060`);
+  вторым идёт зеркало `rhasspy/vosk-models` на Hugging Face с закреплённым
+  SHA-256 (`961d5ff9…c99a46d4`). Несовпадение хеша или ошибка распаковки — переход
+  к следующему источнику, неполный каталог удаляется. Содержимое зеркала сверено
+  с локальной официальной моделью: 14 файлов, 0 расхождений. Тесты:
+  `tests/test_vosk_model.py` (4).
+- `installer.iss`: `[UninstallDelete]` для созданных лаунчером и запуском
+  каталогов (`.venv311`, `models`, `runtime`, `logs`, `jarvis`, `scripts`,
+  `__pycache__`, `torch`, `vad`, `whisper-cache`), иначе тихое удаление
+  оставляло их в `C:\ProgramData\Phoenix`. Три кэша добавились после повторного
+  прогона удаления: первый вариант из семи каталогов оставлял `torch`, `vad`,
+  `whisper-cache` и пустой корень. Данные в `%APPDATA%\Phoenix` сохраняются.
+  Тест:
+  `tests/test_release_payload.py::test_installer_uninstall_removes_launcher_generated_dirs`.
+  В `installer_nuitka.iss` секцию добавить нельзя: тест
+  `test_installer_uses_full_payload_not_legacy_bootstrap` запрещает
+  `[UninstallDelete]` в автономном установщике.
+- `launcher.py`: `install_dependencies` делает до двух попыток `pip install`.
+  На двух чистых ВМ первый прогон падал на сборке `srt` во время быстрой
+  проверки Defender (`file srt.py ... not found`, `No such file or directory:
+  'srt_tools\\srt'`), повтор с кэшем проходил. Теперь повтор автоматический;
+  в журнал пишутся обе попытки и хвосты вывода. Тесты:
+  `test_transient_pip_failure_is_retried_once_and_succeeds`,
+  `test_permanent_pip_failure_stops_after_two_attempts`.
+- Проверка на чистой Hyper-V ВМ 25.12.2026: лёгкий установщик (финальная
+  сборка 14 302 618 байт, SHA-256 `c14dcba2…01de68`), первый запуск и GUI,
+  автообновление с 2.1.9 до опубликованной 2.2.0 через `certifi`, удаление без
+  остатка каталогов; опубликованный Fast 2.2.0 — self-test (32 проверки) и
+  gui-smoke. Полный отчёт и границы:
+  [docs/VM_ACCEPTANCE_2026-12-25.md](docs/VM_ACCEPTANCE_2026-12-25.md).
+
 Шесть вертикальных срезов из очереди заимствований
 ([NEXT_STEPS §0в](docs/NEXT_STEPS.md)): шина событий, типизированные
 реестры, поиск по своей истории разговоров, страж повторов, сводка

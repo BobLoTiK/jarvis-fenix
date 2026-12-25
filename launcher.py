@@ -556,15 +556,20 @@ def install_dependencies(project_dir: Path, logger) -> bool:
         "Феникс — установка", MB_OKCANCEL | MB_ICONQUESTION) != IDOK:
         return False
 
-    logger.info("pip install -r requirements.txt")
+    command = [str(python), "-m", "pip", "install", "-r", str(req)]
+    attempts = 2
     try:
-        result = subprocess.run(
-            [str(python), "-m", "pip", "install", "-r", str(req)],
-            cwd=str(project_dir), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", creationflags=CREATE_NO_WINDOW,
-        )
-        if result.returncode != 0:
-            logger.error("pip install упал: returncode=%d", result.returncode)
+        for attempt in range(1, attempts + 1):
+            logger.info("pip install -r requirements.txt (попытка %d из %d)", attempt, attempts)
+            result = subprocess.run(
+                command,
+                cwd=str(project_dir), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", creationflags=CREATE_NO_WINDOW,
+            )
+            if result.returncode == 0:
+                break
+            logger.error("pip install упал: returncode=%d (попытка %d из %d)",
+                         result.returncode, attempt, attempts)
             # Без хвоста вывода причину не видно: pip может упасть ещё на чтении
             # requirements.txt (например, на кодировке файла), и в отчёте
             # пользователь видит только «нет интернета».
@@ -574,6 +579,13 @@ def install_dependencies(project_dir: Path, logger) -> bool:
             stdout_tail = (result.stdout or "").strip()
             if stdout_tail:
                 logger.error("pip stdout (хвост):\n%s", stdout_tail[-800:])
+            if attempt < attempts:
+                # На свежей Windows быстрая проверка Defender совпадает со
+                # сборкой wheel: srt теряет файлы исходников в Temp, и pip
+                # завершается ошибкой сборки. Повтор с кэшем проходит; вторая
+                # попытка избавляет пользователя от ручного «Повторить».
+                logger.warning("Повторяю pip install один раз (сбой сборки или сети)")
+                continue
             error(
                 "Не удалось установить зависимости.\n\n"
                 "Возможные причины:\n"

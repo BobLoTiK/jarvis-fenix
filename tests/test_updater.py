@@ -5,6 +5,7 @@
 не запускаются — это проверяет отдельный opt-in сценарий на Windows.
 """
 import queue
+import sys
 import threading
 import time
 from pathlib import Path
@@ -163,6 +164,34 @@ def test_foreign_url_is_rejected():
     with pytest.raises(updater.UpdateError):
         updater._check_url("https://user:pw@github.com/x")
     assert updater._check_url(LIGHT) == LIGHT
+
+
+def test_ssl_context_adds_certifi_roots(monkeypatch):
+    from urllib.request import HTTPSHandler
+    calls = {}
+
+    class Context:
+        def load_verify_locations(self, cafile=None):
+            calls["cafile"] = cafile
+
+    context = Context()
+    monkeypatch.setattr(updater.ssl, "create_default_context", lambda *a, **k: context)
+    monkeypatch.setitem(sys.modules, "certifi",
+                        NS(where=lambda: "C:/certifi/cacert.pem"))
+    assert updater._ssl_context() is context
+    assert calls == {"cafile": "C:/certifi/cacert.pem"}
+    assert any(isinstance(item, HTTPSHandler) for item in updater._opener().handlers)
+
+
+def test_ssl_context_without_certifi_uses_system_store(monkeypatch):
+    monkeypatch.setitem(sys.modules, "certifi", None)
+    assert updater._ssl_context() is not None
+
+
+def test_ssl_context_loads_real_certifi_bundle():
+    context = updater._ssl_context()
+    assert context is not None
+    assert context.cert_store_stats()["x509_ca"] > 0
 
 
 # ---------------------------------------------------------------- скачивание

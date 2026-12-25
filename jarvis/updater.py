@@ -25,12 +25,13 @@ import logging
 import os
 import re
 import shutil
+import ssl
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 from jarvis import __version__, paths
 
@@ -173,8 +174,40 @@ class _SafeRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def _ssl_context():
+    """HTTPS-контекст с корнями certifi, если пакет есть; иначе системный.
+
+    Свежая Windows 11 LTSC может не иметь в хранилище корневого сертификата
+    для github.com и release-assets.githubusercontent.com: WinHTTP/Schannel
+    подтягивает его при первом запросе, а OpenSSL из Python — нет. Тогда
+    проверка релиза (api.github.com) проходит, а SHA256SUMS и установщик
+    падают с «Проверка сертификата GitHub не прошла». В установленном
+    .venv311 certifi есть по requirements.txt, поэтому добавляем его корни
+    к системному хранилищу (а не заменяем его: корпоративные прокси и свои
+    корни продолжают работать). Без certifi остаётся системный контекст.
+    """
+    context = None
+    try:
+        context = ssl.create_default_context()
+    except Exception:
+        context = None
+    try:
+        import certifi
+        if context is None:
+            context = ssl.create_default_context(cafile=certifi.where())
+        else:
+            context.load_verify_locations(cafile=certifi.where())
+    except Exception:
+        pass
+    return context
+
+
 def _opener():
-    return build_opener(_SafeRedirect())
+    handlers = [_SafeRedirect()]
+    context = _ssl_context()
+    if context is not None:
+        handlers.append(HTTPSHandler(context=context))
+    return build_opener(*handlers)
 
 
 def _error_kind(error) -> str:

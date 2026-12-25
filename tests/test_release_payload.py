@@ -150,6 +150,16 @@ def test_installer_curated_and_both_mutexes():
     assert 'Source: "jarvis\\*"' not in s
 
 
+def test_installer_uninstall_removes_launcher_generated_dirs():
+    """Пути, созданные после установки, должны уходить вместе с программой."""
+    s = (ROOT/'installer.iss').read_text(encoding="utf-8")
+    assert '[UninstallDelete]' in s
+    for name in ('.venv311', 'models', 'runtime', 'logs', 'jarvis', 'scripts',
+                 '__pycache__', 'torch', 'vad', 'whisper-cache'):
+        assert 'filesandordirs; Name: "{app}\\%s"' % name in s
+    assert 'filesandordirs; Name: "{app}"' not in s  # чужой файл не трогаем
+
+
 def test_receipt_changed_requirements_and_corrupt_receipt(tmp_path, monkeypatch):
     (tmp_path/'.venv311').mkdir()
     req = tmp_path/'requirements.txt'
@@ -218,6 +228,60 @@ def test_cancel_dependencies_problems_are_logged(tmp_path, monkeypatch, caplog):
         assert not launcher.install_dependencies(tmp_path, logging.getLogger('test'))
     assert 'pip install упал' in caplog.text
     assert 'charmap' in caplog.text
+
+
+def test_transient_pip_failure_is_retried_once_and_succeeds(tmp_path, monkeypatch):
+    """Сбой сборки wheel во время проверки Defender лечится повтором."""
+    (tmp_path / 'requirements.txt').write_text('test', encoding='utf-8')
+    calls = []
+
+    class Failed:
+        returncode = 1
+        stdout = 'Failed to build srt'
+        stderr = "error: [Errno 2] No such file or directory: 'srt_tools\\\\srt'"
+
+    class Ok:
+        returncode = 0
+        stdout = 'Successfully installed'
+        stderr = ''
+
+    def fake_run(*args, **kwargs):
+        calls.append(args)
+        return Failed() if len(calls) == 1 else Ok()
+
+    monkeypatch.setattr(launcher, 'msg_box', lambda *_: 1)
+    monkeypatch.setattr(launcher.subprocess, 'run', fake_run)
+    monkeypatch.setattr(launcher, '_probe_dependencies', lambda *_: True)
+    monkeypatch.setattr(launcher, 'record_dependency_receipt', lambda *_: True)
+    monkeypatch.setattr(launcher, 'info', lambda *_: None)
+    monkeypatch.setattr(launcher, 'error', lambda *a, **k: pytest.fail('unexpected error'))
+
+    assert launcher.install_dependencies(tmp_path, logging.getLogger('test'))
+    assert len(calls) == 2
+    assert calls[0] == calls[1]
+
+
+def test_permanent_pip_failure_stops_after_two_attempts(tmp_path, monkeypatch):
+    (tmp_path / 'requirements.txt').write_text('test', encoding='utf-8')
+    calls = []
+    errors = []
+
+    class Failed:
+        returncode = 1
+        stdout = 'Failed to build srt'
+        stderr = 'ERROR: Failed building wheel for srt'
+
+    def fake_run(*args, **kwargs):
+        calls.append(args)
+        return Failed()
+
+    monkeypatch.setattr(launcher, 'msg_box', lambda *_: 1)
+    monkeypatch.setattr(launcher.subprocess, 'run', fake_run)
+    monkeypatch.setattr(launcher, 'error', lambda *a, **k: errors.append(a))
+
+    assert not launcher.install_dependencies(tmp_path, logging.getLogger('test'))
+    assert len(calls) == 2
+    assert len(errors) == 1
 
 
 def test_launcher_sets_certifi_bundle_for_https(tmp_path, monkeypatch):

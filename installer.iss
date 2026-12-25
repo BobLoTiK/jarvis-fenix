@@ -104,3 +104,20 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Запустить {#MyAppName}
 [Registry]
 ; Автозапуск (если выбран)
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#MyAppName}"; ValueData: """{app}\{#MyAppExeName}"""; Flags: uninsdeletevalue; Tasks: autostart
+
+[UninstallDelete]
+; Установщик знает только свои файлы. Всё, что создали лаунчер и запуск,
+; удаляем явно: иначе после удаления в C:\ProgramData\Phoenix остаются
+; .venv311, модель Vosk, кэши torch/VAD/Whisper, логи и __pycache__
+; (проверено на чистой ВМ 25.12.2026). Пользовательские данные в
+; %APPDATA%\Phoenix не трогаем.
+Type: filesandordirs; Name: "{app}\.venv311"
+Type: filesandordirs; Name: "{app}\models"
+Type: filesandordirs; Name: "{app}\runtime"
+Type: filesandordirs; Name: "{app}\logs"
+Type: filesandordirs; Name: "{app}\jarvis"
+Type: filesandordirs; Name: "{app}\scripts"
+Type: filesandordirs; Name: "{app}\__pycache__"
+Type: filesandordirs; Name: "{app}\torch"
+Type: filesandordirs; Name: "{app}\vad"
+Type: filesandordirs; Name: "{app}\whisper-cache"
